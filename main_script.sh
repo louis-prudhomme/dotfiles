@@ -31,7 +31,7 @@ sudo add-apt-repository "deb [arch=i386,amd64] http://repo.vivaldi.com/stable/de
 declare -a apps
 
 ex_n_log "APT" "UPDATE" "sudo apt update"
-ex_n_log "APT" "UPGRADE" "sudo apt upgrade"
+ex_n_log "APT" "UPGRADE" "sudo apt upgrade -y"
 
 file_into_array "$workdir/app_apt"
 ex_n_log "APT" "INSTALL" "sudo apt install -y ${apps[@]}"
