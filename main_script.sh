@@ -15,10 +15,10 @@ function logn {
 }
 
 function ex_n_log {
-    log "$1" "Starting $1"
+    log "$1" "Starting $2"
     $3 2>&1 | while read l; do echo -n .; done;
     echo "."
-    log "$1" "Done with $1"
+    log "$1" "Done with $2"
 }
 
 workdir=`pwd`
