@@ -1,0 +1,19 @@
+[ -f /usr/local/etc/bash_completion ] && . /usr/local/etc/bash_completion
+alias Gal='git add --all && git status'
+alias Gad='git add'
+__git_complete Gad __git_add
+alias Gco='git commit'
+alias Gps='git push'
+alias Gpl='git pull'
+alias Gck='git checkout'
+__git_complete Gck __git_checkout
+alias Gbr='git checkout -b'
+alias Gst='git status'
+alias Grs='git reset --hard'
+alias Gmr='git merge'
+__git_complete Gmr __git_merge
+alias Gac='git add --all && git commit'
+alias Gff='git diff'
+alias Glo="git log --graph --abbrev-commit --decorate --format=format:'%C(bold blue)%h%C(reset) - %C(bold green)(%ar)%C(reset) %C(white)%s%C(reset) %C(dim white)- %an%C(reset)%C(bold yellow)%d%C(reset)' --all"
+alias Gsl='git shortlog -s -n'
+alias Gbl='git ls-files | xargs -n1 git blame --line-porcelain | sed -n "s/^author //p" | sort -f | uniq -ic | sort -nr'
