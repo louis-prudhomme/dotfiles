@@ -1,0 +1,75 @@
+# --- git
+# base
+alias Gal="git add --all && git status"
+alias Gad="git add"
+alias Gco="git commit -m"
+alias Gpl="git pull"
+alias Gps="git push"
+alias Gff="git diff"
+alias Gac="git add --all && git commit"
+#alias Gck="git checkout"
+# branches
+alias Gbr="git checkout -b"
+alias Gst="git status"
+alias Grb="git rebase"
+alias Gmr="git merge"
+# fukup 
+alias Grs="git reset --hard"
+alias Guns="git restore --staged"
+alias Ghea="git reset HEAD~1"
+# misc
+alias Glo="git log --graph --abbrev-commit --decorate --format=format:'C(bold blue)%h%C(reset) - %C(bold green)(%ar)%C(reset) %C(white)%s%C(reset) %C(dim white)- %an%C(reset)%C(bold yellow)%d%C(reset)' --all"
+alias Gsl="git shortlog -s -n"
+alias Gbl="git ls-files | xargs -n1 git blame --line-porcelain | sed -n 's/^author //p' | sort -f | uniq -ic | sort -nr"
+
+# super aliases
+function Gck() {
+    BRANCH_ID_MASK='[0-9]{5}'
+    grepat=$(echo ${1} | grep -E ${BRANCH_ID_MASK})
+    branch_grep="$(git branch | grep $1 | cut -c3-)"
+
+    if [[ -n $grepat ]]; then
+        branch_count=$(echo "$branch_grep" | sed '/^\s*$/d' | wc -l)
+        if [[ $branch_count -eq 1 ]]; then
+            git checkout "$branch_grep"
+        elif [[ $branch_count -eq 0 ]]; then
+            echo "Branch with ID $1 not found."
+        else
+            echo "Several branches were identified:\n$branch_grep"
+            if [[ -n $2 ]]; then
+                chosen_branch="${branch_grep[@]:$2:1}"
+                echo "Checking out n°$2: $chosen_branch"
+                git checkout "$chosen_branch"
+            fi
+        fi
+    else
+        res=$(git checkout "$1" 2>&1)
+        error_grepat=$(echo "$res" | grep 'error')
+        not_found="error: pathspec '$1' did not match any file(s) known to git"
+        
+        if [[ $error_grepat == $not_found ]]; then
+            printf "Branch with ID $1 not found"
+            if [[ ${#branch_grep[@]} -eq 0 ]]; then 
+                echo "."
+            else
+                echo ', closest matches:'
+                for branch in ${branch_grep[*]}; do
+                    echo "\t$branch"
+                done
+            fi
+        else
+            echo "$res"
+        fi 
+    fi
+}
+
+# utilities
+alias Clean="clear && macchina"
+alias Reload="source $HOME/.zshrc"
+alias Edit="code $HOME/.zshrc"
+alias C='code .'
+alias Cpers="code $HOME/.dotfiles"
+# rust
+alias ls="exa"
+alias cat="bat"
+alias du="dust"
