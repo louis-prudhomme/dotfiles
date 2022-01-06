@@ -62,14 +62,3 @@ function Gck() {
         fi 
     fi
 }
-
-# utilities
-alias Clean="clear && macchina"
-alias Reload="source $HOME/.zshrc"
-alias Edit="code $HOME/.zshrc"
-alias C='code .'
-alias Cpers="code $HOME/.dotfiles"
-# rust
-alias ls="exa"
-alias cat="bat"
-alias du="dust"
