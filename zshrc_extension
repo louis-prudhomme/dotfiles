@@ -1,12 +1,15 @@
 function Load () {
-    source "$PERSO/$1_aliases"
+    source "$DOTFILES/aliases/$1_aliases"
 }
 
 export EDITOR='nano'
 export VISUAL='nano'
 
+Load "git"
+Load "rust"
+Load "util"
 
-timestamp_file=".hello_timestamp"
+timestamp_file="$HOME/.hello_timestamp"
 if [ -s "$timestamp_file" ]; then
     current=$(date +%d.%m.%y)
     last=$(cat "$timestamp_file")
@@ -19,3 +22,4 @@ else
     Clean
     echo "$current" > "$timestamp_file"
 fi
+
