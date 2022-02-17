@@ -1,17 +1,32 @@
 # --- git
 # base
-alias Gal="git add --all && git status"
 alias Gad="git add"
 alias Gco="git commit -m"
 alias Gpl="git pull"
 alias Gps="git push"
+alias Gpsf="git push --force"
 alias Gff="git diff"
-alias Gac="git add --all && git commit"
-#alias Gck="git checkout"
+function Gac() {
+    git add --all
+    if [[ -z $1 ]]; then
+        git commit
+    else
+        git commit -m "$1"
+    fi
+}
+# stash
+alias Gsh="git stash"
+alias Gshp="git stash pop"
+alias Gshc="git stash clear"
+alias Gshl="git stash list"
+# rebase
+alias Grb="git rebase"
+alias Grbi="git rebase -i"
+alias Grbc='git rebase --continue'
+alias Grba="git rebase --abort"
 # branches
 alias Gbr="git checkout -b"
 alias Gst="git status"
-alias Grb="git rebase"
 alias Gmr="git merge"
 # fukup 
 alias Grs="git reset --hard"
@@ -24,7 +39,7 @@ alias Gbl="git ls-files | xargs -n1 git blame --line-porcelain | sed -n 's/^auth
 
 # super aliases
 function Gck() {
-    BRANCH_ID_MASK='[0-9]{5}'
+    BRANCH_ID_MASK='[0-9]{4}'
     grepat=$(echo ${1} | grep -E ${BRANCH_ID_MASK})
     branch_grep="$(git branch | grep $1 | cut -c3-)"
 
@@ -62,14 +77,3 @@ function Gck() {
         fi 
     fi
 }
-
-# utilities
-alias Clean="clear && macchina"
-alias Reload="source $HOME/.zshrc"
-alias Edit="code $HOME/.zshrc"
-alias C='code .'
-alias Cpers="code $HOME/.dotfiles"
-# rust
-alias ls="exa"
-alias cat="bat"
-alias du="dust"
