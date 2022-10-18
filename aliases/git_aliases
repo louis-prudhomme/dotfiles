@@ -1,6 +1,7 @@
 # --- git
 # base
 alias Gad="git add"
+alias Gaz="git add --all && git cz"
 alias Gco="git commit -m"
 alias Gpl="git pull"
 alias Gps="git push"
