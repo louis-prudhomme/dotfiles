@@ -1,3 +1,4 @@
 alias Clean="clear && macchina"
 alias Reload="source $HOME/.zshrc"
 alias Edit="nano $HOME/.zshrc"
+
