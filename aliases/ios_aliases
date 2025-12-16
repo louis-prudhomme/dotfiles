@@ -1,0 +1,4 @@
+#!/bin/bash
+
+alias Swf="git diff --name-only --diff-filter=AMR develop | grep '\.swift$' | xargs -I {} swiftformat "{}" --quiet"
+alias Swl="git diff --name-only --diff-filter=AMR develop | grep '\.swift$' | xargs -I {} swiftlint autocorrect --path "{}" --quiet"

@@ -7,6 +7,7 @@ alias Gpl="git pull"
 alias Gps="git push"
 alias Gpsf="git push --force"
 alias Gff="git diff"
+alias Gsw="git show"
 function Gac() {
     git add --all
     if [[ -z $1 ]]; then
@@ -14,6 +15,12 @@ function Gac() {
     else
         git commit -m "$1"
     fi
+}
+function Gyeet() {
+    commit_message="${1:-"$(date +%Y%m%d_%H%M%S)_yeet"}"
+    git add .
+    git commit -m "$commit_message"
+    git push origin HEAD
 }
 # stash
 alias Gsh="git stash"
@@ -26,55 +33,99 @@ alias Grbi="git rebase -i"
 alias Grbc='git rebase --continue'
 alias Grba="git rebase --abort"
 # branches
-alias Gbr="git checkout -b"
+function Gbr() {
+    if [ -z "$1" ]; then
+        git checkout '@{-1}'
+    fi
+    if git rev-parse --verify "$1" >/dev/null 2>&1; then
+        echo "Branch '$1' already exists."
+        git checkout "$1"
+    fi
+    git checkout -b "$1"
+}
+alias Gck="git checkout"
 alias Gst="git status"
 alias Gmr="git merge"
-# fukup 
-alias Grs="git reset --hard"
-alias Guns="git restore --staged"
-alias Ghea="git reset HEAD~1"
-# misc
-alias Glo="git log --graph --abbrev-commit --decorate --format=format:'C(bold blue)%h%C(reset) - %C(bold green)(%ar)%C(reset) %C(white)%s%C(reset) %C(dim white)- %an%C(reset)%C(bold yellow)%d%C(reset)' --all"
-alias Gsl="git shortlog -s -n"
-alias Gbl="git ls-files | xargs -n1 git blame --line-porcelain | sed -n 's/^author //p' | sort -f | uniq -ic | sort -nr"
-
-# super aliases
-function Gck() {
-    BRANCH_ID_MASK='[0-9]{4}'
-    grepat=$(echo ${1} | grep -E ${BRANCH_ID_MASK})
-    branch_grep="$(git branch | grep $1 | cut -c3-)"
-
-    if [[ -n $grepat ]]; then
-        branch_count=$(echo "$branch_grep" | sed '/^\s*$/d' | wc -l)
-        if [[ $branch_count -eq 1 ]]; then
-            git checkout "$branch_grep"
-        elif [[ $branch_count -eq 0 ]]; then
-            echo "Branch with ID $1 not found."
-        else
-            echo "Several branches were identified:\n$branch_grep"
-            if [[ -n $2 ]]; then
-                chosen_branch="${branch_grep[@]:$2:1}"
-                echo "Checking out n°$2: $chosen_branch"
-                git checkout "$chosen_branch"
-            fi
-        fi
-    else
-        res=$(git checkout "$1" 2>&1)
-        error_grepat=$(echo "$res" | grep 'error')
-        not_found="error: pathspec '$1' did not match any file(s) known to git"
-        
-        if [[ $error_grepat == $not_found ]]; then
-            printf "Branch with ID $1 not found"
-            if [[ ${#branch_grep[@]} -eq 0 ]]; then 
-                echo "."
-            else
-                echo ', closest matches:'
-                for branch in ${branch_grep[*]}; do
-                    echo "\t$branch"
-                done
-            fi
-        else
-            echo "$res"
-        fi 
+alias Gbrl="git branch --list"
+# patches
+patches_path="$HOME/Documents/git-patches"
+function Gptd() {
+    patch_name="${1:-patch_$(date +%Y%m%d_%H%M%S)}.patch"
+    mkdir -p "$patches_path"
+    git  diff > "$patches_path/$patch_name"
+    echo "Patch saved to $patches_path/$patch_name"
+}
+function Gptl() {
+    mkdir -p "$patches_path"
+    ls -lh "$patches_path"
+}
+function Gpta() {
+    patch_file="$patches_path/$1"
+    if [ ! -f "$patch_file" ]; then
+        echo "Patch file '$patch_file' does not exist."
+        return 1
     fi
+    git apply "$patch_file"
+    echo "Applied patch from '$patch_file'."
+}
+# cherry pick
+alias Gcp="git cherry-pick"
+alias Gcpa="git cherry-pick --abort"
+alias Gcpc="git cherry-pick --continue"
+# search 
+Gsr() {
+    STRING_TO_SEARCH=$1
+    git log -S"$STRING_TO_SEARCH" --color=always "$@"
+}
+
+Gsrz() {
+  STRING_TO_SEARCH=$1
+  shift;
+
+  git log -S"$STRING_TO_SEARCH" --color=always \
+      --format="%C(auto)%h%d %s %C(black)%C(bold)%cr" "$@" |
+  fzf --ansi --reverse --tiebreak=index \
+      --bind "ctrl-m:execute:
+                (grep -o '[a-f0-9]\{7\}' | head -1 |
+                xargs -I % sh -c 'git show --color=always % | less -R') << 'FZF-EOF'
+                {}
+                FZF-EOF
+              "
+}
+# fukup 
+alias Grs="git reset --hard && git clean -df"
+alias Guns="git restore --staged"
+function Ghea() {
+    NB_COMMITS_TO_RESET=${1:-1}
+    git reset HEAD~"$NB_COMMITS_TO_RESET"
+}
+function Gnuk() {
+    NB_COMMITS_TO_RESET=${1:-1}
+    git reset HEAD~"$NB_COMMITS_TO_RESET" --quiet
+    git reset --hard && git clean -df
+}
+# misc
+alias Glo="git log --graph --abbrev-commit --decorate --format=format:'%C(bold blue)%h%C(reset) - %C(bold green)(%ar)%C(reset) %C(white)%s%C(reset) %C(dim white)- %an%C(reset)%C(bold yellow)%d%C(reset)' --all"
+alias Glos="git shortlog -s -n"
+alias Gsl="git ls-files | xargs -n1 git blame --line-porcelain | sed -n 's/^author //p' | sort -f | uniq -ic | sort -nr"
+
+
+function Gix() {
+  to_stage="${1:-.}"
+
+  git add "$to_stage" && git autofixup
+}
+
+function Gbrf() {
+    if [ $# -lt 3 ]; then
+        echo "Usage: Gbrf <prefix> <ticket number> <branch name>"
+        return 1
+    fi
+
+    conventional_prefix=$1
+    ticket_number=$2
+    branch_name="${*:3}"
+    branch_name=${branch_name// /-}
+
+    git checkout -b "${conventional_prefix}/#${ticket_number}-${branch_name}"
 }

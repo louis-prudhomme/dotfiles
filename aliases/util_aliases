@@ -2,3 +2,35 @@ alias Clean="clear && macchina"
 alias Reload="source $HOME/.zshrc"
 alias Edit="nano $HOME/.zshrc"
 
+function Rseq() {
+    i=0
+    count=$(ls | wc -l)
+    count=$(( (count/10) + 1 ))
+    for file in *; do
+        i=$((++i))
+        new_name=$(printf %0${count}d $i).${file##*.}
+        echo "'$file' => $new_name"
+        mv "$file" "$new_name"
+    done
+    unset i count new_name
+}
+
+# compress video files
+Zipvid() {
+  if [ -z "$1" ]; then
+    echo "Usage: Zipvid <video_file>"
+    return 1
+  fi
+
+  extension="${1##*.}"
+
+  local input_file="$1"
+  local output_file="${input_file%.*}-compressed.${extension}"
+
+  ffmpeg -i "$input_file" -vcodec libx264 -crf 28 -preset fast -acodec aac -b:a 128k  "$output_file" -v quiet
+  echo "Compressed video saved as $output_file"
+}
+
+function rand () {    
+    echo "${@[$(( (RANDOM % ${#@}) + 1 ))]}"
+}

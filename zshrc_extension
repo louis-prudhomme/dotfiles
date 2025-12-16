@@ -52,6 +52,7 @@ export VISUAL='nano'
 Load "git"
 Load "rust"
 Load "util"
+Load "ios"
 
 timestamp_file="$HOME/.hello_timestamp"
 if [ -s "$timestamp_file" ]; then
