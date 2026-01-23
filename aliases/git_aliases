@@ -95,22 +95,25 @@ Gsrz() {
 # fukup 
 alias Grs="git reset --hard && git clean -df"
 alias Guns="git restore --staged"
-function Ghea() {
+alias Ghea="git_reset_N_last_commits"
+function git_reset_N_last_commits() {
     NB_COMMITS_TO_RESET=${1:-1}
     git reset HEAD~"$NB_COMMITS_TO_RESET"
 }
-function Gnuk() {
+alias Gnuk="git_nuke_N_last_commits"
+function git_nuke_N_last_commits() {
     NB_COMMITS_TO_RESET=${1:-1}
     git reset HEAD~"$NB_COMMITS_TO_RESET" --quiet
     git reset --hard && git clean -df
 }
 # misc
+alias Glol="git log --graph --abbrev-commit --decorate --format=format:'%C(bold blue)%h%C(reset) - %C(bold green)(%ar)%C(reset) %C(white)%s%C(reset) %C(dim white)- %an%C(reset)%C(bold yellow)%d%C(reset)'"
 alias Glo="git log --graph --abbrev-commit --decorate --format=format:'%C(bold blue)%h%C(reset) - %C(bold green)(%ar)%C(reset) %C(white)%s%C(reset) %C(dim white)- %an%C(reset)%C(bold yellow)%d%C(reset)' --all"
 alias Glos="git shortlog -s -n"
 alias Gsl="git ls-files | xargs -n1 git blame --line-porcelain | sed -n 's/^author //p' | sort -f | uniq -ic | sort -nr"
 
-
-function Gix() {
+alias Gix="git_add_and_autofixup" 
+function git_add_and_autofixup() {
   to_stage="${1:-.}"
 
   git add "$to_stage" && git autofixup
