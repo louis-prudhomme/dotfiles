@@ -15,7 +15,11 @@ function Rseq() {
     unset i count new_name
 }
 
-# compress video files
+function rand () {    
+    echo "${@[$(( (RANDOM % ${#@}) + 1 ))]}"
+}
+
+# FFMPEG
 Zipvid() {
   if [ -z "$1" ]; then
     echo "Usage: Zipvid <video_file>"
@@ -29,8 +33,4 @@ Zipvid() {
 
   ffmpeg -i "$input_file" -vcodec libx264 -crf 28 -preset fast -acodec aac -b:a 128k  "$output_file" -v quiet
   echo "Compressed video saved as $output_file"
-}
-
-function rand () {    
-    echo "${@[$(( (RANDOM % ${#@}) + 1 ))]}"
 }
