@@ -22,12 +22,11 @@ function rand () {
 # FFMPEG
 Vidzip() {
   if [ -z "$1" ]; then
-    echo "Usage: Zipvid <video_file>"
+    echo "Usage: Vidzip <video_file>"
     return 1
   fi
 
   extension="${1##*.}"
-
   local input_file="$1"
   local output_file="${input_file%.*}-compressed.${extension}"
 
@@ -35,3 +34,44 @@ Vidzip() {
   echo "Compressed video saved as $output_file"
 }
 
+Vidextr() {
+  if [ -z "$1" ] || [ -z "$2" ] || [ -z "$3" ]; then
+    echo "Usage: Zipextr <video_file> <start time> <end time>"
+    echo "Format: 'HH:MM:SS'"
+    return 1
+  fi
+
+  extension="${1##*.}"
+  local input_file="$1"
+  local output_file="${input_file%.*}-extract.${extension}"
+
+  ffmpeg -ss "$2" -to "$3" -i "$input_file" -c copy "$output_file" -v quiet
+  echo "Extracted video saved as $output_file"
+}
+
+Vidmute() {
+  if [ -z "$1" ]; then
+    echo "Usage: Vidmute <video_file>"
+    return 1
+  fi
+
+  extension="${1##*.}"
+  local input_file="$1"
+  local output_file="${input_file%.*}-muted.${extension}"
+
+  ffmpeg -i "$input_file" -c:v copy -an "$output_file" -v quiet
+  echo "Muted video saved as $output_file"
+}
+
+Vidconv() {
+  if [ -z "$1" ] || [ -z "$2" ]; then
+    echo "Usage: Vidconv <video_file> <format>"
+    return 1
+  fi
+
+  local input_file="$1"
+  local output_file="${input_file%.*}-muted.$2"
+
+  ffmpeg -i "$input_file" "$output_file" -v quiet
+  echo "Converted video saved as $output_file"
+}
