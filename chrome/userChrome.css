@@ -29,3 +29,11 @@
 {
   display: none !important;
 }
+
+#sidebar-header {
+  display: none;
+}
+
+#sidebar-panel-header {
+  display: none;
+}
