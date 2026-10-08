@@ -20,7 +20,7 @@ function rand () {
 }
 
 # FFMPEG
-Zipvid() {
+Vidzip() {
   if [ -z "$1" ]; then
     echo "Usage: Zipvid <video_file>"
     return 1
@@ -34,3 +34,4 @@ Zipvid() {
   ffmpeg -i "$input_file" -vcodec libx264 -crf 28 -preset fast -acodec aac -b:a 128k  "$output_file" -v quiet
   echo "Compressed video saved as $output_file"
 }
+
