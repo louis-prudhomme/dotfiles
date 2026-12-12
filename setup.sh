@@ -20,6 +20,7 @@ Core steps:
   ohmyzsh        oh-my-zsh and the spaceship prompt
   mise           Command-line tools from mise.toml (delta, fd, fzf, eza, bat…)
   links          ~/.zshrc, ~/.zprofile, git, ssh, kitty, VS Code and mise configuration
+  ssh            Create an SSH key if there is none (asks for a passphrase)
   shell          Make zsh the login shell
 
 Optional steps (only when named, e.g. ./setup.sh macos ios):
@@ -32,7 +33,7 @@ EOF
 }
 
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
-ALL_STEPS="prerequisites brew ohmyzsh mise links shell"
+ALL_STEPS="prerequisites brew ohmyzsh mise links ssh shell"
 OPTIONAL_STEPS="macos ios"
 BACKUP_SUFFIX=".backup-$(date +%Y%m%d-%H%M%S)"
 DRY_RUN=0
@@ -346,6 +347,42 @@ link_git_config() {
             warn "$(pretty "$gitconfig") sets core.excludesFile = $excludes, so $(pretty "$HOME/.config/git/ignore") is not used"
         fi
     fi
+}
+
+# Create an SSH key when the machine has none, so it can reach GitHub and others.
+step_ssh() {
+    local pub
+    for pub in "$HOME"/.ssh/*.pub; do
+        if [[ -f $pub && -f ${pub%.pub} ]]; then
+            ok "SSH key: $(pretty "${pub%.pub}")"
+            return 0
+        fi
+    done
+
+    # The default name: ssh uses it without any IdentityFile line.
+    local key="$HOME/.ssh/id_ed25519"
+    if [[ -e $key ]]; then
+        warn "$(pretty "$key") exists without its .pub; recreate it with: ssh-keygen -y -f $(pretty "$key") > $(pretty "$key").pub"
+        return 0
+    fi
+    if is_dry_run; then
+        printf '  %s[dry-run] create %s (asks for a passphrase)%s\n' "$DIM" "$(pretty "$key")" "$RESET"
+        return 0
+    fi
+    if [[ ! -t 0 ]]; then
+        warn "No SSH key found. Run ./setup.sh ssh in a terminal to create one: it asks for a passphrase."
+        return 0
+    fi
+
+    info "No SSH key found; creating $(pretty "$key")."
+    info "Choose a passphrase: the Keychain remembers it, so you type it only once."
+    run mkdir -p "$HOME/.ssh"
+    run chmod 700 "$HOME/.ssh"
+    run ssh-keygen -t ed25519 -C "$USER@$(hostname -s)" -f "$key"
+    run ssh-add --apple-use-keychain "$key"
+    pbcopy <"$key.pub"
+    ok "public key copied to the clipboard"
+    info "Add it on GitHub (https://github.com/settings/ssh/new), then check with: ssh -T git@github.com"
 }
 
 step_shell() {

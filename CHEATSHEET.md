@@ -1,0 +1,327 @@
+# dotfiles
+
+> Day-to-day commands for this setup. In a terminal: `Cheat <topic>` shows one topic, `Help` lists every command.
+
+- Show a topic of this cheat sheet, or list the topics:
+
+`Cheat {{topic}}`
+
+- List documented commands, for one topic or matching some text:
+
+`Help {{git|util|video|search|patch…}}`
+
+- Reload the shell configuration, or edit `~/.zshrc`:
+
+`Reload`, `Edit`
+
+- Go to the dotfiles repository:
+
+`Dot`
+
+- Preview what the setup would change, then run it (optional steps by name):
+
+`./setup.sh --dry-run`, `./setup.sh`, `./setup.sh {{macos ios}}`
+
+- Update all tools:
+
+`brew upgrade && mise upgrade`
+
+- Save Amethyst or AltTab settings back into the repository after changing them:
+
+`macos/prefs.py save {{com.amethyst.Amethyst}} macos/prefs/{{com.amethyst.Amethyst}}.plist`
+
+# files
+
+> ls, cat and du are eza, bat and dust. `command ls` (or `\ls`) reaches the originals.
+
+- List with details, hidden files and git status:
+
+`ls -la --git`
+
+- Show a tree, 2 levels deep:
+
+`ls --tree --level {{2}}`
+
+- Print a file with syntax highlighting, or plain (no line numbers or decorations):
+
+`cat {{file}}`, `cat -p {{file}}`
+
+- Show what takes space, 2 levels deep:
+
+`du -d {{2}}`
+
+- Swap the names of two files or folders:
+
+`swap {{a}} {{b}}`
+
+- Rename every file here to 01.jpg, 02.png… (alphabetical order):
+
+`Rseq`
+
+- Pick one of the arguments at random:
+
+`rand {{pizza}} {{sushi}} {{burger}}`
+
+# search
+
+> fd replaces find. Typing `find …` still works and shows the fd equivalent. fd skips hidden and git-ignored files unless given `-HI`.
+
+- Find files and folders whose name contains some text:
+
+`fd {{text}}`
+
+- Find files by extension, only in some folders:
+
+`fd -e {{swift}} . {{Sources}} {{Tests}}`
+
+- Find by glob, ignoring case, folders only, at most 2 levels deep:
+
+`fd -g '{{Pod*.lock}}'`, `fd -i {{readme}}`, `fd -t d {{build}}`, `fd -d {{2}} {{text}}`
+
+- Run a command on every result:
+
+`fd -e {{log}} -x {{rm}}`
+
+# keys
+
+> Shell shortcuts. kitty sends ⌥ as a character, so for Alt shortcuts press Esc, then the key.
+
+- Search history with fzf, then insert the chosen command:
+
+`Ctrl R`
+
+- Insert file paths chosen with fzf (Tab selects several):
+
+`Ctrl T`
+
+- cd into a folder chosen with fzf:
+
+`Esc C`
+
+- Complete anything with fzf: files, folders, processes, ssh hosts:
+
+`vim **<Tab>`, `cd **<Tab>`, `kill -9 **<Tab>`, `ssh **<Tab>`
+
+- Accept the grey suggestion from history, or only its next word:
+
+`→` (or `End`), `Esc F`
+
+- Inside fzf: exact match, starts with, ends with, exclude:
+
+`'{{exact}}`, `^{{start}}`, `{{end}}$`, `!{{exclude}}`
+
+# git
+
+> G-prefixed shortcuts. Diffs are shown by delta: `n` / `N` jump between files, `q` quits.
+
+- Status, add, commit with a message, pull, push:
+
+`Gst`, `Gad {{path}}`, `Gco "{{message}}"`, `Gpl`, `Gps`
+
+- Stage everything and commit (no message: opens the editor):
+
+`Gac "{{message}}"`
+
+- Stage everything, commit with a timestamp message and push:
+
+`Gyeet`
+
+- Switch to a branch (local or remote), creating it if needed; no argument: previous branch:
+
+`Gbr {{branch}}`, `Gbr`
+
+- Create a branch named "feat/#123-my-feature":
+
+`Gbrf {{feat}} {{123}} {{my feature}}`
+
+- Fold changes into a past commit picked with fzf (Esc cancels):
+
+`git add -p && git autofixup`, or in one go: `Gix {{path}}`
+
+- Find the commits that added or removed some text (fzf version: Enter shows the commit):
+
+`Gsr {{text}}`, `Gsrz {{text}}`
+
+- Undo the last n commits but keep their changes / throw everything away (destructive):
+
+`Ghea {{1}}`, `Gnuk {{1}}`
+
+- Save unstaged changes as a named patch, list patches, apply one:
+
+`Gptd {{name}}`, `Gptl`, `Gpta {{name}}`
+
+- Force-push safely (refuses if the remote has commits you have not fetched):
+
+`Gpsf`
+
+- Pretty graph of this branch / of all branches:
+
+`Glol`, `Glo`
+
+# video
+
+> ffmpeg helpers write a new file next to the input and never overwrite. yt-dlp downloads from YouTube and most video sites.
+
+- Compress a video / cut a clip / remove the sound:
+
+`Vidzip {{video}}`, `Vidextr {{video}} {{00:01:30}} {{00:02:00}}`, `Vidmute {{video}}`
+
+- Extract the audio as MP3 / convert to another format:
+
+`Vidaudio {{video}}`, `Vidconv {{video.mov}} {{mp4}}`
+
+- Download a video in the best quality, or only its audio as MP3:
+
+`yt-dlp {{url}}`, `yt-dlp -x --audio-format mp3 {{url}}`
+
+- Download as MP4, naming the file after the title:
+
+`yt-dlp -t mp4 -o "%(title)s.%(ext)s" {{url}}`
+
+- List the available formats, then download one:
+
+`yt-dlp -F {{url}}`, `yt-dlp -f {{format_id}} {{url}}`
+
+# scripts
+
+> Shell-script tooling. Both skip zsh files.
+
+- Format sh/bash files in place (default: current folder; follows .editorconfig):
+
+`Shf {{path}}`
+
+- Lint sh/bash files:
+
+`Shc {{path}}`
+
+# mise
+
+> Installs command-line tools. Global ones are in the repo's mise.toml; projects pin theirs in their own mise.toml.
+
+- List installed tools and where each version comes from:
+
+`mise ls`
+
+- Use a tool in this project (writes ./mise.toml) / on this machine only:
+
+`mise use {{tool}}@{{version}}`, `mise use -g {{tool}}@{{version}}`
+
+- Run a command with a specific version, without installing it for good:
+
+`mise x {{node}}@{{20}} -- {{node --version}}`
+
+- See what is outdated, update everything, find a tool's name:
+
+`mise outdated`, `mise upgrade`, `mise registry {{name}}`
+
+# ios
+
+> Swift and Xcode helpers (the `ios` step installs them).
+
+- Format / lint the Swift files changed since develop (other branch: `IOS_BASE_BRANCH=main`):
+
+`Swf`, `Swl`
+
+- Delete DerivedData, SwiftPM caches and ./Package.resolved:
+
+`NukePM`
+
+- List, install and switch Xcode versions:
+
+`xcodes list`, `xcodes install {{16.2}} --select`, `xcodes select {{16.2}}`, `xcodes installed`
+
+- List and install simulator runtimes:
+
+`xcodes runtimes`, `xcodes runtimes install "iOS {{18.2}}"`
+
+- Make xcodebuild output readable:
+
+`set -o pipefail && xcodebuild {{args}} | xcbeautify`
+
+# kitty
+
+> kitty's default macOS shortcuts.
+
+- New tab / new window in this tab / new OS window / close:
+
+`⌘T`, `⌘↩`, `⌘N`, `⌘W`
+
+- Next and previous tab:
+
+`⌃⇥`, `⌃⇧⇥`
+
+- Bigger / smaller / default font size:
+
+`⌘+`, `⌘-`, `⌘0`
+
+- Open the scrollback in a pager (search with /):
+
+`⌃⇧H`
+
+- Edit / reload the config:
+
+`⌘,`, `⌃⌘,`
+
+# vscode
+
+> Custom keybindings (vscode/keybindings.json).
+
+- Quick open a file:
+
+`⇧ ⇧` (press Shift twice)
+
+- Pin / unpin the current editor:
+
+`⌘P`
+
+- Show the Explorer / Source Control:
+
+`⌘1`, `⌘2`
+
+- Grow the selection (repeat to grow more):
+
+`⌃W`
+
+- Comment the line / delete the line:
+
+`⌃:` (the key right of `;`), `⌘Y`
+
+- In a diff: stage / unstage / revert the selected lines:
+
+`⌥⌘A`, `⌥⌘E`, `⌥⌘Z`
+
+# apps
+
+> Amethyst tiles windows. mod1 = ⌥⇧ and mod2 = ⌃⌥⇧. Keys are given as printed on the French-PC (AZERTY) keyboard.
+
+- Amethyst: next / previous layout (fullscreen, two-pane, bsp):
+
+`mod1 Space`, `mod2 Space`
+
+- Amethyst: focus next / previous / main window; swap with next / previous / main:
+
+`mod1 K`, `mod1 J`, `mod1 M`; `mod2 K`, `mod2 J`, `mod1 ↩`
+
+- Amethyst: grow / shrink the main area:
+
+`mod1 L`, `mod1 H`
+
+- Amethyst: focus screen 1-5 / send the window to screen 1-5:
+
+`mod1 W E R Q G`, `mod2 W E R Q G`
+
+- Amethyst: send the window to the previous / next space:
+
+`mod2 ←`, `mod2 →`
+
+- Amethyst: float this window / tiling on and off / re-tile everything:
+
+`mod1 T`, `mod2 T`, `mod1 Z`
+
+- AltTab: switch between windows (keep ⌘ held; ⇧ goes back; W closes, M minimizes, Q quits the app):
+
+`⌘⇥`
+
+- Maccy: clipboard history (type to filter, ↩ copies, ⌥P pins, ⌥⌫ deletes):
+
+`⇧⌘C`

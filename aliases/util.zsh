@@ -34,6 +34,63 @@ function Help {
     ' "${files[@]}"
 }
 
+#: Cheat [topic] — tl;dr-style cheat sheet of this setup (CHEATSHEET.md); no topic: list the topics
+function Cheat {
+    emulate -L zsh
+    local sheet="$DOTFILES/CHEATSHEET.md"
+    if [[ ! -r $sheet ]]; then
+        print -u2 "Cheat: $sheet not found"
+        return 1
+    fi
+    if (( $# == 0 )); then
+        print "Topics: ${(j:, :)${(f)$(sed -n 's/^# //p' "$sheet")}}"
+        print "Usage:  Cheat <topic>   (Cheat all shows everything)"
+        return 0
+    fi
+    # Same look as tldr: titles in bold, notes dimmed, descriptions in green,
+    # commands indented in cyan with {{placeholders}} underlined.
+    local out
+    out=$(awk -v want="${(L)*}" '
+        function inline(text, on, off,    out, i) {
+            out = ""
+            while ((i = index(text, "`")) > 0) {
+                out = out substr(text, 1, i - 1) on
+                text = substr(text, i + 1)
+                i = index(text, "`")
+                if (i == 0) { out = out text off; text = ""; break }
+                out = out substr(text, 1, i - 1) off
+                text = substr(text, i + 1)
+            }
+            return out text
+        }
+        function placeholders(text) {
+            gsub(/\{\{/, "\033[4m", text)
+            gsub(/\}\}/, "\033[24m", text)
+            return text
+        }
+        /^# / {
+            show = (want == "all" || index(tolower(substr($0, 3)), want) > 0)
+            if (show) { printf "%s\033[1;34m%s\033[0m\n", (found++ ? "\n" : ""), substr($0, 3) }
+            next
+        }
+        !show { next }
+        /^> / { print "\033[2m" inline(substr($0, 3), "\033[22;1m", "\033[22;2m") "\033[0m"; next }
+        /^- / { print "\033[32m" inline($0, "\033[1m", "\033[22m") "\033[0m"; next }
+        /^`/  { print "    \033[36m" placeholders(inline($0, "", "")) "\033[0m"; next }
+        { print }
+        END { if (!found) exit 1 }
+    ' "$sheet")
+    if [[ -z $out ]]; then
+        print -u2 "Cheat: no topic matches '$*' (run Cheat to list them)"
+        return 1
+    fi
+    if [[ -t 1 ]]; then
+        print -r -- "$out" | less -FRX
+    else
+        print -r -- "$out"
+    fi
+}
+
 #: Clean — Clear the screen and show system info (macchina, if installed)
 function Clean {
     clear

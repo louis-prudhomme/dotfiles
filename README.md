@@ -24,6 +24,7 @@ git clone https://github.com/louis-prudhomme/dotfiles.git ~/Documents/dotfiles
 | `ohmyzsh` | Installs oh-my-zsh and the spaceship prompt. |
 | `mise` | Installs the command-line tools in [`mise.toml`](mise.toml): bat, delta, dust, eza, fd, fzf, macchina, shellcheck, shfmt and yt-dlp. |
 | `links` | Connects the configs below to your home folder. |
+| `ssh` | Creates `~/.ssh/id_ed25519` if the machine has no SSH key. It asks for a passphrase (remembered by the Keychain) and copies the public key to the clipboard, ready to add on GitHub. |
 | `shell` | Makes zsh the login shell. |
 | `macos` *(optional)* | Sets system preferences: key repeat, Finder (extensions, hidden files, list view), Dock (auto-hide, no recent apps, icon size) and a `~/Pictures/Screenshots` folder. Installs [Maccy, Amethyst and AltTab](macos/Brewfile), applies the saved Amethyst and AltTab settings, and opens all three at login. |
 | `ios` *(optional)* | Installs [xcodes and aria2](ios/Brewfile) and the [Swift tools](ios/mise.toml) (swiftformat, swiftlint, xcbeautify). Offers to install the latest Xcode if none is present, then points the command-line tools at it and accepts its license. |
@@ -56,6 +57,7 @@ Host *
 | Path | Purpose |
 |---|---|
 | `setup.sh` | Installs and links everything (see above). |
+| `CHEATSHEET.md` | tl;dr-style cheat sheet, also shown in the terminal by `Cheat <topic>`. |
 | `Brewfile` | Homebrew formulae, apps and fonts. |
 | `mise.toml` | Command-line tools, at their latest versions. `mise upgrade` updates them. |
 | `init.zsh` | Shell entry point. In order, it activates mise, loads oh-my-zsh with spaceship, sets up fzf key bindings (ctrl-r, ctrl-t, alt-c) and loads the alias files. |
@@ -77,6 +79,7 @@ Host *
 
 ## Using the commands
 
+- `Cheat` lists the topics of the tl;dr-style [cheat sheet](CHEATSHEET.md), and `Cheat git` shows one: shortcuts, examples and key bindings (fzf, kitty, VS Code, Amethyst…).
 - `Help` lists all documented commands.
 - `Help git` shows one topic.
 - `Help patch` searches usages and descriptions.
@@ -109,6 +112,8 @@ Set these variables in `~/.zshrc` **before** the line that sources `init.zsh`:
 | `IOS_BASE_BRANCH` | `develop` | `Swf`, `Swl` |
 
 ## Changing things
+
+**The cheat sheet.** `CHEATSHEET.md` follows the [tldr](https://tldr.sh) format: one `# topic` per section, a `> note`, then pairs of a `- description:` line and a `` `command` `` line, with `{{placeholders}}`. Keep it in step with the commands.
 
 **A command.**
 1. Put it in the matching `aliases/<topic>.zsh`. A new topic needs a new file and a `Load <topic>` line in `init.zsh`.
