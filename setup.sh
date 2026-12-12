@@ -20,6 +20,7 @@ Core steps:
   ohmyzsh        oh-my-zsh and the spaceship prompt
   mise           Command-line tools from mise.toml (delta, fd, fzf, eza, bat…)
   links          ~/.zshrc, ~/.zprofile, git, ssh, kitty, VS Code and mise configuration
+  firefox        userChrome.css in every Firefox profile (skipped without Firefox)
   ssh            Create an SSH key if there is none (asks for a passphrase)
   shell          Make zsh the login shell
 
@@ -33,7 +34,7 @@ EOF
 }
 
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
-ALL_STEPS="prerequisites brew ohmyzsh mise links ssh shell"
+ALL_STEPS="prerequisites brew ohmyzsh mise links firefox ssh shell"
 OPTIONAL_STEPS="macos ios"
 BACKUP_SUFFIX=".backup-$(date +%Y%m%d-%H%M%S)"
 DRY_RUN=0
@@ -123,10 +124,11 @@ link_file() {
     run ln -s "$src" "$dest"
 }
 
-# ensure_line <file> <text to look for> <line> <comment>: append <line>, preceded
-# by "# <comment>", unless <file> already contains <text to look for>.
+# ensure_line <file> <text to look for> <line> <comment> [<comment prefix>]:
+# append <line>, preceded by "# <comment>" (or another prefix), unless <file>
+# already contains <text to look for>.
 ensure_line() {
-    local file=$1 marker=$2 line=$3 comment=$4
+    local file=$1 marker=$2 line=$3 comment=$4 prefix=${5:-#}
     if [[ -f $file ]] && grep -qF -- "$marker" "$file"; then
         ok "$(pretty "$file") already has: $line"
         return 0
@@ -139,7 +141,7 @@ ensure_line() {
         if [[ -s $file ]]; then
             printf '\n'
         fi
-        printf '# %s\n%s\n' "$comment" "$line"
+        printf '%s %s\n%s\n' "$prefix" "$comment" "$line"
     } >>"$file"
     ok "added to $(pretty "$file"): $line"
 }
@@ -346,6 +348,61 @@ link_git_config() {
         if [[ -n $excludes ]]; then
             warn "$(pretty "$gitconfig") sets core.excludesFile = $excludes, so $(pretty "$HOME/.config/git/ignore") is not used"
         fi
+    fi
+}
+
+# Firefox (any edition) reads chrome/userChrome.css from each profile, once the
+# legacy stylesheet preference is on. user.js sets it at every start.
+step_firefox() {
+    local root="$HOME/Library/Application Support/Firefox" app installed=0
+    for app in /Applications/Firefox*.app "$HOME"/Applications/Firefox*.app; do
+        if [[ -d $app ]]; then
+            installed=1
+        fi
+    done
+    if [[ ! -e $root/profiles.ini ]]; then
+        if [[ $installed == 1 ]]; then
+            warn "Firefox has no profile yet: open it once, then run ./setup.sh firefox"
+        else
+            info "skipped: Firefox is not installed"
+        fi
+        return 0
+    fi
+
+    # macOS may keep other apps' data from the terminal until it is allowed.
+    local ini
+    if ! ini=$(cat "$root/profiles.ini" 2>/dev/null); then
+        warn "macOS blocks access to Firefox's profiles: allow your terminal when asked, or in"
+        warn "System Settings → Privacy & Security → Full Disk Access, then run ./setup.sh firefox"
+        return 0
+    fi
+
+    local pref='user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);'
+    local css="$DOTFILES/chrome/userChrome.css" path profile changed=0 found=0
+    while read -r path; do
+        # Relative paths (the usual case) start from the Firefox folder.
+        if [[ $path == /* ]]; then
+            profile=$path
+        else
+            profile="$root/$path"
+        fi
+        if [[ ! -d $profile ]]; then
+            warn "profile $(pretty "$profile") is listed in profiles.ini but missing"
+            continue
+        fi
+        found=1
+        if [[ ! -L $profile/chrome/userChrome.css || $(readlink "$profile/chrome/userChrome.css") != "$css" ]] ||
+            ! grep -qxF "$pref" "$profile/user.js" 2>/dev/null; then
+            changed=1
+        fi
+        link_file "$css" "$profile/chrome/userChrome.css"
+        ensure_line "$profile/user.js" "$pref" "$pref" "Load chrome/userChrome.css (dotfiles setup.sh)" //
+    done < <(sed -n 's/^Path=//p' <<<"$ini" | tr -d '\r')
+
+    if [[ $found == 0 ]]; then
+        warn "Firefox has no profile yet: open it once, then run ./setup.sh firefox"
+    elif [[ $changed == 1 ]] && ! is_dry_run && pgrep -xq firefox; then
+        info "restart Firefox to apply userChrome.css"
     fi
 }
 

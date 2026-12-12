@@ -2,10 +2,10 @@
  * Firefox userChrome.css: hides the horizontal tab strip, the title bar and the
  * sidebar headers (made for a vertical-tabs sidebar), plus some image context-menu entries.
  *
- * Install:
- *   1. about:config → toolkit.legacyUserProfileCustomizations.stylesheets = true
- *   2. about:support → "Profile Folder" → Open; link this file as chrome/userChrome.css
- *   3. Restart Firefox.
+ * Installed by `./setup.sh firefox` in every profile: a link at
+ * <profile>/chrome/userChrome.css, and in <profile>/user.js the
+ * toolkit.legacyUserProfileCustomizations.stylesheets preference that loads it.
+ * Edits apply when Firefox restarts.
  */
 
 /* Horizontal tab strip and title bar */

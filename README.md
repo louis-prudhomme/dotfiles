@@ -24,6 +24,7 @@ git clone https://github.com/louis-prudhomme/dotfiles.git ~/Documents/dotfiles
 | `ohmyzsh` | Installs oh-my-zsh and the spaceship prompt. |
 | `mise` | Installs the command-line tools in [`mise.toml`](mise.toml): bat, delta, dust, eza, fd, fzf, macchina, shellcheck, shfmt and yt-dlp. |
 | `links` | Connects the configs below to your home folder. |
+| `firefox` | If Firefox (any edition) is installed, links [`chrome/userChrome.css`](chrome/userChrome.css) into every profile and turns on the preference that loads it (through each profile's `user.js`). Restart Firefox to apply. If macOS blocks access to Firefox's profiles, allow your terminal when asked (or give it Full Disk Access), then run `./setup.sh firefox`. |
 | `ssh` | Creates `~/.ssh/id_ed25519` if the machine has no SSH key. It asks for a passphrase (remembered by the Keychain) and copies the public key to the clipboard, ready to add on GitHub. |
 | `shell` | Makes zsh the login shell. |
 | `macos` *(optional)* | Sets system preferences: key repeat, Finder (extensions, hidden files, list view), Dock (auto-hide, no recent apps, icon size) and a `~/Pictures/Screenshots` folder. Installs [Maccy, Amethyst and AltTab](macos/Brewfile), applies the saved Amethyst and AltTab settings, and opens all three at login. |
@@ -74,7 +75,7 @@ Host *
 | `vscode/` | VS Code settings and keybindings. Extensions are listed in the `Brewfile`. |
 | `macos/` | The optional `macos` step: its Brewfile, saved app settings (`prefs/`) and `prefs.py`, which saves and applies them. |
 | `ios/` | The optional `ios` step: its Brewfile and mise tools. |
-| `chrome/userChrome.css` | Firefox UI tweaks (install steps are at the top of the file; not handled by `setup.sh`). |
+| `chrome/userChrome.css` | Firefox UI tweaks: hides the horizontal tabs and title bar (for vertical tabs) and some image menu entries. Installed by the `firefox` step. |
 | `jetbrainskeymap.zip` | JetBrains settings export (see [Known gaps](#known-gaps)). |
 
 ## Using the commands
