@@ -85,4 +85,6 @@
     "workbench.colorTheme": "Visual Studio Light",
     "claudeCode.hideOnboarding": true,
     "chat.disableAIFeatures": true,
+    "security.workspace.trust.untrustedFiles": "open",
+    "claudeCode.newLook": true
 }
