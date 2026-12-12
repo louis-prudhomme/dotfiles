@@ -1,39 +1,29 @@
-#tabbrowser-tabs { 
+/*
+ * Firefox userChrome.css: hides the horizontal tab strip, the title bar and the
+ * sidebar headers (made for a vertical-tabs sidebar), plus some image context-menu entries.
+ *
+ * Install:
+ *   1. about:config → toolkit.legacyUserProfileCustomizations.stylesheets = true
+ *   2. about:support → "Profile Folder" → Open; link this file as chrome/userChrome.css
+ *   3. Restart Firefox.
+ */
+
+/* Horizontal tab strip and title bar */
+#tabbrowser-tabs,
+#titlebar {
   visibility: collapse !important;
 }
 
-#sidebar-header {
-  visibility: collapse !important;
-}
-
-/* #main-window[tabsintitlebar="true"]:not([extradragspace="true"]) #TabsToolbar > .toolbar-items {
-  opacity: 0;
-  pointer-events: none;
-}
-#main-window:not([tabsintitlebar="true"]) #TabsToolbar {
-    visibility: collapse !important;
-} */
-
-#titlebar { visibility: collapse !important; }
-
-/*** Remove items from image context menu ***/
-
-/* Email Image... */
-#context-sendimage, 
-
-/* Set Image as Desktop Background... (and preceding separator) */
-#context-sep-setbackground, #context-setDesktopBackground,
-
-/* Inspect Accessibility Properties */
-#context-inspect-a11y
-{
+/* Sidebar headers */
+#sidebar-header,
+#sidebar-panel-header {
   display: none !important;
 }
 
-#sidebar-header {
-  display: none;
-}
-
-#sidebar-panel-header {
-  display: none;
+/* Image context menu entries */
+#context-sendimage,                                     /* Email Image… */
+#context-sep-setbackground, #context-setDesktopBackground, /* Set Image as Desktop Background… */
+#context-inspect-a11y                                   /* Inspect Accessibility Properties */
+{
+  display: none !important;
 }

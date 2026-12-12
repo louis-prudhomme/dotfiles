@@ -1,5 +1,0 @@
-#!/bin/bash
-
-alias Swf="git diff --name-only --diff-filter=AMR develop | grep '\.swift$' | xargs -I {} swiftformat \"{}\" --quiet"
-alias Swl="swiftlint \$(git diff --name-only --diff-filter=AMR develop | grep '\.swift$') --quiet"
-alias NukePM="rm -rf ~/Library/Developer/Xcode/DerivedData/ ~/Library/Caches/org.swift.swiftpm ~/Library/org.swift.swiftpm Package.resolved"
