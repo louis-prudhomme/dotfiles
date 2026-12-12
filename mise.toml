@@ -1,0 +1,17 @@
+# Global CLI tools, installed and kept up to date by mise.
+# setup.sh links this file to ~/.config/mise/conf.d/dotfiles.toml, so it applies
+# everywhere, alongside machine-specific tools in ~/.config/mise/config.toml.
+#
+#   mise install    install anything missing
+#   mise upgrade    move every tool to its latest version
+
+[tools]
+bat = "latest"                            # cat with syntax highlighting (`cat` alias)
+delta = "latest"                          # git pager (see git/config)
+dust = "latest"                           # du, visualised (`du` alias)
+eza = "latest"                            # ls with colours and git status (`ls` alias)
+fzf = "latest"                            # fuzzy finder (Gsrz, git autofixup)
+"github:Macchina-CLI/macchina" = "latest" # system info (`Clean`)
+shellcheck = "latest"                     # sh/bash linter (`Shc`)
+shfmt = "latest"                          # sh/bash/zsh formatter (`Shf`)
+yt-dlp = "latest"                         # video downloader

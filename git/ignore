@@ -1,0 +1,11 @@
+# Global gitignore. setup.sh links it to ~/.config/git/ignore, git's default location.
+
+# macOS
+.DS_Store
+._*
+
+# Editors
+*~
+
+# Claude Code personal settings
+**/.claude/settings.local.json

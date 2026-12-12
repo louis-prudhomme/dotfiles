@@ -233,10 +233,10 @@ function Gsl {
         sed -n 's/^author //p' | sort -f | uniq -ic | sort -nr
 }
 
-#: Gix [path] — Stage <path> (default .) and create fixup commits with git-autofixup (needs git-autofixup)
+#: Gix [path] — Stage <path> (default .) and fold it into a past commit picked with fzf (git autofixup)
 function Gix {
-    if (( ! $+commands[git-autofixup] )); then
-        print -u2 "Gix: git-autofixup is not installed"
+    if ! git config --get alias.autofixup >/dev/null && (( ! $+commands[git-autofixup] )); then
+        print -u2 "Gix: no 'git autofixup' (git alias or git-autofixup program) is configured"
         return 1
     fi
     git add "${1:-.}" && git autofixup

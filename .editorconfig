@@ -1,0 +1,16 @@
+# https://editorconfig.org, also read by shfmt (`Shf`) for shell formatting.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{sh,bash,zsh}]
+indent_style = space
+indent_size = 4
+switch_case_indent = true
+
+[git/config]
+indent_style = tab

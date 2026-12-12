@@ -50,6 +50,57 @@ alias Edit='"${EDITOR:-nano}" "$HOME/.zshrc"'
 #: Dot — cd into the dotfiles repository
 alias Dot='cd "$DOTFILES"'
 
+# _sh_files [path...]: print the sh/bash files under the paths (default: current
+# directory), one per line. zsh files (by extension or shebang) are left out:
+# shellcheck cannot read them and shfmt's zsh support rewrites some of them wrongly.
+function _sh_files {
+    local f
+    for f in ${(f)"$(shfmt --find "${@:-.}")"}; do
+        [[ $f == *.zsh || $(head -n 1 -- "$f" 2>/dev/null) == '#!'*zsh* ]] || print -r -- "$f"
+    done
+}
+
+#: Shf [path...] — Format sh/bash files in place with shfmt (default: current directory; zsh files skipped)
+# Uses the project's .editorconfig when there is one; otherwise 4-space indent
+# and indented `case` branches (the style of this repository).
+function Shf {
+    if (( ! $+commands[shfmt] )); then
+        print -u2 "Shf: shfmt is not installed"
+        return 1
+    fi
+    local -a files=( ${(f)"$(_sh_files "$@")"} )
+    if (( ! $#files )); then
+        print "Shf: no sh/bash files found"
+        return 0
+    fi
+    local dir=$PWD
+    while [[ $dir != / && ! -e $dir/.editorconfig ]]; do
+        dir=${dir:h}
+    done
+    if [[ -e $dir/.editorconfig ]]; then
+        shfmt --list --write -- "${files[@]}"
+    else
+        shfmt --list --write --indent 4 --case-indent -- "${files[@]}"
+    fi
+}
+
+#: Shc [path...] — Lint sh/bash files with shellcheck (default: current directory; zsh files skipped)
+function Shc {
+    local tool
+    for tool in shellcheck shfmt; do
+        if (( ! $+commands[$tool] )); then
+            print -u2 "Shc: $tool is not installed"
+            return 1
+        fi
+    done
+    local -a files=( ${(f)"$(_sh_files "$@")"} )
+    if (( ! $#files )); then
+        print "Shc: no sh/bash files found"
+        return 0
+    fi
+    shellcheck -- "${files[@]}"
+}
+
 #: rand <choice>... — Print one of the arguments at random
 function rand {
     if (( $# == 0 )); then
