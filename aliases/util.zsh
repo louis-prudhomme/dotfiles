@@ -141,6 +141,32 @@ function Shf {
     fi
 }
 
+#: Shn <file>... — Create executable bash scripts: env shebang and strict mode (set -euo pipefail)
+function Shn {
+    if (( $# == 0 )); then
+        print -u2 "usage: Shn <file>..."
+        return 1
+    fi
+    local file
+    for file in "$@"; do
+        # macOS chmod has no `--`: protect names starting with a dash instead.
+        [[ $file == -* ]] && file="./$file"
+        if [[ -e $file ]]; then
+            print -u2 "Shn: $file already exists; not overwriting"
+            return 1
+        fi
+        mkdir -p "${file:h}" || return
+        # -e: stop on errors, -u: on unset variables, -o pipefail: on failures inside pipes.
+        print -r -- "#!/usr/bin/env bash
+#
+# ${file:t}:
+
+set -euo pipefail
+" >"$file" && chmod +x "$file" || return
+        print "Created $file"
+    done
+}
+
 #: Shc [path...] — Lint sh/bash files with shellcheck (default: current directory; zsh files skipped)
 function Shc {
     local tool

@@ -186,6 +186,10 @@
 
 > Shell-script tooling. Both skip zsh files.
 
+- Create executable bash scripts (env shebang, `set -euo pipefail`):
+
+`Shn {{script.sh}}`
+
 - Format sh/bash files in place (default: current folder; follows .editorconfig):
 
 `Shf {{path}}`
