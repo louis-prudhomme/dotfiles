@@ -63,6 +63,19 @@ Vidmute() {
   echo "Muted video saved as $output_file"
 }
 
+Vidaudio() {
+  if [ -z "$1" ]; then
+    echo "Usage: Vidaudio <video_file>"
+    return 1
+  fi
+
+  local input_file="$1"
+  local output_file="${input_file%.*}-audio.mp3"
+
+  ffmpeg -i "$input_file" -vn -c:a libmp3lame -q:a 2 "$output_file" -v quiet
+  echo "Audio saved as $output_file"
+}
+
 Vidconv() {
   if [ -z "$1" ] || [ -z "$2" ]; then
     echo "Usage: Vidconv <video_file> <format>"
@@ -70,7 +83,7 @@ Vidconv() {
   fi
 
   local input_file="$1"
-  local output_file="${input_file%.*}-muted.$2"
+  local output_file="${input_file%.*}-converted.$2"
 
   ffmpeg -i "$input_file" "$output_file" -v quiet
   echo "Converted video saved as $output_file"
