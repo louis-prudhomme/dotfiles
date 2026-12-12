@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>SUAutomaticallyUpdate</key>
+	<false/>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>alignThumbnails</key>
+	<string>1</string>
+	<key>appearanceSize</key>
+	<string>0</string>
+	<key>appearanceStyle</key>
+	<string>0</string>
+	<key>captureWindowsInBackground</key>
+	<string>true</string>
+	<key>crashPolicy</key>
+	<string>2</string>
+	<key>exceptions</key>
+	<string>[{"bundleIdentifier":"com.McAfee.McAfeeSafariHost","ignore":"0","hide":"1"},{"bundleIdentifier":"com.apple.finder","ignore":"0","hide":"2"},{"bundleIdentifier":"com.microsoft.rdc.macos","ignore":"2","hide":"0"},{"bundleIdentifier":"com.teamviewer.TeamViewer","ignore":"2","hide":"0"},{"bundleIdentifier":"org.virtualbox.app.VirtualBoxVM","ignore":"2","hide":"0"},{"bundleIdentifier":"com.parallels.","ignore":"2","hide":"0"},{"bundleIdentifier":"com.citrix.XenAppViewer","ignore":"2","hide":"0"},{"bundleIdentifier":"com.citrix.receiver.icaviewer.mac","ignore":"2","hide":"0"},{"bundleIdentifier":"com.nicesoftware.dcvviewer","ignore":"2","hide":"0"},{"bundleIdentifier":"com.vmware.fusion","ignore":"2","hide":"0"},{"bundleIdentifier":"com.apple.ScreenSharing","ignore":"2","hide":"0"},{"bundleIdentifier":"com.utmapp.UTM","ignore":"2","hide":"1"},{"bundleIdentifier":"com.amethyst.Amethyst","ignore":"0","hide":"1"}]</string>
+	<key>holdShortcut</key>
+	<dict>
+		<key>secureData</key>
+		<data>
+		YnBsaXN0MDDUAQIDBAUGBwpYJHZlcnNpb25ZJGFyY2hpdmVyVCR0b3BYJG9i
+		amVjdHMSAAGGoF8QD05TS2V5ZWRBcmNoaXZlctEICVRyb290gAGmCwwZGhsc
+		VSRudWxs1g0ODxAREhMUFRQXGF1tb2RpZmllckZsYWdzXxAbY2hhcmFjdGVy
+		c0lnbm9yaW5nTW9kaWZpZXJzViRjbGFzc1pjaGFyYWN0ZXJzV2tleUNvZGVX
+		dmVyc2lvboAEgACABYAAgAOAAlExEf//EgAQAADSHR4fIFokY2xhc3NuYW1l
+		WCRjbGFzc2VzWlNSU2hvcnRjdXSiHyFYTlNPYmplY3QACAARABoAJAApADIA
+		NwBJAEwAUQBTAFoAYABtAHsAmQCgAKsAswC7AL0AvwDBAMMAxQDHAMkAzADR
+		ANYA4QDqAPUA+AAAAAAAAAIBAAAAAAAAACIAAAAAAAAAAAAAAAAAAAEB
+		</data>
+		<key>string</key>
+		<string>⌘</string>
+	</dict>
+	<key>menubarIcon</key>
+	<string>1</string>
+	<key>menubarIconShown</key>
+	<string>false</string>
+	<key>preferencesVersion</key>
+	<string>11.11.0</string>
+	<key>settingsWindowShownOnFirstLaunch</key>
+	<string>true</string>
+	<key>showAppsOrWindows10</key>
+	<string>1</string>
+	<key>showAppsOrWindows2</key>
+	<string>1</string>
+	<key>showAppsOrWindows3</key>
+	<string>1</string>
+	<key>showAppsOrWindows4</key>
+	<string>1</string>
+	<key>showAppsOrWindows5</key>
+	<string>1</string>
+	<key>showAppsOrWindows6</key>
+	<string>1</string>
+	<key>showAppsOrWindows7</key>
+	<string>1</string>
+	<key>showAppsOrWindows8</key>
+	<string>1</string>
+	<key>showAppsOrWindows9</key>
+	<string>1</string>
+	<key>updatePolicy</key>
+	<string>1</string>
+</dict>
+</plist>

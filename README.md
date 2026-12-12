@@ -4,14 +4,11 @@ Shell commands, tools and app settings for a Mac (zsh only).
 
 ## Set up a Mac
 
-The repository is private, so a fresh Mac needs an SSH key on GitHub before it can clone:
-
 ```sh
-xcode-select --install                    # provides git; wait for the installer to finish
-ssh-keygen -t ed25519 -f ~/.ssh/perso     # then add ~/.ssh/perso.pub at https://github.com/settings/keys
-ssh-add --apple-use-keychain ~/.ssh/perso
-git clone git@github.com:louis-prudhomme/dotfiles.git ~/Documents/dotfiles
-~/Documents/dotfiles/setup.sh
+xcode-select --install    # provides git; wait for the installer to finish
+git clone https://github.com/louis-prudhomme/dotfiles.git ~/Documents/dotfiles
+~/Documents/dotfiles/setup.sh             # core setup
+~/Documents/dotfiles/setup.sh macos ios   # optional: desktop apps and preferences, iOS development
 ```
 
 `setup.sh` is safe to run again at any time: each step skips what is already in place.
@@ -23,11 +20,13 @@ git clone git@github.com:louis-prudhomme/dotfiles.git ~/Documents/dotfiles
 | Step | What it does |
 |---|---|
 | `prerequisites` | Installs the Xcode Command Line Tools and Homebrew. |
-| `brew` | Installs the [`Brewfile`](Brewfile): git, zsh, ffmpeg, mise, kitty, VS Code and Fira Code. Apps installed by hand are taken over by Homebrew. |
+| `brew` | Installs the [`Brewfile`](Brewfile): git (plus the rebase editor and commit-signing tool your `~/.gitconfig` uses), zsh with autosuggestions and syntax highlighting, ffmpeg, mise, kitty, VS Code with its extensions, and Fira Code. Apps installed by hand are taken over by Homebrew. |
 | `ohmyzsh` | Installs oh-my-zsh and the spaceship prompt. |
-| `mise` | Installs the command-line tools in [`mise.toml`](mise.toml): bat, delta, dust, eza, fzf, macchina, shellcheck, shfmt and yt-dlp. |
+| `mise` | Installs the command-line tools in [`mise.toml`](mise.toml): bat, delta, dust, eza, fd, fzf, macchina, shellcheck, shfmt and yt-dlp. |
 | `links` | Connects the configs below to your home folder. |
 | `shell` | Makes zsh the login shell. |
+| `macos` *(optional)* | Sets system preferences: key repeat, Finder (extensions, hidden files, list view), Dock (auto-hide, no recent apps, icon size) and a `~/Pictures/Screenshots` folder. Installs [Maccy, Amethyst and AltTab](macos/Brewfile), applies the saved Amethyst and AltTab settings, and opens all three at login. |
+| `ios` *(optional)* | Installs [xcodes and aria2](ios/Brewfile) and the [Swift tools](ios/mise.toml) (swiftformat, swiftlint, xcbeautify). Offers to install the latest Xcode if none is present, then points the command-line tools at it and accepts its license. |
 
 The `links` step never overwrites a file. It saves the existing one as `<file>.backup-<date>` first.
 
@@ -37,10 +36,20 @@ The `links` step never overwrites a file. It saves the existing one as `<file>.b
 | `~/.zprofile` | Gets Homebrew and mise shims added, so apps such as VS Code also find the tools |
 | `~/.gitconfig` | Keeps identity, signing and work hosts, and gets an `[include]` of [`git/config`](git/config) added at the top |
 | `~/.config/git/ignore` | Symlink to [`git/ignore`](git/ignore) |
+| `~/.ssh/config` | Keeps your hosts and keys, and gets an `Include` of [`ssh/config`](ssh/config) added at the top. Keys are then added to the agent on first use, with passphrases from the Keychain. |
 | `~/.config/kitty/kitty.conf` | Symlink to [`kitty/kitty.conf`](kitty/kitty.conf) |
+| `~/Library/Application Support/Code/User/settings.json`, `keybindings.json` | Symlinks to [`vscode/`](vscode) |
 | `~/.config/mise/conf.d/dotfiles.toml` | Symlink to [`mise.toml`](mise.toml). Machine-specific tools stay in `~/.config/mise/config.toml`. |
 
 Settings in `~/.gitconfig` that come after the include override the shared ones, and `setup.sh` warns about each duplicate.
+
+**SSH keys.** ssh only finds keys with non-default names (anything other than `id_rsa`, `id_ed25519`…) through `IdentityFile` lines. These stay in `~/.ssh/config`, since key names differ from one machine to another:
+
+```
+Host *
+  IdentityFile ~/.ssh/perso
+  IdentityFile ~/.ssh/work
+```
 
 ## Layout
 
@@ -53,11 +62,16 @@ Settings in `~/.gitconfig` that come after the include override the shared ones,
 | `aliases/git.zsh` | Git shortcuts, all starting with `G` (`Gbr`, `Gyeet`, `Gsr`, `Gix`…). |
 | `aliases/util.zsh` | Shell housekeeping (`Help`, `Clean`, `Reload`, `Dot`), shell-script tooling (`Shf`, `Shc`) and file utilities (`swap`, `Rseq`, `rand`). |
 | `aliases/video.zsh` | ffmpeg helpers (`Vidzip`, `Vidextr`, `Vidmute`, `Vidaudio`, `Vidconv`). |
+| `aliases/search.zsh` | fd setup for fzf, a `find` that also shows the fd equivalent, and an fd cheat sheet (`Help search`). |
 | `aliases/rust.zsh` | Replaces `ls`, `cat` and `du` with `eza`, `bat` and `dust` when they are installed. |
 | `aliases/ios.zsh` | Swift format/lint on changed files and an Xcode cache cleanup. |
 | `git/config` | Shared git settings: delta as pager, `zdiff3` conflicts, rebase on pull, and the `git autofixup` alias. |
 | `git/ignore` | Global gitignore. |
+| `ssh/config` | Shared ssh settings: Keychain passphrases, keys added to the agent on first use. |
 | `kitty/kitty.conf` | kitty settings that differ from the defaults. |
+| `vscode/` | VS Code settings and keybindings. Extensions are listed in the `Brewfile`. |
+| `macos/` | The optional `macos` step: its Brewfile, saved app settings (`prefs/`) and `prefs.py`, which saves and applies them. |
+| `ios/` | The optional `ios` step: its Brewfile and mise tools. |
 | `chrome/userChrome.css` | Firefox UI tweaks (install steps are at the top of the file; not handled by `setup.sh`). |
 | `jetbrainskeymap.zip` | JetBrains settings export (see [Known gaps](#known-gaps)). |
 
@@ -73,6 +87,10 @@ Commands that destroy work say so in their `Help` description (`Grs`, `Gnuk`, `G
 **git autofixup.** Stage a change, run `git autofixup` (or `Gix [path]` to stage and run it in one go), then pick the commit the change belongs to.
 The change is folded into that commit and history is rewritten up to it. Unstaged work is set aside and restored.
 It comes from [this article](https://www.theodo.com/blog/how-to-become-a-master-of-git-amends-on-any-past-commit), made safe to cancel and able to target the first commit.
+
+**Moving from find to fd.** `find` works as before. When you type a simple search at the prompt, it also shows the fd command that does the same, in grey. Set `FIND_TIPS=0` to hide the tips. `Help search` is a cheat sheet. Unlike find, fd skips hidden and git-ignored files unless given `-HI`.
+
+**zsh plugins.** As you type, a grey suggestion from your history appears; press → to accept it. Commands turn red when they don't exist.
 
 **Shell scripts.** `Shf [path…]` formats sh/bash files with shfmt, and `Shc [path…]` lints them with shellcheck. Both default to the current folder.
 `Shf` follows the project's `.editorconfig`. Without one, it uses 4-space indent and indented `case` branches.
@@ -104,10 +122,26 @@ Set these variables in `~/.zshrc` **before** the line that sources `init.zsh`:
 
 **A tool.** Command-line tools go in `mise.toml` (search the registry with `mise registry <name>`). Apps, fonts and anything else tied to macOS go in `Brewfile`. Then run `./setup.sh brew mise`.
 
+**A VS Code extension.** Add a `vscode "<id>"` line to `Brewfile`. Settings and keybindings are symlinked, so changes made in VS Code are already in the repository; commit them.
+
+**A system preference.** Add a `set_default` line to `step_macos` in `setup.sh`. Find the key by comparing `defaults read <domain>` before and after changing the setting in System Settings.
+
+**Amethyst or AltTab settings.** After changing them in the app, save them back to the repository:
+
+```sh
+macos/prefs.py save com.amethyst.Amethyst macos/prefs/com.amethyst.Amethyst.plist
+macos/prefs.py save com.lwouis.alt-tab-macos macos/prefs/com.lwouis.alt-tab-macos.plist
+```
+
+Window positions, update dates and similar per-machine values are left out.
+
 **setup.sh.** It has to run on the bash 3.2 that ships with macOS. Check it with `Shc setup.sh && Shf setup.sh`.
 
 Files use the `.zsh` extension so editors treat them as zsh. This also stops ShellCheck from flagging zsh syntax it doesn't support.
 
 ## Known gaps
+
+- Maccy's settings are not saved. The app is sandboxed, and macOS does not let scripts read or write its settings.
+- Amethyst and AltTab cannot be granted Accessibility (or, for AltTab, Screen Recording) access by a script. Each app asks on first launch.
 
 - `jetbrainskeymap.zip` only sets the active keymap to *macOS copy*. The keymap file itself is not in the export, so importing it on a new machine has no effect.

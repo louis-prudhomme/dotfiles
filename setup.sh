@@ -11,15 +11,21 @@ usage() {
 Usage: ./setup.sh [--dry-run] [step...]
 
   --dry-run   Show what would change without changing anything.
-  step        Run only the given steps (default: all of them, in this order).
+  step        Run only the given steps. Default: every core step, in this order.
 
-Steps:
+Core steps:
   prerequisites  Xcode Command Line Tools and Homebrew
-  brew           Brewfile: git, zsh, ffmpeg, mise, kitty, VS Code, Fira Code
+  brew           Brewfile: git, zsh and its plugins, ffmpeg, mise, kitty, VS Code
+                 and its extensions, Fira Code
   ohmyzsh        oh-my-zsh and the spaceship prompt
-  mise           Command-line tools from mise.toml (delta, fzf, eza, bat…)
-  links          ~/.zshrc, ~/.zprofile, git, kitty and mise configuration
+  mise           Command-line tools from mise.toml (delta, fd, fzf, eza, bat…)
+  links          ~/.zshrc, ~/.zprofile, git, ssh, kitty, VS Code and mise configuration
   shell          Make zsh the login shell
+
+Optional steps (only when named, e.g. ./setup.sh macos ios):
+  macos          System preferences (keyboard, Finder, Dock, screenshots) and the
+                 Maccy, Amethyst and AltTab apps with their settings
+  ios            xcodes, Xcode, swiftformat, swiftlint, xcbeautify
 
 Files that would be replaced are first saved as <file>.backup-<date>.
 EOF
@@ -27,6 +33,7 @@ EOF
 
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 ALL_STEPS="prerequisites brew ohmyzsh mise links shell"
+OPTIONAL_STEPS="macos ios"
 BACKUP_SUFFIX=".backup-$(date +%Y%m%d-%H%M%S)"
 DRY_RUN=0
 
@@ -163,9 +170,9 @@ step_prerequisites() {
     load_brew || die "Homebrew was installed but brew cannot be found"
 }
 
-step_brew() {
-    require brew || return 0
-    local cask installed_casks
+# brew_bundle <Brewfile>: install everything it lists that is missing.
+brew_bundle() {
+    local brewfile=$1 cask installed_casks
     installed_casks=$(brew list --cask -1 2>/dev/null || true)
 
     # Apps or fonts installed by hand make `brew install --cask` fail, so take
@@ -178,9 +185,18 @@ step_brew() {
             warn "$cask: the existing copy differs from Homebrew's; replacing it"
             run brew install --cask --force "$cask" </dev/null
         fi
-    done < <(sed -n 's/^cask "\([^"]*\)".*/\1/p' "$DOTFILES/Brewfile")
+    done < <(sed -n 's/^cask "\([^"]*\)".*/\1/p' "$brewfile")
 
-    run brew bundle --file "$DOTFILES/Brewfile" --no-upgrade
+    if brew bundle check --file "$brewfile" --no-upgrade >/dev/null 2>&1; then
+        ok "everything in $(pretty "$brewfile") is installed"
+    else
+        run brew bundle --file "$brewfile" --no-upgrade
+    fi
+}
+
+step_brew() {
+    require brew || return 0
+    brew_bundle "$DOTFILES/Brewfile"
 }
 
 step_ohmyzsh() {
@@ -203,11 +219,12 @@ step_ohmyzsh() {
     link_file "$themes/spaceship-prompt/spaceship.zsh-theme" "$themes/spaceship.zsh-theme"
 }
 
-step_mise() {
-    require mise || return 0
-    # conf.d files load on top of ~/.config/mise/config.toml, which stays free
-    # for machine-specific tools.
-    link_file "$DOTFILES/mise.toml" "$HOME/.config/mise/conf.d/dotfiles.toml"
+# mise_tools <mise.toml> <name>: link the file as ~/.config/mise/conf.d/<name>.toml
+# and install its tools. conf.d files load on top of ~/.config/mise/config.toml,
+# which stays free for machine-specific tools.
+mise_tools() {
+    local file=$1 name=$2 tool
+    link_file "$file" "$HOME/.config/mise/conf.d/$name.toml"
 
     # Name the tools: a bare `mise install` would also install those of every
     # other mise config in scope (machine-specific, or projects above this
@@ -215,11 +232,16 @@ step_mise() {
     local tools=()
     while read -r tool; do
         tools+=("$tool")
-    done < <(sed -n 's/^"\{0,1\}\([A-Za-z0-9:\/._-]*\)"\{0,1\} *=.*/\1/p' "$DOTFILES/mise.toml")
+    done < <(sed -n 's/^"\{0,1\}\([A-Za-z0-9:\/._-]*\)"\{0,1\} *=.*/\1/p' "$file")
     if [[ ${#tools[@]} -eq 0 ]]; then
-        die "no tools found in mise.toml"
+        die "no tools found in $(pretty "$file")"
     fi
     (cd / && run mise install --yes "${tools[@]}")
+}
+
+step_mise() {
+    require mise || return 0
+    mise_tools "$DOTFILES/mise.toml" dotfiles
 }
 
 step_links() {
@@ -240,7 +262,45 @@ step_links() {
 
     link_git_config
     link_file "$DOTFILES/git/ignore" "$HOME/.config/git/ignore"
+    link_ssh_config
     link_file "$DOTFILES/kitty/kitty.conf" "$HOME/.config/kitty/kitty.conf"
+
+    local vscode="$HOME/Library/Application Support/Code/User"
+    link_file "$DOTFILES/vscode/settings.json" "$vscode/settings.json"
+    link_file "$DOTFILES/vscode/keybindings.json" "$vscode/keybindings.json"
+}
+
+# Include ssh/config at the top of ~/.ssh/config: an Include placed after a Host
+# line would only apply to that host.
+link_ssh_config() {
+    local config="$HOME/.ssh/config" line="Include \"$DOTFILES/ssh/config\""
+    if [[ -f $config ]] && grep -qxF "$line" "$config"; then
+        ok "$(pretty "$config") includes $(pretty "$DOTFILES/ssh/config")"
+        return 0
+    fi
+    if is_dry_run; then
+        printf '  %s[dry-run] add %s at the top of %s%s\n' "$DIM" "$line" "$(pretty "$config")" "$RESET"
+        return 0
+    fi
+    mkdir -p "$HOME/.ssh"
+    chmod 700 "$HOME/.ssh"
+    local tmp
+    tmp=$(mktemp)
+    {
+        printf '%s\n\n' "$line"
+        if [[ -f $config ]]; then
+            cat "$config"
+        fi
+    } >"$tmp"
+    if [[ -f $config ]]; then
+        cp "$config" "$config$BACKUP_SUFFIX"
+        info "previous $(pretty "$config") saved as $(pretty "$config$BACKUP_SUFFIX")"
+    fi
+    cat "$tmp" >"$config"
+    rm -f "$tmp"
+    chmod 600 "$config"
+    ok "$(pretty "$config") now includes $(pretty "$DOTFILES/ssh/config")"
+    info "keys with non-default names need IdentityFile lines in $(pretty "$config") (see README)"
 }
 
 # Include git/config at the top of ~/.gitconfig, so the settings that follow
@@ -298,6 +358,162 @@ step_shell() {
     fi
 }
 
+# --- optional steps ----------------------------------------------------------
+
+# set_default <domain> <key> <type> <value>: `defaults write`, only if different.
+# Prints the domain when it changed, so the caller knows what to restart.
+set_default() {
+    local domain=$1 key=$2 type=$3 value=$4 current
+    current=$(defaults read "$domain" "$key" 2>/dev/null || true)
+    if [[ $type == -bool ]]; then
+        case $current in
+            1 | true | TRUE | YES) current=true ;;
+            0 | false | FALSE | NO) current=false ;;
+        esac
+    fi
+    # A bool once saved as a string reads back the same; also check the type.
+    if [[ $current == "$value" ]] &&
+        { [[ $type != -bool ]] || [[ $(defaults read-type "$domain" "$key" 2>/dev/null) == *boolean ]]; }; then
+        return 0
+    fi
+    run defaults write "$domain" "$key" "$type" "$value" >&2
+    printf '%s\n' "$domain"
+}
+
+step_macos() {
+    require brew || return 0
+    brew_bundle "$DOTFILES/macos/Brewfile"
+
+    # System preferences. Values are this setup's choice; edit them here.
+    local changed=""
+    local screenshots="$HOME/Pictures/Screenshots"
+    if [[ ! -d $screenshots ]]; then
+        run mkdir -p "$screenshots"
+    fi
+    changed+=$(set_default NSGlobalDomain KeyRepeat -int 2)                    # fastest key repeat in the UI
+    changed+=$(set_default NSGlobalDomain InitialKeyRepeat -int 15)            # shortest delay before repeating
+    changed+=$(set_default NSGlobalDomain AppleShowAllExtensions -bool true)   # Finder: show file extensions
+    changed+=$(set_default com.apple.finder AppleShowAllFiles -bool true)      # Finder: show hidden files
+    changed+=$(set_default com.apple.finder FXPreferredViewStyle -string Nlsv) # Finder: list view
+    changed+=$(set_default com.apple.dock autohide -bool true)                 # Dock: hide automatically
+    changed+=$(set_default com.apple.dock show-recents -bool false)            # Dock: no recent apps
+    changed+=$(set_default com.apple.dock tilesize -int 62)                    # Dock: icon size
+    changed+=$(set_default com.apple.screencapture location -string "$screenshots")
+    if [[ -z $changed ]]; then
+        ok "system preferences are set"
+    else
+        # Restart what reads them; key repeat applies after logging out.
+        local process
+        for process in Finder Dock SystemUIServer; do
+            run killall "$process" || true
+        done
+        info "key repeat changes apply after logging out and back in"
+    fi
+
+    # App settings saved in macos/prefs (refresh with: macos/prefs.py save <domain> <file>).
+    # Maccy is sandboxed: macOS does not let scripts read or write its settings.
+    configure_app Amethyst com.amethyst.Amethyst
+    configure_app AltTab com.lwouis.alt-tab-macos
+
+    local app
+    for app in Maccy Amethyst AltTab; do
+        add_login_item "$app"
+    done
+    info "Amethyst and AltTab need Accessibility access, and AltTab Screen Recording for previews:"
+    info "System Settings → Privacy & Security (each app asks on first launch)"
+}
+
+# configure_app <app name> <defaults domain>: apply macos/prefs/<domain>.plist,
+# quitting the app meanwhile so it does not overwrite the change.
+configure_app() {
+    local app=$1 domain=$2 file="$DOTFILES/macos/prefs/$2.plist"
+    if python3 "$DOTFILES/macos/prefs.py" check "$domain" "$file" >/dev/null; then
+        ok "$app settings are applied"
+        return 0
+    fi
+    if is_dry_run; then
+        printf '  %s[dry-run] apply %s to %s%s\n' "$DIM" "$(pretty "$file")" "$app" "$RESET"
+        return 0
+    fi
+    local was_running=0
+    if pgrep -xq "$app"; then
+        was_running=1
+        osascript -e "quit app \"$app\"" >/dev/null 2>&1 || true
+        sleep 1
+    fi
+    python3 "$DOTFILES/macos/prefs.py" apply "$domain" "$file" | sed 's/^/  ✓ /'
+    if [[ $was_running == 1 ]]; then
+        open -a "$app"
+    fi
+}
+
+# add_login_item <app name>: open the app at login (macOS asks once to let the
+# terminal control System Events).
+add_login_item() {
+    local app=$1 items
+    if [[ ! -d /Applications/$app.app ]]; then
+        is_dry_run || warn "$app is not installed; not adding it to login items"
+        return 0
+    fi
+    if ! items=$(osascript -e 'tell application "System Events" to get the name of every login item' 2>/dev/null); then
+        warn "could not read login items; add $app in System Settings → General → Login Items"
+        return 0
+    fi
+    if [[ ", $items, " == *", $app, "* ]]; then
+        ok "$app opens at login"
+        return 0
+    fi
+    if is_dry_run; then
+        printf '  %s[dry-run] add %s to login items%s\n' "$DIM" "$app" "$RESET"
+        return 0
+    fi
+    osascript -e "tell application \"System Events\" to make login item at end with properties {path:\"/Applications/$app.app\", hidden:false}" >/dev/null &&
+        ok "$app opens at login"
+}
+
+step_ios() {
+    require brew || return 0
+    brew_bundle "$DOTFILES/ios/Brewfile"
+    if require mise; then
+        mise_tools "$DOTFILES/ios/mise.toml" ios
+    fi
+
+    local xcode
+    xcode=$(find /Applications -maxdepth 1 -name 'Xcode*.app' 2>/dev/null | sort | tail -n 1)
+    if [[ -z $xcode ]]; then
+        if is_dry_run || [[ ! -t 0 ]]; then
+            info "No Xcode found. Install it with: xcodes install --latest --select (asks for your Apple ID)"
+            return 0
+        fi
+        local answer
+        read -r -p "  No Xcode found. Install the latest one now (about 10 GB, asks for your Apple ID)? [y/N] " answer
+        if [[ $answer != [yY]* ]]; then
+            info "Later: xcodes install --latest --select"
+            return 0
+        fi
+        run xcodes install --latest --select --experimental-unxip
+        xcode=$(find /Applications -maxdepth 1 -name 'Xcode*.app' | sort | tail -n 1)
+        [[ -n $xcode ]] || die "xcodes finished but no Xcode is in /Applications"
+    fi
+    ok "Xcode: $(pretty "$xcode")"
+
+    # The command-line tools must point to Xcode, not to the standalone Command Line Tools.
+    if [[ $(xcode-select -p) != "$xcode"/* ]]; then
+        run sudo xcode-select --switch "$xcode"
+    fi
+    if xcodebuild -license check >/dev/null 2>&1; then
+        ok "Xcode license accepted"
+    else
+        run sudo xcodebuild -license accept
+    fi
+    if xcodebuild -checkFirstLaunchStatus >/dev/null 2>&1; then
+        ok "Xcode components installed"
+    else
+        run sudo xcodebuild -runFirstLaunch
+    fi
+    info "Simulators: xcodes runtimes (list) / xcodes runtimes install \"iOS <version>\""
+}
+
 # Tools that mise.toml provides but that are also installed with Homebrew.
 report_brew_duplicates() {
     if ! command -v brew >/dev/null 2>&1; then
@@ -330,8 +546,8 @@ main() {
                 ;;
             -*) die "unknown option: $arg (see --help)" ;;
             *)
-                if [[ " $ALL_STEPS " != *" $arg "* ]]; then
-                    die "unknown step: $arg (steps: $ALL_STEPS)"
+                if [[ " $ALL_STEPS $OPTIONAL_STEPS " != *" $arg "* ]]; then
+                    die "unknown step: $arg (steps: $ALL_STEPS; optional: $OPTIONAL_STEPS)"
                 fi
                 steps="$steps $arg"
                 ;;

@@ -1,0 +1,4 @@
+# Optional iOS development tools, installed by `./setup.sh ios`.
+
+brew "xcodes" # install and switch Xcode versions (`xcodes install --latest`)
+brew "aria2"  # lets xcodes download Xcode much faster

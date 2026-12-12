@@ -1,0 +1,7 @@
+# iOS command-line tools, installed by `./setup.sh ios`, which links this file to
+# ~/.config/mise/conf.d/ios.toml. Projects can still pin their own versions in a mise.toml.
+
+[tools]
+swiftformat = "latest" # Swift formatter (`Swf`)
+swiftlint = "latest"   # Swift linter (`Swl`)
+xcbeautify = "latest"  # readable xcodebuild output (`xcodebuild … | xcbeautify`)

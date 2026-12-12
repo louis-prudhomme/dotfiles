@@ -1,0 +1,88 @@
+{
+  "editor.fontFamily": "Fira Code",
+  "editor.fontLigatures": true,
+  "explorer.confirmDragAndDrop": false,
+  "explorer.confirmDelete": false,
+  "shellcheck.customArgs": [
+    "-x"
+  ],
+  "pasteImage.namePrefix": ".pics/",
+  "redhat.telemetry.enabled": false,
+  "git.openRepositoryInParentFolders": "always",
+  "swiftlint.path": [
+    "/Users/louisprudhomme/.local/share/mise/installs/swiftlint/0.59.1/swiftlint",
+    "swiftlint"
+  ],
+  "diffEditor.ignoreTrimWhitespace": false,
+  "javascript.updateImportsOnFileMove.enabled": "always",
+  "typescript.updateImportsOnFileMove.enabled": "always",
+  "workbench.startupEditor": "none",
+  "github.copilot.enable": {
+    "*": true,
+    "plaintext": false,
+    "markdown": true,
+    "scminput": false
+  },
+  "git.confirmSync": false,
+  "[html]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[json]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "workbench.editorAssociations": {
+    "*.copilotmd": "vscode.markdown.preview.editor",
+  },
+  "github.copilot.nextEditSuggestions.enabled": true,
+  "window.confirmSaveUntitledWorkspace": false,
+  "[dockercompose]": {
+    "editor.insertSpaces": true,
+    "editor.tabSize": 2,
+    "editor.autoIndent": "advanced",
+    "editor.defaultFormatter": "redhat.vscode-yaml"
+  },
+  "[github-actions-workflow]": {
+    "editor.defaultFormatter": "redhat.vscode-yaml"
+  },
+  "prettier.requireConfig": true,
+  "chat.editing.confirmEditRequestRemoval": false,
+  "chat.viewSessions.orientation": "stacked",
+  "swiftlint.additionalParameters": [
+    "."
+  ],
+  "[jsonc]": {
+    "editor.defaultFormatter": "vscode.json-language-features"
+  },
+  "files.autoSave": "onFocusChange",
+  "runOnSave.shell": "zsh",
+  "runOnSave.commands": [
+    {
+      "match": ".*\\.swift$",
+      "runIn": "backend",
+      "command": "#mise x swiftformat -- swiftformat ${file}",
+      "runningStatusMessage": "Formatting ${fileBasename}",
+      "finishStatusMessage": "${fileBasename} formatted"
+    }
+  ],
+  "[dart]": {
+        "editor.codeActionsOnSave": {
+            "source.organizeImports": "explicit"
+        },
+        "editor.formatOnSave": true,
+        "editor.formatOnType": true,
+        "editor.rulers": [
+            80
+        ],
+        "editor.selectionHighlight": false,
+        "editor.suggest.snippetsPreventQuickSuggestions": false,
+        "editor.suggestSelection": "first",
+        "editor.tabCompletion": "onlySnippets",
+        "editor.wordBasedSuggestions": "off"
+    },
+    "explorer.confirmPasteNative": false,
+    "yaml.disableSchemaDetection": [],
+    "claudeCode.preferredLocation": "panel",
+    "workbench.colorTheme": "Visual Studio Light",
+    "claudeCode.hideOnboarding": true,
+    "chat.disableAIFeatures": true,
+}

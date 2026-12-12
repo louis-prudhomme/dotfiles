@@ -1,0 +1,5 @@
+# Optional desktop apps, installed by `./setup.sh macos`.
+
+cask "maccy"    # clipboard history
+cask "amethyst" # tiling window manager
+cask "alt-tab"  # Windows-style alt-tab with window previews

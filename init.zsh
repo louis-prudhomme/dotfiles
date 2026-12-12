@@ -3,8 +3,9 @@
 # Add to ~/.zshrc (setup.sh does it):
 #     source "$HOME/Documents/dotfiles/init.zsh"
 #
-# Order inside: mise (puts tools on PATH) → oh-my-zsh + spaceship → fzf key
-# bindings → alias files. Override ZSH_THEME or plugins by setting them before
+# Order inside: mise (puts tools on PATH) → oh-my-zsh + spaceship →
+# autosuggestions → fzf key bindings → alias files → syntax highlighting (last,
+# so it sees every widget). Override ZSH_THEME or plugins by setting them before
 # sourcing this file. Safe to source repeatedly (that is what `Reload` does).
 
 # Do nothing when sourced by another shell.
@@ -28,6 +29,15 @@ if [[ -r $HOME/.oh-my-zsh/oh-my-zsh.sh ]]; then
     source "$ZSH/oh-my-zsh.sh"
 fi
 
+# Homebrew-installed zsh plugins (see Brewfile).
+_dotfiles_brew_share="${HOMEBREW_PREFIX:-/opt/homebrew}/share"
+
+# Grey suggestions from history as you type; → or End accepts them.
+if [[ -r $_dotfiles_brew_share/zsh-autosuggestions/zsh-autosuggestions.zsh ]] &&
+   (( ! $+functions[_zsh_autosuggest_start] )); then
+    source "$_dotfiles_brew_share/zsh-autosuggestions/zsh-autosuggestions.zsh"
+fi
+
 # fzf key bindings: ctrl-r (history), ctrl-t (files), alt-c (cd).
 if (( $+commands[fzf] )); then
     source <(fzf --zsh)
@@ -48,9 +58,16 @@ function Load {
 
 () {
     local topic
-    for topic in rust git util video; do
+    for topic in rust git util video search; do
         Load "$topic"
     done
     [[ $OSTYPE == darwin* ]] && Load ios
     return 0
 }
+
+# Syntax highlighting must come last: it only colours widgets defined before it.
+if [[ -r $_dotfiles_brew_share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]] &&
+   (( ! $+functions[_zsh_highlight] )); then
+    source "$_dotfiles_brew_share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
+fi
+unset _dotfiles_brew_share
