@@ -38,13 +38,16 @@ EXTENSION_ID = "k--kato.intellij-idea-keybindings"
 # Commands for JetBrains actions, replacing the extension's: action -> [(command, when, args)].
 # An empty list leaves the key to VS Code's own binding.
 EDIT = "editorTextFocus && !editorReadonly"
+SCM_TOGGLE = [("workbench.view.scm", "activeViewlet != 'workbench.view.scm'", None),
+              ("workbench.action.toggleSidebarVisibility", "activeViewlet == 'workbench.view.scm'", None)]
 EXTRA = {
     "PinActiveTab": [("workbench.action.pinEditor", "!activeEditorIsPinned", None),
                      ("workbench.action.unpinEditor", "activeEditorIsPinned", None)],
     "ActivateProjectToolWindow": [("workbench.view.explorer", "!explorerViewletFocus", None),
                                   ("workbench.action.toggleSidebarVisibility", "explorerViewletFocus", None)],
-    "ActivateCommitToolWindow": [("workbench.view.scm", "workbench.scm.active", None)],
-    "ActivateVersionControlToolWindow": [("workbench.view.scm", "workbench.scm.active", None)],
+    # Like the extension's tool windows: opens Source Control, or hides the sidebar when it shows it.
+    "ActivateCommitToolWindow": SCM_TOGGLE,
+    "ActivateVersionControlToolWindow": SCM_TOGGLE,
     "ActivateMessagesToolWindow": [("workbench.action.output.toggleOutput", "", None)],
     "ActivateProblemsViewToolWindow": [("workbench.actions.view.problems", "", None)],
     "ActivateStructureToolWindow": [("outline.focus", "", None)],
@@ -52,8 +55,9 @@ EXTRA = {
     "EditorCloneCaretAbove": [("editor.action.insertCursorAbove", "editorTextFocus", None)],
     "EditorCloneCaretBelow": [("editor.action.insertCursorBelow", "editorTextFocus", None)],
     "EditorDeleteToLineStart": [("deleteAllLeft", "textInputFocus && !editorReadonly", None)],
-    "EditorScrollUp": [("scrollLineUp", "editorTextFocus", None)],
-    "EditorScrollDown": [("scrollLineDown", "editorTextFocus", None)],
+    # Personal choice over the JetBrains keymap: keep VS Code's ⌘↑ / ⌘↓ (top / bottom of the file).
+    "EditorScrollUp": [],
+    "EditorScrollDown": [],
     "EditorCodeBlockStart": [("editor.action.jumpToBracket", "editorTextFocus", None)],
     "EditorCodeBlockEnd": [("editor.action.jumpToBracket", "editorTextFocus", None)],
     "EditorMatchBrace": [("editor.action.jumpToBracket", "editorTextFocus", None)],

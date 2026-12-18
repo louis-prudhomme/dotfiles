@@ -112,12 +112,14 @@
     {"key": "shift+enter", "command": "-notebook.cell.executeAndSelectBelow"},
 
     // 2. Keymap shortcuts
-    {"key": "cmd+[Digit2]", "command": "workbench.view.scm", "when": "workbench.scm.active"}, // ActivateCommitToolWindow
+    {"key": "cmd+[Digit2]", "command": "workbench.view.scm", "when": "activeViewlet != 'workbench.view.scm'"}, // ActivateCommitToolWindow
+    {"key": "cmd+[Digit2]", "command": "workbench.action.toggleSidebarVisibility", "when": "activeViewlet == 'workbench.view.scm'"}, // ActivateCommitToolWindow
     {"key": "cmd+[Digit4]", "command": "workbench.view.debug", "when": "activeViewlet != 'workbench.view.debug'"}, // ActivateDebugToolWindow
     {"key": "cmd+[Digit4]", "command": "workbench.action.toggleSidebarVisibility", "when": "activeViewlet == 'workbench.view.debug'"}, // ActivateDebugToolWindow
     {"key": "cmd+[Digit3]", "command": "workbench.action.output.toggleOutput"}, // ActivateMessagesToolWindow
     {"key": "cmd+6", "command": "workbench.actions.view.problems"}, // ActivateProblemsViewToolWindow
-    {"key": "cmd+[Digit5]", "command": "workbench.view.scm", "when": "workbench.scm.active"}, // ActivateVersionControlToolWindow
+    {"key": "cmd+[Digit5]", "command": "workbench.view.scm", "when": "activeViewlet != 'workbench.view.scm'"}, // ActivateVersionControlToolWindow
+    {"key": "cmd+[Digit5]", "command": "workbench.action.toggleSidebarVisibility", "when": "activeViewlet == 'workbench.view.scm'"}, // ActivateVersionControlToolWindow
     {"key": "alt+cmd+i", "command": "editor.action.reindentselectedlines", "when": "editorTextFocus && !editorReadonly"}, // AutoIndentLines
     {"key": "shift+alt+f9", "command": "workbench.view.debug"}, // ChooseDebugConfiguration
     {"key": "shift+alt+f10", "command": "workbench.action.tasks.runTask", "when": "taskCommandsRegistered && !terminalFocus"}, // ChooseRunConfiguration
@@ -142,8 +144,6 @@
     {"key": "shift+delete", "command": "deleteWordPartRight", "when": "editorTextFocus && !editorReadonly && config.intellij-idea-keybindings.useCamelHumpsWords"}, // EditorDeleteToWordEnd
     {"key": "shift+alt+.", "command": "editor.action.fontZoomIn", "when": "editorTextFocus"}, // EditorIncreaseFontSizeGlobal
     {"key": "shift+cmd+m", "command": "editor.action.jumpToBracket", "when": "editorTextFocus"}, // EditorMatchBrace
-    {"key": "cmd+down", "command": "scrollLineDown", "when": "editorTextFocus"}, // EditorScrollDown
-    {"key": "cmd+up", "command": "scrollLineUp", "when": "editorTextFocus"}, // EditorScrollUp
     {"key": "ctrl+w", "command": "editor.action.smartSelect.grow", "when": "editorTextFocus"}, // EditorSelectWord
     {"key": "shift+cmd+end", "command": "cursorBottomSelect", "when": "textInputFocus"}, // EditorTextEndWithSelection
     {"key": "shift+cmd+home", "command": "cursorTopSelect", "when": "textInputFocus"}, // EditorTextStartWithSelection
