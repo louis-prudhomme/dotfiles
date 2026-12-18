@@ -268,31 +268,83 @@
 
 # vscode
 
-> Custom keybindings (vscode/keybindings.json).
+> VS Code and VSCodium use the JetBrains keymap saved from the IDE (jetbrains/keymaps/, update with jetbrains/import-keymap.py), built on the old "Mac OS X" keymap. Digit keys are the ones printed on the French-PC (AZERTY) keyboard.
 
-- Quick open a file:
+- Search everywhere / recent files / find action:
 
-`⇧ ⇧` (press Shift twice)
+`⇧ ⇧` (press Shift twice), `⌘E`, `⇧⌘A`
 
-- Pin / unpin the current editor:
+- Go to file / class / symbol / line:
 
-`⌘P`
+`⇧⌘N`, `⌘N`, `⌥⇧⌘N`, `⌘G`
 
-- Show the Explorer / Source Control:
+- Find / replace / find in files / replace in files:
 
-`⌘1`, `⌘2`
+`⌘F`, `⌘R`, `⇧⌘F`, `⌃⇧R`
 
-- Grow the selection (repeat to grow more):
+- Go to declaration / implementation / type; find usages:
 
-`⌃W`
+`⌘B` or `⌘↩`, `⌥⌘B`, `⌃⇧B`; `⌥F7`
 
-- Comment the line / delete the line:
+- Quick definition / documentation / next / previous error:
 
-`⌃:` (the key right of `;`), `⌘Y`
+`⇧⌘I`, `⌃J`, `F1`, `⇧F1`
 
-- In a diff: stage / unstage / revert the selected lines:
+- Quick fix / refactor menu / rename / format (swift-format):
 
-`⌥⌘A`, `⌥⌘E`, `⌥⌘Z`
+`⌥↩`, `⌥⇧⌘T`, `⇧F6`, `⌥⌘L`
+
+- Extract method / variable / inline; optimize imports; generate:
+
+`⌥⌘M`, `⌥⌘V`, `⌥⌘N`; `⌥⌘O`; `⌃N`
+
+- Grow / shrink the selection:
+
+`⌃W`, `⌃⇧W`
+
+- Select next occurrence / undo it / select all occurrences:
+
+`⌘D`, `⇧⌘D`, `⌃⇧D`
+
+- Add a cursor above / below:
+
+`⌥⌘↑`, `⌥⌘↓`
+
+- Move the line up / down; delete it; delete to line start; join lines:
+
+`⌥↑`, `⌥↓`; `⌘Y`; `⌘⌫`; `⌃⇧J`
+
+- Comment the line / block:
+
+`⌘/` or `⌃:` (the key right of `;`), `⇧⌘/`
+
+- Fold / fold all; jump to matching bracket:
+
+`⌃F`, `⌃⇧F`; `⇧⌘M`
+
+- Pin / close tab; close others / all unpinned; reopen closed:
+
+`⌘P`, `⌘W`; `⇧⌘W`, `⌃⌥W`; `⌃⇧T`
+
+- Next / previous tab; move it to the other split; hide side panels:
+
+`⌥⌘→`, `⌥⌘←`; `⌃⌥↑`; `⇧Esc`
+
+- Explorer / Source Control / Output / Debug / Problems / Outline / Terminal:
+
+`⌘1`, `⌘2` (or `⌘5`, `⌘9`), `⌘3`, `⌘4`, `⌘6`, `⌘7`, `⌥F12`
+
+- Git: update (sync) / push / revert the change under the cursor / last edit location:
+
+`⌘T`, `⇧⌘K`, `⌥⌘Z`, `⇧⌘⌫`
+
+- In a diff: stage / unstage the selected lines:
+
+`⌥⌘A`, `⌥⌘E`
+
+- Run / debug / stop; breakpoint; step over / into / out; resume:
+
+`⌘F11`, `⌘F10`, `⌘F12`; `⌃B`; `F8`, `F7`, `⇧F8`; `F9`
 
 # apps
 

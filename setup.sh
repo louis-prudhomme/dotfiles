@@ -15,11 +15,11 @@ Usage: ./setup.sh [--dry-run] [step...]
 
 Core steps:
   prerequisites  Xcode Command Line Tools and Homebrew
-  brew           Brewfile: git, zsh and its plugins, ffmpeg, mise, kitty, VS Code
-                 and its extensions, Fira Code
+  brew           Brewfile: git, zsh and its plugins, ffmpeg, mise, kitty, VS Code and
+                 VSCodium with their extensions, Fira Code
   ohmyzsh        oh-my-zsh and the spaceship prompt
   mise           Command-line tools from mise.toml (delta, fd, fzf, eza, bat…)
-  links          ~/.zshrc, ~/.zprofile, git, ssh, kitty, VS Code and mise configuration
+  links          ~/.zshrc, ~/.zprofile, git, ssh, kitty, VS Code, VSCodium and mise configuration
   firefox        userChrome.css in every Firefox profile (skipped without Firefox)
   ssh            Create an SSH key if there is none (asks for a passphrase)
   shell          Make zsh the login shell
@@ -200,6 +200,30 @@ brew_bundle() {
 step_brew() {
     require brew || return 0
     brew_bundle "$DOTFILES/Brewfile"
+    vscodium_extensions
+}
+
+# brew bundle installs the Brewfile's extensions into VS Code only. VSCodium installs
+# from Open VSX, which lacks a few of them (Live Share only runs in VS Code).
+vscodium_extensions() {
+    if ! command -v codium >/dev/null 2>&1; then
+        info "skipped VSCodium extensions: VSCodium is not installed yet"
+        return 0
+    fi
+    local installed ext missing=0
+    installed=$(codium --list-extensions 2>/dev/null | tr '[:upper:]' '[:lower:]')
+    while read -r ext; do
+        if grep -qxF "$(printf '%s' "$ext" | tr '[:upper:]' '[:lower:]')" <<<"$installed"; then
+            continue
+        fi
+        missing=1
+        if ! run codium --install-extension "$ext" </dev/null; then
+            warn "$ext is not on Open VSX: VSCodium goes without it, or install its .vsix by hand"
+        fi
+    done < <(sed -n 's/^vscode "\([^"]*\)".*/\1/p' "$DOTFILES/Brewfile")
+    if [[ $missing -eq 0 ]]; then
+        ok "VSCodium has the Brewfile's extensions"
+    fi
 }
 
 step_ohmyzsh() {
@@ -271,6 +295,35 @@ step_links() {
     local vscode="$HOME/Library/Application Support/Code/User"
     link_file "$DOTFILES/vscode/settings.json" "$vscode/settings.json"
     link_file "$DOTFILES/vscode/keybindings.json" "$vscode/keybindings.json"
+    local vscodium="$HOME/Library/Application Support/VSCodium/User"
+    link_file "$DOTFILES/vscode/keybindings.json" "$vscodium/keybindings.json"
+    write_vscodium_settings "$vscodium/settings.json"
+}
+
+# VSCodium gets VS Code's settings with vscode/vscodium-settings.json on top (its own
+# Claude account and colours). A link cannot hold both, so this writes a copy: run
+# `./setup.sh links` again after changing either file.
+write_vscodium_settings() {
+    local dest=$1 merged
+    merged=$(python3 "$DOTFILES/vscode/merge-settings.py" \
+        "$DOTFILES/vscode/settings.json" "$DOTFILES/vscode/vscodium-settings.json")
+    if [[ -f $dest && ! -L $dest && $(cat "$dest") == "$merged" ]]; then
+        ok "$(pretty "$dest") is up to date"
+        return 0
+    fi
+    run mkdir -p "$(dirname "$dest")"
+    if [[ -e $dest || -L $dest ]]; then
+        run mv "$dest" "$dest$BACKUP_SUFFIX"
+        if ! is_dry_run; then
+            info "previous $(pretty "$dest") saved as $(pretty "$dest$BACKUP_SUFFIX")"
+        fi
+    fi
+    if is_dry_run; then
+        printf '  %s[dry-run] write %s%s\n' "$DIM" "$(pretty "$dest")" "$RESET"
+    else
+        printf '%s\n' "$merged" >"$dest"
+        ok "$(pretty "$dest") written"
+    fi
 }
 
 # Include ssh/config at the top of ~/.ssh/config: an Include placed after a Host

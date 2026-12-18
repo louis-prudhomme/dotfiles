@@ -20,7 +20,7 @@ git clone https://github.com/louis-prudhomme/dotfiles.git ~/Documents/dotfiles
 | Step | What it does |
 |---|---|
 | `prerequisites` | Installs the Xcode Command Line Tools and Homebrew. |
-| `brew` | Installs the [`Brewfile`](Brewfile): git (plus the rebase editor and commit-signing tool your `~/.gitconfig` uses), zsh with autosuggestions and syntax highlighting, ffmpeg, mise, kitty, VS Code with its extensions, and Fira Code. Apps installed by hand are taken over by Homebrew. |
+| `brew` | Installs the [`Brewfile`](Brewfile): git (plus the rebase editor and commit-signing tool your `~/.gitconfig` uses), zsh with autosuggestions and syntax highlighting, ffmpeg, mise, kitty, VS Code and VSCodium with their extensions, and Fira Code. Apps installed by hand are taken over by Homebrew. |
 | `ohmyzsh` | Installs oh-my-zsh and the spaceship prompt. |
 | `mise` | Installs the command-line tools in [`mise.toml`](mise.toml): bat, delta, dust, eza, fd, fzf, macchina, shellcheck, shfmt and yt-dlp. |
 | `links` | Connects the configs below to your home folder. |
@@ -41,6 +41,8 @@ The `links` step never overwrites a file. It saves the existing one as `<file>.b
 | `~/.ssh/config` | Keeps your hosts and keys, and gets an `Include` of [`ssh/config`](ssh/config) added at the top. Keys are then added to the agent on first use, with passphrases from the Keychain. |
 | `~/.config/kitty/kitty.conf` | Symlink to [`kitty/kitty.conf`](kitty/kitty.conf) |
 | `~/Library/Application Support/Code/User/settings.json`, `keybindings.json` | Symlinks to [`vscode/`](vscode) |
+| `~/Library/Application Support/VSCodium/User/keybindings.json` | Symlink to [`vscode/keybindings.json`](vscode/keybindings.json) |
+| `~/Library/Application Support/VSCodium/User/settings.json` | A copy of [`vscode/settings.json`](vscode/settings.json) with [`vscode/vscodium-settings.json`](vscode/vscodium-settings.json) on top (VSCodium's own Claude account and colours) |
 | `~/.config/mise/conf.d/dotfiles.toml` | Symlink to [`mise.toml`](mise.toml). Machine-specific tools stay in `~/.config/mise/config.toml`. |
 
 Settings in `~/.gitconfig` that come after the include override the shared ones, and `setup.sh` warns about each duplicate.
@@ -72,11 +74,13 @@ Host *
 | `git/ignore` | Global gitignore. |
 | `ssh/config` | Shared ssh settings: Keychain passphrases, keys added to the agent on first use. |
 | `kitty/kitty.conf` | kitty settings that differ from the defaults. |
-| `vscode/` | VS Code settings and keybindings. Extensions are listed in the `Brewfile`. |
+| `vscode/` | VS Code and VSCodium settings and keybindings. Extensions are listed in the `Brewfile`. `keybindings.json` is generated from the JetBrains keymap (see `jetbrains/`); `keybindings.pre-intellij.json` keeps the earlier hand-made one. `vscodium-settings.json` holds the settings VSCodium does not share, and `merge-settings.py` combines both files for it. |
 | `macos/` | The optional `macos` step: its Brewfile, saved app settings (`prefs/`) and `prefs.py`, which saves and applies them. |
 | `ios/` | The optional `ios` step: its Brewfile and mise tools. |
 | `chrome/userChrome.css` | Firefox UI tweaks: hides the horizontal tabs and title bar (for vertical tabs) and some image menu entries. Installed by the `firefox` step. |
-| `jetbrainskeymap.zip` | JetBrains settings export (see [Known gaps](#known-gaps)). |
+| `jetbrains/keymaps/` | The JetBrains keymap (now *Controls*, based on IntelliJ's old "Mac OS X" keymap), as the IDE saves it. |
+| `jetbrains/import-keymap.py` | Copies the active keymap of the most recently used JetBrains IDE on this Mac (IntelliJ IDEA, Android Studio…) into `jetbrains/keymaps/`, then runs `keymap-to-vscode.py`. `--list` shows each IDE's keymap without changing anything. |
+| `jetbrains/keymap-to-vscode.py` | Writes `vscode/keybindings.json` from that keymap, on top of the IntelliJ IDEA Keybindings extension (which gives the stock JetBrains macOS keymap). Needs a JetBrains IDE and the extension installed. |
 
 ## Using the commands
 
@@ -128,7 +132,9 @@ Set these variables in `~/.zshrc` **before** the line that sources `init.zsh`:
 
 **A tool.** Command-line tools go in `mise.toml` (search the registry with `mise registry <name>`). Apps, fonts and anything else tied to macOS go in `Brewfile`. Then run `./setup.sh brew mise`.
 
-**A VS Code extension.** Add a `vscode "<id>"` line to `Brewfile`. Settings and keybindings are symlinked, so changes made in VS Code are already in the repository; commit them.
+**A VS Code extension.** Add a `vscode "<id>"` line to `Brewfile`; `./setup.sh brew` installs it in VS Code and, from Open VSX, in VSCodium. VS Code's settings are symlinked, so changes made in VS Code are already in the repository; commit them. VSCodium's settings are a copy: put its own differences in `vscode/vscodium-settings.json`, then run `./setup.sh links`.
+
+**A shortcut.** Change it in the JetBrains IDE (Settings › Keymap), then run `jetbrains/import-keymap.py`: it saves the keymap in the repository and updates VS Code's. If the IDE uses a built-in keymap, duplicate it there first. Shortcuts for keys the JetBrains keymap leaves free go in `PERSONAL` in that script. Editing `vscode/keybindings.json` directly works until the next run overwrites it.
 
 **A system preference.** Add a `set_default` line to `step_macos` in `setup.sh`. Find the key by comparing `defaults read <domain>` before and after changing the setting in System Settings.
 
@@ -150,4 +156,6 @@ Files use the `.zsh` extension so editors treat them as zsh. This also stops She
 - Maccy's settings are not saved. The app is sandboxed, and macOS does not let scripts read or write its settings.
 - Amethyst and AltTab cannot be granted Accessibility (or, for AltTab, Screen Recording) access by a script. Each app asks on first launch.
 
-- `jetbrainskeymap.zip` only sets the active keymap to *macOS copy*. The keymap file itself is not in the export, so importing it on a new machine has no effect.
+- JetBrains IDEs do not pick up `jetbrains/keymaps/` by themselves: on a new machine, copy its files into the IDE's `keymaps/` folder (`~/Library/Application Support/JetBrains/<IDE><version>/` or `~/Library/Application Support/Google/AndroidStudio<version>/`) and choose the keymap in Settings › Keymap.
+- About 390 JetBrains shortcuts have no VS Code equivalent and are left out (Android deploy and emulator, Studio Bot, the database console, bookmarks, the tuist external tools…); `jetbrains/keymap-to-vscode.py --verbose` lists them. Back and Forward only have the mouse's side buttons, as in the JetBrains keymap.
+- Open VSX, where VSCodium gets extensions, does not have Live Share or `devneonix.open-gitlens`: `./setup.sh brew` warns about them.

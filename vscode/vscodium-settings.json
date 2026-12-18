@@ -1,0 +1,80 @@
+// VSCodium settings that differ from VS Code's (vscode/settings.json): its own Claude account
+// and blue accents. setup.sh writes VSCodium's settings.json from both files.
+{
+  "claudeCode.environmentVariables": [
+    {
+      "name": "CLAUDE_CONFIG_DIR",
+      "value": "/Users/louisprudhomme/.claude-fin"
+    }
+  ],
+  "terminal.integrated.env.osx": {
+    "CLAUDE_CONFIG_DIR": "/Users/louisprudhomme/.claude-fin"
+  },
+  "workbench.colorCustomizations": {
+    "[Default Dark Modern]": {
+      "focusBorder": "#0055A4",
+      "button.background": "#0055A4",
+      "button.hoverBackground": "#004488",
+      "badge.background": "#0055A4",
+      "activityBarBadge.background": "#0055A4",
+      "progressBar.background": "#0055A4",
+      "tab.activeBorderTop": "#0055A4",
+      "textLink.foreground": "#4d8fd6",
+      "textLink.activeForeground": "#7fb0e8",
+      "list.activeSelectionBackground": "#002654",
+      "statusBarItem.remoteBackground": "#0055A4"
+    },
+    "[Light 2026]": {
+      "focusBorder": "#0055A4",
+      "button.background": "#0055A4",
+      "button.foreground": "#ffffff",
+      "button.hoverBackground": "#002654",
+      "badge.background": "#0055A4",
+      "badge.foreground": "#ffffff",
+      "activityBarBadge.background": "#ffffff",
+      "activityBarBadge.foreground": "#0055A4",
+      "progressBar.background": "#0055A4",
+      "tab.activeBorderTop": "#0055A4",
+      "textLink.foreground": "#0055A4",
+      "textLink.activeForeground": "#002654",
+      "statusBarItem.remoteBackground": "#0055A4",
+      "statusBarItem.remoteForeground": "#ffffff",
+      "dropdown.border": "#0055A4",
+      "inputOption.activeBorder": "#0055A4",
+      "inputOption.activeBackground": "#cfe0f5",
+      "input.border": "#0055A4",
+      "list.activeSelectionBackground": "#cfe0f5",
+      "list.inactiveSelectionBackground": "#cfe0f5",
+      "list.focusBackground": "#cfe0f5",
+      "list.focusOutline": "#0055A4",
+      "list.focusAndSelectionOutline": "#0055A4",
+      "menu.selectionBackground": "#cfe0f5",
+      "quickInputList.focusBackground": "#cfe0f5",
+      "editor.selectionBackground": "#b7d0ee",
+      "button.border": "#0055A4",
+      "menu.selectionBorder": "#0055A4",
+      "editorLink.activeForeground": "#002654",
+      "editorInfo.foreground": "#0055A4",
+      "minimap.infoHighlight": "#0055A4",
+      "minimap.findMatchHighlight": "#0055A4cc",
+      "minimap.selectionOccurrenceHighlight": "#0055A414",
+      "chart.line": "#0055A4",
+      "terminal.tab.activeBorder": "#0055A4",
+      "scmGraph.historyItemRefColor": "#0055A4",
+      "sideBar.background": "#eef4fb",
+      "sideBar.foreground": "#1a2b40",
+      "sideBar.border": "#0055A4",
+      "sideBarTitle.foreground": "#0055A4",
+      "sideBarSectionHeader.background": "#dce8f6",
+      "sideBarSectionHeader.foreground": "#002654",
+      "sideBarSectionHeader.border": "#cfe0f5",
+      "activityBar.background": "#0055A4",
+      "activityBar.foreground": "#ffffff",
+      "activityBar.inactiveForeground": "#ffffffa6",
+      "activityBar.border": "#002654",
+      "activityBar.activeBorder": "#ffffff",
+      "activityBar.activeBackground": "#002654",
+      "sideBarActivityBarTop.border": "#cfe0f5"
+    }
+  }
+}

@@ -13,13 +13,15 @@ brew "mise"
 
 cask "kitty"
 cask "visual-studio-code"
+cask "vscodium"                    # VS Code without Microsoft telemetry; extensions come from Open VSX
 cask "font-fira-code"
 
-# VS Code extensions (update with: code --list-extensions)
+# VS Code extensions (update with: code --list-extensions), also installed into VSCodium by setup.sh
 vscode "anthropic.claude-code"
 vscode "bierner.markdown-mermaid"
 vscode "devneonix.open-gitlens"
 vscode "janisdd.vscode-edit-csv"
+vscode "k--kato.intellij-idea-keybindings" # IntelliJ IDEA macOS keymap (vscode/keybindings.json only adds to it)
 vscode "mechatroner.rainbow-csv"
 vscode "ms-vsliveshare.vsliveshare"
 vscode "pucelle.run-on-save"
