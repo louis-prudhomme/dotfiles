@@ -322,7 +322,7 @@
 
 `⌃F`, `⌃⇧F`; `⇧⌘M`
 
-- Pin / close tab; close others / all unpinned; reopen closed:
+- Pin / close tab (or the window, when no tab is open); close others / all unpinned; reopen closed:
 
 `⌘P`, `⌘W`; `⇧⌘W`, `⌃⌥W`; `⌃⇧T`
 

@@ -100,6 +100,8 @@ EXTRA = {
 
 # Bindings on keys the JetBrains keymap leaves free (or uses only outside the editor).
 PERSONAL = [
+    # ⌘W closes the window when no tab is open, as in plain VS Code (the JetBrains ⌘W only closes tabs)
+    {"key": "cmd+w", "command": "workbench.action.closeWindow", "when": "!editorIsOpen && !multipleEditorGroups"},
     # Comment the line with ⌃: on AZERTY (the JetBrains ⌘/ also works)
     {"key": "ctrl+[Period]", "command": "editor.action.addCommentLine", "when": EDIT + " && !suggestWidgetVisible"},
     {"key": "cmd+k cmd+c", "command": "-editor.action.addCommentLine"},
