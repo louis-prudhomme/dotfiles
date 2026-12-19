@@ -326,6 +326,10 @@
 
 `⌘P`, `⌘W`; `⇧⌘W`, `⌃⌥W`; `⌃⇧T`
 
+- New window:
+
+`⌃⌘N`
+
 - Next / previous tab; move it to the other split; hide side panels:
 
 `⌥⌘→`, `⌥⌘←`; `⌃⌥↑`; `⇧Esc`
