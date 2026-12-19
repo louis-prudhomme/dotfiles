@@ -20,9 +20,9 @@ git clone https://github.com/louis-prudhomme/dotfiles.git ~/Documents/dotfiles
 | Step | What it does |
 |---|---|
 | `prerequisites` | Installs the Xcode Command Line Tools and Homebrew. |
-| `brew` | Installs the [`Brewfile`](Brewfile): git (plus the rebase editor and commit-signing tool your `~/.gitconfig` uses), zsh with autosuggestions and syntax highlighting, ffmpeg, mise, kitty, VS Code and VSCodium with their extensions, and Fira Code. Apps installed by hand are taken over by Homebrew. |
+| `brew` | Installs the [`Brewfile`](Brewfile): git (plus the rebase editor and commit-signing tool your `~/.gitconfig` uses), zsh with autosuggestions and syntax highlighting, ffmpeg, mise, terminal-notifier, kitty, VS Code and VSCodium with their extensions, and Fira Code. Apps installed by hand are taken over by Homebrew. |
 | `ohmyzsh` | Installs oh-my-zsh and the spaceship prompt. |
-| `mise` | Installs the command-line tools in [`mise.toml`](mise.toml): bat, delta, dust, eza, fd, fzf, macchina, shellcheck, shfmt and yt-dlp. |
+| `mise` | Installs the command-line tools in [`mise.toml`](mise.toml): bat, delta, dust, eza, fd, fzf, jq, macchina, shellcheck, shfmt and yt-dlp. |
 | `links` | Connects the configs below to your home folder. |
 | `firefox` | If Firefox (any edition) is installed, links [`chrome/userChrome.css`](chrome/userChrome.css) into every profile and turns on the preference that loads it (through each profile's `user.js`). Restart Firefox to apply. If macOS blocks access to Firefox's profiles, allow your terminal when asked (or give it Full Disk Access), then run `./setup.sh firefox`. |
 | `ssh` | Creates `~/.ssh/id_ed25519` if the machine has no SSH key. It asks for a passphrase (remembered by the Keychain) and copies the public key to the clipboard, ready to add on GitHub. |
@@ -43,6 +43,8 @@ The `links` step never overwrites a file. It saves the existing one as `<file>.b
 | `~/Library/Application Support/Code/User/settings.json`, `keybindings.json` | Symlinks to [`vscode/`](vscode) |
 | `~/Library/Application Support/VSCodium/User/keybindings.json` | Symlink to [`vscode/keybindings.json`](vscode/keybindings.json) |
 | `~/Library/Application Support/VSCodium/User/settings.json` | A copy of [`vscode/settings.json`](vscode/settings.json) with [`vscode/vscodium-settings.json`](vscode/vscodium-settings.json) on top (VSCodium's own Claude account and colours) |
+| `~/.claude-shared/hooks/notify.sh` | Symlink to [`claude/hooks/notify.sh`](claude/hooks/notify.sh) |
+| `~/.claude-*/settings.json` (each Claude Code account; `~/.claude/settings.json` if there is none) | Keeps its other settings, and gets those of [`claude/settings.json`](claude/settings.json) merged in: the Notification and Stop hooks. Restart Claude Code to apply. |
 | `~/.config/mise/conf.d/dotfiles.toml` | Symlink to [`mise.toml`](mise.toml). Machine-specific tools stay in `~/.config/mise/config.toml`. |
 
 Settings in `~/.gitconfig` that come after the include override the shared ones, and `setup.sh` warns about each duplicate.
@@ -75,6 +77,7 @@ Host *
 | `ssh/config` | Shared ssh settings: Keychain passphrases, keys added to the agent on first use. |
 | `kitty/kitty.conf` | kitty settings that differ from the defaults. |
 | `vscode/` | VS Code and VSCodium settings and keybindings. Extensions are listed in the `Brewfile`. `keybindings.json` is generated from the JetBrains keymap (see `jetbrains/`); `keybindings.pre-intellij.json` keeps the earlier hand-made one. `vscodium-settings.json` holds the settings VSCodium does not share, and `merge-settings.py` combines both files for it. |
+| `claude/` | Claude Code: `settings.json` holds the shared settings (`merge-settings.py` merges them into each account's), and `hooks/notify.sh` shows a notification titled with the project's emoji and name when Claude needs you or has finished. Edit the emoji list at the top of `notify.sh`. |
 | `macos/` | The optional `macos` step: its Brewfile, saved app settings (`prefs/`) and `prefs.py`, which saves and applies them. |
 | `ios/` | The optional `ios` step: its Brewfile and mise tools. |
 | `chrome/userChrome.css` | Firefox UI tweaks: hides the horizontal tabs and title bar (for vertical tabs) and some image menu entries. Installed by the `firefox` step. |

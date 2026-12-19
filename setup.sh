@@ -15,11 +15,12 @@ Usage: ./setup.sh [--dry-run] [step...]
 
 Core steps:
   prerequisites  Xcode Command Line Tools and Homebrew
-  brew           Brewfile: git, zsh and its plugins, ffmpeg, mise, kitty, VS Code and
-                 VSCodium with their extensions, Fira Code
+  brew           Brewfile: git, zsh and its plugins, ffmpeg, mise, terminal-notifier, kitty,
+                 VS Code and VSCodium with their extensions, Fira Code
   ohmyzsh        oh-my-zsh and the spaceship prompt
-  mise           Command-line tools from mise.toml (delta, fd, fzf, eza, bat…)
-  links          ~/.zshrc, ~/.zprofile, git, ssh, kitty, VS Code, VSCodium and mise configuration
+  mise           Command-line tools from mise.toml (delta, fd, fzf, eza, bat, jq…)
+  links          ~/.zshrc, ~/.zprofile, git, ssh, kitty, VS Code, VSCodium, Claude Code and
+                 mise configuration
   firefox        userChrome.css in every Firefox profile (skipped without Firefox)
   ssh            Create an SSH key if there is none (asks for a passphrase)
   shell          Make zsh the login shell
@@ -298,6 +299,45 @@ step_links() {
     local vscodium="$HOME/Library/Application Support/VSCodium/User"
     link_file "$DOTFILES/vscode/keybindings.json" "$vscodium/keybindings.json"
     write_vscodium_settings "$vscodium/settings.json"
+
+    link_file "$DOTFILES/claude/hooks/notify.sh" "$HOME/.claude-shared/hooks/notify.sh"
+    merge_claude_settings
+}
+
+# Claude Code rewrites its settings.json (permissions, model…), which a link would
+# not survive: merge claude/settings.json into each account's copy instead. Accounts
+# are the ~/.claude-*/ folders that have one (see CLAUDE_CONFIG_DIR), else ~/.claude.
+merge_claude_settings() {
+    local shared="$DOTFILES/claude/settings.json" file merged files=()
+    for file in "$HOME"/.claude-*/settings.json; do
+        if [[ -f $file ]]; then
+            files+=("$file")
+        fi
+    done
+    if [[ ${#files[@]} -eq 0 ]]; then
+        files=("$HOME/.claude/settings.json")
+    fi
+    for file in "${files[@]}"; do
+        if ! merged=$(python3 "$DOTFILES/claude/merge-settings.py" "$file" "$shared"); then
+            warn "$(pretty "$file") is not valid JSON: left as is"
+            continue
+        fi
+        if [[ -f $file && $(cat "$file") == "$merged" ]]; then
+            ok "$(pretty "$file") has the settings of claude/settings.json"
+            continue
+        fi
+        if is_dry_run; then
+            printf '  %s[dry-run] merge claude/settings.json into %s%s\n' "$DIM" "$(pretty "$file")" "$RESET"
+            continue
+        fi
+        mkdir -p "$(dirname "$file")"
+        if [[ -f $file ]]; then
+            cp "$file" "$file$BACKUP_SUFFIX"
+            info "previous $(pretty "$file") saved as $(pretty "$file$BACKUP_SUFFIX")"
+        fi
+        printf '%s\n' "$merged" >"$file"
+        ok "$(pretty "$file") now has the settings of claude/settings.json (restart Claude Code to apply)"
+    done
 }
 
 # VSCodium gets VS Code's settings with vscode/vscodium-settings.json on top (its own
@@ -668,7 +708,7 @@ report_brew_duplicates() {
     fi
     local formulae formula duplicates=""
     formulae=$(brew list --formula -1 2>/dev/null || true)
-    for formula in bat dust eza fzf git-delta macchina shellcheck shfmt yt-dlp; do
+    for formula in bat dust eza fzf git-delta jq macchina shellcheck shfmt yt-dlp; do
         if grep -qxF "$formula" <<<"$formulae"; then
             duplicates="$duplicates $formula"
         fi
