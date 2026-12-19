@@ -71,3 +71,11 @@ if [[ -r $_dotfiles_brew_share/zsh-syntax-highlighting/zsh-syntax-highlighting.z
     source "$_dotfiles_brew_share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
 fi
 unset _dotfiles_brew_share
+
+# A random shortcut from the cheat sheet in each new kitty shell (not on Reload,
+# nor in VS Code's terminal). DOTFILES_TIP=0 turns it off; `Tip` shows another.
+if [[ -o interactive && $TERM == xterm-kitty && ${DOTFILES_TIP:-1} != 0 ]] &&
+   (( ! ${+_dotfiles_tip_shown} )) && (( $+functions[Tip] )); then
+    typeset -g _dotfiles_tip_shown=1
+    Tip 2>/dev/null
+fi

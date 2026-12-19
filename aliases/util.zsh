@@ -91,6 +91,47 @@ function Cheat {
     fi
 }
 
+#: Tip [topic…] — One random shortcut from the cheat sheet (default topics: $DOTFILES_TIP_TOPICS)
+# New kitty shells show one (see the end of init.zsh); DOTFILES_TIP=0 turns that off.
+function Tip {
+    emulate -L zsh
+    local sheet="$DOTFILES/CHEATSHEET.md"
+    [[ -r $sheet ]] || { print -u2 "Tip: $sheet not found"; return 1; }
+    local topics="${(L)*:-${DOTFILES_TIP_TOPICS:-keys kitty vscode apps}}"
+    # Entries are "- description:", a blank line, then "`keys`". Amethyst's
+    # mod1 / mod2 are spelled out from the topic's note, so the tip stands alone.
+    awk -v topics=" $topics " -v seed="$RANDOM" '
+        function placeholders(text) {
+            gsub(/\{\{/, "\033[4m", text)
+            gsub(/\}\}/, "\033[24m", text)
+            return text
+        }
+        function modifier(note, name,    i, rest) {
+            if (!(i = index(note, name " = "))) return ""
+            rest = substr(note, i + length(name) + 3)
+            sub(/[ .,].*/, "", rest)
+            return rest
+        }
+        /^# / { topic = substr($0, 3); show = index(topics, " " topic " ") > 0; mod1 = mod2 = ""; next }
+        !show { next }
+        /^> / { mod1 = modifier($0, "mod1"); mod2 = modifier($0, "mod2"); next }
+        /^- / { desc = substr($0, 3); sub(/:$/, "", desc); next }
+        /^`/ && desc != "" {
+            keys = $0
+            gsub(/`/, "", keys)
+            if (mod1 != "") gsub(/mod1 /, mod1, keys)
+            if (mod2 != "") gsub(/mod2 /, mod2, keys)
+            n++; tip_topic[n] = topic; tip_desc[n] = desc; tip_keys[n] = keys
+            desc = ""
+        }
+        END {
+            if (!n) exit 1
+            srand(seed); i = int(rand() * n) + 1
+            printf "\033[2m💡 %s · %s:\033[22m \033[1;36m%s\033[0m\n", tip_topic[i], tip_desc[i], placeholders(tip_keys[i])
+        }
+    ' "$sheet" || { print -u2 "Tip: no shortcuts in '$topics' (run Cheat to list the topics)"; return 1; }
+}
+
 #: Clean — Clear the screen and show system info (macchina, if installed)
 function Clean {
     clear

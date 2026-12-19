@@ -84,7 +84,7 @@ Host *
 
 ## Using the commands
 
-- `Cheat` lists the topics of the tl;dr-style [cheat sheet](CHEATSHEET.md), and `Cheat git` shows one: shortcuts, examples and key bindings (fzf, kitty, VS Code, Amethyst…).
+- `Cheat` lists the topics of the tl;dr-style [cheat sheet](CHEATSHEET.md), and `Cheat git` shows one: shortcuts, examples and key bindings (fzf, kitty, VS Code, Amethyst…). Each new kitty shell starts with one random shortcut from it (`Tip` shows another, `DOTFILES_TIP=0` turns it off).
 - `Help` lists all documented commands.
 - `Help git` shows one topic.
 - `Help patch` searches usages and descriptions.

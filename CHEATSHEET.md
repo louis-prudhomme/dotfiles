@@ -6,6 +6,10 @@
 
 `Cheat {{topic}}`
 
+- Show a random shortcut (kitty shows one in each new shell; `DOTFILES_TIP=0` turns that off):
+
+`Tip`, `Tip {{vscode|kitty|keys|apps}}`
+
 - List documented commands, for one topic or matching some text:
 
 `Help {{git|util|video|search|patch…}}`
