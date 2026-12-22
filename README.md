@@ -88,7 +88,7 @@ Host *
 ## Using the commands
 
 - `Cheat` lists the topics of the tl;dr-style [cheat sheet](CHEATSHEET.md), and `Cheat git` shows one: shortcuts, examples and key bindings (fzf, kitty, VS Code, Amethyst…). Each new kitty shell starts with one random shortcut from it (`Tip` shows another, `DOTFILES_TIP=0` turns it off).
-- `Help` lists all documented commands.
+- `Help` lists all documented commands. Every 5 minutes, kitty shows one of them before a prompt, favouring ones missing from your recent history (`Hint` shows another, `DOTFILES_HINT_PERIOD` sets the seconds, `DOTFILES_HINT=0` turns it off).
 - `Help git` shows one topic.
 - `Help patch` searches usages and descriptions.
 
@@ -116,6 +116,7 @@ Set these variables in `~/.zshrc` **before** the line that sources `init.zsh`:
 | `DOTFILES` | directory containing `init.zsh` | everything |
 | `EDITOR` / `VISUAL` | `nano` | `Edit`, git |
 | `ZSH_THEME` / `plugins` | `spaceship` / `(git)` | oh-my-zsh |
+| `zstyle ':omz:update' mode …` | `disabled` (update with `omz update`) | oh-my-zsh |
 | `GIT_PATCHES_DIR` | `~/Documents/git-patches` | `Gptd`, `Gptl`, `Gpta` |
 | `IOS_BASE_BRANCH` | `develop` | `Swf`, `Swl` |
 

@@ -26,6 +26,12 @@ if [[ -r $HOME/.oh-my-zsh/oh-my-zsh.sh ]]; then
     export ZSH="$HOME/.oh-my-zsh"
     ZSH_THEME="${ZSH_THEME:-spaceship}"
     (( ${+plugins} )) || plugins=(git)
+    # No update check at startup: it runs git and curl in every new shell
+    # (~80ms), and in older oh-my-zsh never records that it ran. Update with
+    # `omz update`; set the zstyle before sourcing this file to bring it back.
+    zstyle -s ':omz:update' mode _dotfiles_omz_mode ||
+        zstyle ':omz:update' mode disabled
+    unset _dotfiles_omz_mode
     source "$ZSH/oh-my-zsh.sh"
 fi
 
@@ -78,4 +84,21 @@ if [[ -o interactive && $TERM == xterm-kitty && ${DOTFILES_TIP:-1} != 0 ]] &&
    (( ! ${+_dotfiles_tip_shown} )) && (( $+functions[Tip] )); then
     typeset -g _dotfiles_tip_shown=1
     Tip 2>/dev/null
+fi
+
+# Every $DOTFILES_HINT_PERIOD seconds (default 300), kitty shells show one random
+# command from Help before a prompt, favouring ones you have not used lately. The
+# first comes one period after the shell starts. DOTFILES_HINT=0 turns it off;
+# `Hint` shows another.
+if [[ -o interactive && $TERM == xterm-kitty ]] && (( $+functions[Hint] )); then
+    zmodload -F zsh/datetime p:EPOCHSECONDS
+    (( ${+_dotfiles_hint_last} )) || typeset -gi _dotfiles_hint_last=$EPOCHSECONDS
+    function _dotfiles_hint_precmd {
+        [[ ${DOTFILES_HINT:-1} != 0 ]] || return 0
+        (( EPOCHSECONDS - _dotfiles_hint_last >= ${DOTFILES_HINT_PERIOD:-300} )) || return 0
+        _dotfiles_hint_last=$EPOCHSECONDS
+        Hint 2>/dev/null
+    }
+    autoload -Uz add-zsh-hook
+    add-zsh-hook precmd _dotfiles_hint_precmd
 fi

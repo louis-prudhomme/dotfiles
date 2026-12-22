@@ -10,6 +10,10 @@
 
 `Tip`, `Tip {{vscode|kitty|keys|apps}}`
 
+- Show a random command from `Help`, favouring ones you have not used lately (kitty shows one every 5 minutes; `DOTFILES_HINT_PERIOD` sets the seconds, `DOTFILES_HINT=0` turns it off):
+
+`Hint`, `Hint {{git|util|video|search…}}`
+
 - List documented commands, for one topic or matching some text:
 
 `Help {{git|util|video|search|patch…}}`

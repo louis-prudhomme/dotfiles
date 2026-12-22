@@ -132,6 +132,43 @@ function Tip {
     ' "$sheet" || { print -u2 "Tip: no shortcuts in '$topics' (run Cheat to list the topics)"; return 1; }
 }
 
+#: Hint [topic…] — One random command from Help, favouring ones missing from your last 500 commands
+# Kitty shells show one every $DOTFILES_HINT_PERIOD seconds (see the end of init.zsh);
+# DOTFILES_HINT=0 turns that off.
+function Hint {
+    emulate -L zsh
+    local -a files=( ${^DOTFILES_LOADED}(N) )
+    (( $#files )) || { print -u2 "Hint: no alias files loaded"; return 1; }
+    # First word of each recent command: you already know those.
+    local -a recent=( ${(u)${(f)"$(fc -ln -500 2>/dev/null)"}%% *} )
+    awk -v topics=" ${(L)*} " -v recent=" ${recent[*]} " -v seed="$RANDOM" '
+        FNR == 1 {
+            topic = FILENAME
+            sub(/.*\//, "", topic)
+            sub(/\.zsh$/, "", topic)
+        }
+        /^#: / {
+            if (topics != "  " && !index(topics, " " topic " ")) next
+            entry = substr($0, 4)
+            sep = index(entry, " — ")
+            usage = sep ? substr(entry, 1, sep - 1) : entry
+            desc = sep ? substr(entry, sep + length(" — ")) : ""
+            name = usage
+            sub(/ .*/, "", name)
+            n++; hint_topic[n] = topic; hint_usage[n] = usage; hint_desc[n] = desc
+            if (!index(recent, " " name " ")) fresh[++m] = n
+        }
+        END {
+            if (!n) exit 1
+            srand(seed)
+            i = m ? fresh[int(rand() * m) + 1] : int(rand() * n) + 1
+            printf "\033[2m🧰 %s ·\033[22m \033[1;36m%s\033[0m", hint_topic[i], hint_usage[i]
+            if (hint_desc[i] != "") printf "\033[2m — %s\033[22m", hint_desc[i]
+            printf "\n"
+        }
+    ' "${files[@]}" || { print -u2 "Hint: no commands in '$*' (Help lists the topics)"; return 1; }
+}
+
 #: Clean — Clear the screen and show system info (macchina, if installed)
 function Clean {
     clear
