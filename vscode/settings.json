@@ -1,92 +1,30 @@
 {
-  "editor.fontFamily": "Fira Code",
+  // ── Editor & files ─────────────────────────────────────────────
+  "editor.fontFamily": "'Fira Code', Menlo, Monaco, monospace",
   "editor.fontLigatures": true,
-  "explorer.confirmDragAndDrop": false,
-  "explorer.confirmDelete": false,
-  "shellcheck.customArgs": [
-    "-x"
-  ],
-  "pasteImage.namePrefix": ".pics/",
-  "redhat.telemetry.enabled": false,
-  "git.openRepositoryInParentFolders": "always",
-  "swiftlint.path": [
-    "/Users/louisprudhomme/.local/share/mise/installs/swiftlint/latest/swiftlint",
-    "swiftlint"
-  ],
   "diffEditor.ignoreTrimWhitespace": false,
-  "javascript.updateImportsOnFileMove.enabled": "always",
-  "typescript.updateImportsOnFileMove.enabled": "always",
-  "workbench.startupEditor": "none",
-  "github.copilot.enable": {
-    "*": true,
-    "plaintext": false,
-    "markdown": true,
-    "scminput": false
-  },
-  "git.confirmSync": false,
-  "[html]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
-  },
-  "[json]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
-  },
-  "workbench.editorAssociations": {
-    "*.copilotmd": "vscode.markdown.preview.editor",
-  },
-  "github.copilot.nextEditSuggestions.enabled": true,
-  "window.confirmSaveUntitledWorkspace": false,
-  "[dockercompose]": {
-    "editor.insertSpaces": true,
-    "editor.tabSize": 2,
-    "editor.autoIndent": "advanced",
-    "editor.defaultFormatter": "redhat.vscode-yaml"
-  },
-  "[github-actions-workflow]": {
-    "editor.defaultFormatter": "redhat.vscode-yaml"
-  },
-  "prettier.requireConfig": true,
-  "chat.editing.confirmEditRequestRemoval": false,
-  "chat.viewSessions.orientation": "stacked",
-  "swiftlint.additionalParameters": [
-    "."
-  ],
-  "[jsonc]": {
-    "editor.defaultFormatter": "vscode.json-language-features"
-  },
   "files.autoSave": "onFocusChange",
-  "runOnSave.shell": "zsh",
-  "runOnSave.commands": [
-    {
-      "match": ".*\\.swift$",
-      "runIn": "backend",
-      "command": "#mise x swiftformat -- swiftformat ${file}",
-      "runningStatusMessage": "Formatting ${fileBasename}",
-      "finishStatusMessage": "${fileBasename} formatted"
-    }
-  ],
-  "[dart]": {
-        "editor.codeActionsOnSave": {
-            "source.organizeImports": "explicit"
-        },
-        "editor.formatOnSave": true,
-        "editor.formatOnType": true,
-        "editor.rulers": [
-            80
-        ],
-        "editor.selectionHighlight": false,
-        "editor.suggest.snippetsPreventQuickSuggestions": false,
-        "editor.suggestSelection": "first",
-        "editor.tabCompletion": "onlySnippets",
-        "editor.wordBasedSuggestions": "off"
-    },
-    "explorer.confirmPasteNative": false,
-    "yaml.disableSchemaDetection": [],
-    "claudeCode.preferredLocation": "panel",
-    "workbench.colorTheme": "Light 2026",
-    "claudeCode.hideOnboarding": true,
-    "chat.disableAIFeatures": true,
-    "security.workspace.trust.untrustedFiles": "open",
-    "claudeCode.newLook": true,
+
+  // ── Workbench & explorer ───────────────────────────────────────
+  "workbench.startupEditor": "none",
+  "window.confirmSaveUntitledWorkspace": false,
+  "explorer.confirmDelete": false,
+  "explorer.confirmDragAndDrop": false,
+  "explorer.confirmPasteNative": false,
+
+  // ── Security & privacy ─────────────────────────────────────────
+  "security.workspace.trust.untrustedFiles": "prompt",
+  "redhat.telemetry.enabled": false,
+
+  // ── Git ────────────────────────────────────────────────────────
+  "git.confirmSync": false,
+  "git.openRepositoryInParentFolders": "always",
+
+  // ── AI: built-in features off, Claude Code on ──────────────────
+  "chat.disableAIFeatures": true,
+  "claudeCode.preferredLocation": "panel",
+  "claudeCode.hideOnboarding": true,
+  // Keep these two in step: extension, then integrated terminal
   "claudeCode.environmentVariables": [
     {
       "name": "CLAUDE_CONFIG_DIR",
@@ -96,76 +34,138 @@
   "terminal.integrated.env.osx": {
     "CLAUDE_CONFIG_DIR": "/Users/louisprudhomme/.claude-default"
   },
-  "workbench.colorCustomizations": {
-    "[Default Dark Modern]": {
-      "focusBorder": "#e6399b",
-      "button.background": "#e6399b",
-      "button.hoverBackground": "#cc2a85",
-      "badge.background": "#e6399b",
-      "activityBarBadge.background": "#e6399b",
-      "progressBar.background": "#e6399b",
-      "tab.activeBorderTop": "#e6399b",
-      "textLink.foreground": "#ff7fc0",
-      "textLink.activeForeground": "#ffa6d3",
-      "list.activeSelectionBackground": "#5a1f3f",
-      "statusBarItem.remoteBackground": "#e6399b"
-    },
-    "[Light 2026]": {
-      "focusBorder": "#e6399b",
-      "button.background": "#e6399b",
-      "button.foreground": "#ffffff",
-      "activityBar.activeBackground": "#9c1d62",
-      "activityBar.foreground": "#ffffff",
-      "activityBar.activeFocusBorder": "#ffffff",
-      "button.hoverBackground": "#cc2a85",
-      "badge.background": "#e6399b",
-      "badge.foreground": "#ffffff",
-      "progressBar.background": "#e6399b",
-      "tab.activeBorderTop": "#e6399b",
-      "textLink.foreground": "#c8297f",
-      "textLink.activeForeground": "#9c1d62",
-      "list.activeSelectionBackground": "#fbd5e8",
-      "statusBarItem.remoteBackground": "#e6399b",
-      "statusBarItem.remoteForeground": "#ffffff",
-      "dropdown.border": "#e6399b",
-      "activityBarBadge.background": "#ffffff",
-      "activityBarBadge.foreground": "#e6399b",
-      "inputOption.activeBorder": "#e6399b",
-      "inputOption.activeBackground": "#fbd5e8",
-      "input.border": "#e6399b",
-      "list.focusOutline": "#e6399b",
-      "list.focusAndSelectionOutline": "#e6399b",
-      "list.focusBackground": "#fbd5e8",
-      "list.inactiveSelectionBackground": "#fbd5e8",
-      "menu.selectionBackground": "#fbd5e8",
-      "quickInputList.focusBackground": "#fbd5e8",
-      "editor.selectionBackground": "#f5b5d6",
-      "button.border": "#e6399b",
-      "menu.selectionBorder": "#e6399b",
-      "editorLink.activeForeground": "#9c1d62",
-      "editorInfo.foreground": "#e6399b",
-      "minimap.infoHighlight": "#e6399b",
-      "minimap.findMatchHighlight": "#e6399bcc",
-      "minimap.selectionOccurrenceHighlight": "#e6399b14",
-      "chart.line": "#e6399b",
-      "terminal.tab.activeBorder": "#e6399b",
-      "scmGraph.historyItemRefColor": "#e6399b",
-      "sideBar.background": "#fdf0f7",
-      "sideBar.foreground": "#3d1a2e",
-      "sideBar.border": "#e6399b",
-      "sideBarTitle.foreground": "#c8297f",
-      "sideBarSectionHeader.background": "#fbe0ee",
-      "sideBarSectionHeader.foreground": "#9c1d62",
-      "sideBarSectionHeader.border": "#fbd5e8",
-      "activityBar.background": "#e6399b",
-      "activityBar.inactiveForeground": "#ffffffa6",
-      "activityBar.border": "#9c1d62",
-      "activityBar.activeBorder": "#ffffff",
-      "sideBarActivityBarTop.border": "#fbd5e8"
-    }
+
+  // ── Formatters ─────────────────────────────────────────────────
+  "[html]": {
+    "editor.defaultFormatter": "vscode.html-language-features"
   },
+  "[json]": {
+    "editor.defaultFormatter": "vscode.json-language-features"
+  },
+  "[jsonc]": {
+    "editor.defaultFormatter": "vscode.json-language-features"
+  },
+  "[dockercompose]": {
+    "editor.autoIndent": "advanced",
+    "editor.defaultFormatter": "redhat.vscode-yaml",
+    "editor.insertSpaces": true,
+    "editor.tabSize": 2
+  },
+  "[github-actions-workflow]": {
+    "editor.defaultFormatter": "redhat.vscode-yaml"
+  },
+
+  // ── JavaScript & TypeScript ────────────────────────────────────
+  "js/ts.updateImportsOnFileMove.enabled": "always",
+
+  // ── Swift (tools run through mise, so project versions apply) ──
+  // A command plus its arguments, not a list of fallbacks
+  "swiftlint.path": ["/opt/homebrew/bin/mise", "x", "swiftlint", "--", "swiftlint"],
+  "runOnSave.shell": "zsh",
+  "runOnSave.commands": [
+    {
+      "match": "\\.swift$",
+      "runIn": "backend",
+      "command": "/opt/homebrew/bin/mise x swiftformat -- swiftformat \"${file}\"",
+      "runningStatusMessage": "Formatting ${fileBasename}",
+      "finishStatusMessage": "${fileBasename} formatted"
+    }
+  ],
+
+  // ── Shell & Markdown ───────────────────────────────────────────
+  // This extension takes a path, not a command, so it uses the mise shim
+  "shellcheck.executablePath": "/Users/louisprudhomme/.local/share/mise/shims/shellcheck",
+  "shellcheck.customArgs": ["-x"],
+  // Images pasted or dropped into Markdown go in .pics/ beside the file
+  "markdown.copyFiles.destination": {
+    "**/*.md": "${documentDirName}/.pics/"
+  },
+
+  // ── Settings Sync: machine-specific paths stay local ───────────
   "settings.sync.ignoredSettings": [
     "claudeCode.environmentVariables",
     "terminal.integrated.env.osx"
-  ]
+  ],
+
+  // ── Theme ──────────────────────────────────────────────────────
+  "workbench.colorTheme": "Light 2026",
+  "workbench.colorCustomizations": {
+    "[Dark 2026][Dark Modern]": {
+      "activityBarBadge.background": "#c8297f",
+      "badge.background": "#c8297f",
+      "button.background": "#c8297f",
+      "button.hoverBackground": "#9c1d62",
+      "focusBorder": "#e6399b",
+      "list.activeSelectionBackground": "#5a1f3f",
+      "progressBar.background": "#e6399b",
+      "statusBarItem.remoteBackground": "#c8297f",
+      "tab.activeBorderTop": "#e6399b",
+      "textLink.activeForeground": "#ffa6d3",
+      "textLink.foreground": "#ff7fc0"
+    },
+    "[Light 2026]": {
+      // Activity bar
+      "activityBar.activeBackground": "#9c1d62",
+      "activityBar.activeBorder": "#ffffff",
+      "activityBar.activeFocusBorder": "#ffffff",
+      "activityBar.background": "#e6399b",
+      "activityBar.border": "#9c1d62",
+      "activityBar.foreground": "#ffffff",
+      "activityBar.inactiveForeground": "#ffffffa6",
+      "activityBarBadge.background": "#ffffff",
+      "activityBarBadge.foreground": "#c8297f",
+
+      // Side bar
+      "sideBar.background": "#fdf0f7",
+      "sideBar.border": "#e6399b",
+      "sideBar.foreground": "#3d1a2e",
+      "sideBarActivityBarTop.border": "#fbd5e8",
+      "sideBarSectionHeader.background": "#fbe0ee",
+      "sideBarSectionHeader.border": "#fbd5e8",
+      "sideBarSectionHeader.foreground": "#9c1d62",
+      "sideBarTitle.foreground": "#c8297f",
+
+      // Buttons, badges, inputs
+      "badge.background": "#c8297f",
+      "badge.foreground": "#ffffff",
+      "button.background": "#c8297f",
+      "button.border": "#c8297f",
+      "button.foreground": "#ffffff",
+      "button.hoverBackground": "#9c1d62",
+      "dropdown.border": "#e6399b",
+      "focusBorder": "#e6399b",
+      "input.border": "#e6399b",
+      "inputOption.activeBackground": "#fbd5e8",
+      "inputOption.activeBorder": "#e6399b",
+      "progressBar.background": "#e6399b",
+
+      // Lists & menus
+      "list.activeSelectionBackground": "#fbd5e8",
+      "list.focusAndSelectionOutline": "#e6399b",
+      "list.focusBackground": "#fbd5e8",
+      "list.focusOutline": "#e6399b",
+      "list.inactiveSelectionBackground": "#fbd5e8",
+      "menu.selectionBackground": "#fbd5e8",
+      "menu.selectionBorder": "#e6399b",
+      "quickInputList.focusBackground": "#fbd5e8",
+
+      // Editor & minimap
+      "editor.selectionBackground": "#f5b5d6",
+      "editorInfo.foreground": "#e6399b",
+      "editorLink.activeForeground": "#9c1d62",
+      "minimap.findMatchHighlight": "#e6399bcc",
+      "minimap.infoHighlight": "#e6399b",
+      "minimap.selectionOccurrenceHighlight": "#e6399b14",
+      "tab.activeBorderTop": "#e6399b",
+      "textLink.activeForeground": "#9c1d62",
+      "textLink.foreground": "#c8297f",
+
+      // Everything else
+      "chart.line": "#e6399b",
+      "scmGraph.historyItemRefColor": "#e6399b",
+      "statusBarItem.remoteBackground": "#c8297f",
+      "statusBarItem.remoteForeground": "#ffffff",
+      "terminal.tab.activeBorder": "#e6399b"
+    }
+  }
 }

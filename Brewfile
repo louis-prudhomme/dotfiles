@@ -24,6 +24,7 @@ vscode "k--kato.intellij-idea-keybindings" # IntelliJ IDEA macOS keymap (vscode/
 vscode "mechatroner.rainbow-csv"
 vscode "ms-vsliveshare.vsliveshare"
 vscode "pucelle.run-on-save"
+vscode "redhat.vscode-yaml"
 vscode "timonwong.shellcheck"
 vscode "usernamehw.errorlens"
 vscode "vknabel.vscode-swiftlint"

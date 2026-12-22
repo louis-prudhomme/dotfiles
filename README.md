@@ -44,7 +44,7 @@ The `links` step never overwrites a file. It saves the existing one as `<file>.b
 | `~/.config/kitty/kitty.conf` | Symlink to [`kitty/kitty.conf`](kitty/kitty.conf) |
 | `~/Library/Application Support/Code/User/settings.json`, `keybindings.json` | Symlinks to [`vscode/`](vscode) |
 | `~/Library/Application Support/VSCodium/User/keybindings.json` | Symlink to [`vscode/keybindings.json`](vscode/keybindings.json) |
-| `~/Library/Application Support/VSCodium/User/settings.json` | A copy of [`vscode/settings.json`](vscode/settings.json) with [`vscode/vscodium-settings.json`](vscode/vscodium-settings.json) on top (VSCodium's own Claude account and colours) |
+| `~/Library/Application Support/VSCodium/User/settings.json` | A copy of [`vscode/settings.json`](vscode/settings.json) with [`vscode/vscodium-settings.json`](vscode/vscodium-settings.json) on top (VSCodium's own Claude account and colours, and mise by its full path) |
 | `~/.claude-shared/hooks/notify.sh` | Symlink to [`claude/hooks/notify.sh`](claude/hooks/notify.sh) |
 | `~/.claude-*/settings.json` (each Claude Code account; `~/.claude/settings.json` if there is none) | Keeps its other settings, and gets those of [`claude/settings.json`](claude/settings.json) merged in: the Notification and Stop hooks. Restart Claude Code to apply. |
 | `~/.config/mise/conf.d/dotfiles.toml` | Symlink to [`mise.toml`](mise.toml). Machine-specific tools stay in `~/.config/mise/config.toml`. |

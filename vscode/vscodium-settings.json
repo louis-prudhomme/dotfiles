@@ -1,6 +1,8 @@
-// VSCodium settings that differ from VS Code's (vscode/settings.json): its own Claude account
-// and blue accents. setup.sh writes VSCodium's settings.json from both files.
+// VSCodium settings that differ from VS Code's (vscode/settings.json): its own Claude account,
+// mise by its full path and blue accents. setup.sh writes VSCodium's settings.json from both files.
 {
+  // ── AI: its own Claude account ─────────────────────────────────
+  // Keep these two in step: extension, then integrated terminal
   "claudeCode.environmentVariables": [
     {
       "name": "CLAUDE_CONFIG_DIR",
@@ -10,71 +12,104 @@
   "terminal.integrated.env.osx": {
     "CLAUDE_CONFIG_DIR": "/Users/louisprudhomme/.claude-fin"
   },
+
+  // ── Swift: mise by its full path (Homebrew's) ─────────────────
+  "swiftlint.path": ["/opt/homebrew/bin/mise", "x", "swiftlint", "--", "swiftlint"],
+  "runOnSave.commands": [
+    {
+      "match": "\\.swift$",
+      "runIn": "backend",
+      "command": "/opt/homebrew/bin/mise x swiftformat -- swiftformat \"${file}\"",
+      "runningStatusMessage": "Formatting ${fileBasename}",
+      "finishStatusMessage": "${fileBasename} formatted"
+    }
+  ],
+
+  // ── Settings Sync: machine-specific paths stay local ───────────
+  "settings.sync.ignoredSettings": [
+    "claudeCode.environmentVariables",
+    "runOnSave.commands",
+    "terminal.integrated.env.osx"
+  ],
+
+  // ── Theme: blue accents ────────────────────────────────────────
   "workbench.colorCustomizations": {
-    "[Default Dark Modern]": {
-      "focusBorder": "#0055A4",
+    "[Dark 2026][Dark Modern]": {
+      "activityBarBadge.background": "#0055A4",
+      "badge.background": "#0055A4",
       "button.background": "#0055A4",
       "button.hoverBackground": "#004488",
-      "badge.background": "#0055A4",
-      "activityBarBadge.background": "#0055A4",
-      "progressBar.background": "#0055A4",
-      "tab.activeBorderTop": "#0055A4",
-      "textLink.foreground": "#4d8fd6",
-      "textLink.activeForeground": "#7fb0e8",
+      "focusBorder": "#0055A4",
       "list.activeSelectionBackground": "#002654",
-      "statusBarItem.remoteBackground": "#0055A4"
+      "progressBar.background": "#0055A4",
+      "statusBarItem.remoteBackground": "#0055A4",
+      "tab.activeBorderTop": "#0055A4",
+      "textLink.activeForeground": "#7fb0e8",
+      "textLink.foreground": "#4d8fd6"
     },
     "[Light 2026]": {
-      "focusBorder": "#0055A4",
-      "button.background": "#0055A4",
-      "button.foreground": "#ffffff",
-      "button.hoverBackground": "#002654",
-      "badge.background": "#0055A4",
-      "badge.foreground": "#ffffff",
-      "activityBarBadge.background": "#ffffff",
-      "activityBarBadge.foreground": "#0055A4",
-      "progressBar.background": "#0055A4",
-      "tab.activeBorderTop": "#0055A4",
-      "textLink.foreground": "#0055A4",
-      "textLink.activeForeground": "#002654",
-      "statusBarItem.remoteBackground": "#0055A4",
-      "statusBarItem.remoteForeground": "#ffffff",
-      "dropdown.border": "#0055A4",
-      "inputOption.activeBorder": "#0055A4",
-      "inputOption.activeBackground": "#cfe0f5",
-      "input.border": "#0055A4",
-      "list.activeSelectionBackground": "#cfe0f5",
-      "list.inactiveSelectionBackground": "#cfe0f5",
-      "list.focusBackground": "#cfe0f5",
-      "list.focusOutline": "#0055A4",
-      "list.focusAndSelectionOutline": "#0055A4",
-      "menu.selectionBackground": "#cfe0f5",
-      "quickInputList.focusBackground": "#cfe0f5",
-      "editor.selectionBackground": "#b7d0ee",
-      "button.border": "#0055A4",
-      "menu.selectionBorder": "#0055A4",
-      "editorLink.activeForeground": "#002654",
-      "editorInfo.foreground": "#0055A4",
-      "minimap.infoHighlight": "#0055A4",
-      "minimap.findMatchHighlight": "#0055A4cc",
-      "minimap.selectionOccurrenceHighlight": "#0055A414",
-      "chart.line": "#0055A4",
-      "terminal.tab.activeBorder": "#0055A4",
-      "scmGraph.historyItemRefColor": "#0055A4",
-      "sideBar.background": "#eef4fb",
-      "sideBar.foreground": "#1a2b40",
-      "sideBar.border": "#0055A4",
-      "sideBarTitle.foreground": "#0055A4",
-      "sideBarSectionHeader.background": "#dce8f6",
-      "sideBarSectionHeader.foreground": "#002654",
-      "sideBarSectionHeader.border": "#cfe0f5",
+      // Activity bar
+      "activityBar.activeBackground": "#002654",
+      "activityBar.activeBorder": "#ffffff",
+      "activityBar.activeFocusBorder": "#ffffff",
       "activityBar.background": "#0055A4",
+      "activityBar.border": "#002654",
       "activityBar.foreground": "#ffffff",
       "activityBar.inactiveForeground": "#ffffffa6",
-      "activityBar.border": "#002654",
-      "activityBar.activeBorder": "#ffffff",
-      "activityBar.activeBackground": "#002654",
-      "sideBarActivityBarTop.border": "#cfe0f5"
+      "activityBarBadge.background": "#ffffff",
+      "activityBarBadge.foreground": "#0055A4",
+
+      // Side bar
+      "sideBar.background": "#eef4fb",
+      "sideBar.border": "#0055A4",
+      "sideBar.foreground": "#1a2b40",
+      "sideBarActivityBarTop.border": "#cfe0f5",
+      "sideBarSectionHeader.background": "#dce8f6",
+      "sideBarSectionHeader.border": "#cfe0f5",
+      "sideBarSectionHeader.foreground": "#002654",
+      "sideBarTitle.foreground": "#0055A4",
+
+      // Buttons, badges, inputs
+      "badge.background": "#0055A4",
+      "badge.foreground": "#ffffff",
+      "button.background": "#0055A4",
+      "button.border": "#0055A4",
+      "button.foreground": "#ffffff",
+      "button.hoverBackground": "#002654",
+      "dropdown.border": "#0055A4",
+      "focusBorder": "#0055A4",
+      "input.border": "#0055A4",
+      "inputOption.activeBackground": "#cfe0f5",
+      "inputOption.activeBorder": "#0055A4",
+      "progressBar.background": "#0055A4",
+
+      // Lists & menus
+      "list.activeSelectionBackground": "#cfe0f5",
+      "list.focusAndSelectionOutline": "#0055A4",
+      "list.focusBackground": "#cfe0f5",
+      "list.focusOutline": "#0055A4",
+      "list.inactiveSelectionBackground": "#cfe0f5",
+      "menu.selectionBackground": "#cfe0f5",
+      "menu.selectionBorder": "#0055A4",
+      "quickInputList.focusBackground": "#cfe0f5",
+
+      // Editor & minimap
+      "editor.selectionBackground": "#b7d0ee",
+      "editorInfo.foreground": "#0055A4",
+      "editorLink.activeForeground": "#002654",
+      "minimap.findMatchHighlight": "#0055A4cc",
+      "minimap.infoHighlight": "#0055A4",
+      "minimap.selectionOccurrenceHighlight": "#0055A414",
+      "tab.activeBorderTop": "#0055A4",
+      "textLink.activeForeground": "#002654",
+      "textLink.foreground": "#0055A4",
+
+      // Everything else
+      "chart.line": "#0055A4",
+      "scmGraph.historyItemRefColor": "#0055A4",
+      "statusBarItem.remoteBackground": "#0055A4",
+      "statusBarItem.remoteForeground": "#ffffff",
+      "terminal.tab.activeBorder": "#0055A4"
     }
   }
 }
