@@ -26,8 +26,11 @@ Core steps:
   shell          Make zsh the login shell
 
 Optional steps (only when named, e.g. ./setup.sh macos ios):
-  macos          System preferences (keyboard, Finder, Dock, screenshots) and the
-                 Maccy, Amethyst and AltTab apps with their settings
+  macos          System preferences (keyboard, Finder, Dock, screenshots), the
+                 Maccy, Amethyst and AltTab apps with their settings, and the
+                 custom app icons (the icons step)
+  icons          Custom app icons from macos/icons, kept after app updates; run it
+                 again after changing an icon
   ios            xcodes, Xcode, swiftformat, swiftlint, xcbeautify
 
 Files that would be replaced are first saved as <file>.backup-<date>.
@@ -36,7 +39,7 @@ EOF
 
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 ALL_STEPS="prerequisites brew ohmyzsh mise links firefox ssh shell"
-OPTIONAL_STEPS="macos ios"
+OPTIONAL_STEPS="macos icons ios"
 BACKUP_SUFFIX=".backup-$(date +%Y%m%d-%H%M%S)"
 DRY_RUN=0
 
@@ -286,7 +289,7 @@ step_links() {
     ensure_line "$HOME/.zprofile" "brew shellenv" \
         "eval \"\$($brew_bin shellenv)\"" "Homebrew"
     ensure_line "$HOME/.zprofile" "mise activate" \
-        "eval \"\$(mise activate zsh --shims)\"" "mise tools for non-interactive shells and apps"
+        "[[ -o interactive ]] || eval \"\$(mise activate zsh --shims)\"" "mise tools for non-interactive shells and apps (interactive shells get full activation from init.zsh)"
 
     link_git_config
     link_file "$DOTFILES/git/ignore" "$HOME/.config/git/ignore"
@@ -608,6 +611,116 @@ step_macos() {
     done
     info "Amethyst and AltTab need Accessibility access, and AltTab Screen Recording for previews:"
     info "System Settings → Privacy & Security (each app asks on first launch)"
+
+    step_icons
+}
+
+# Custom app icons from macos/icons, set again after each app update by a
+# launch agent. Two macOS protections shape this:
+# - launch agents cannot read ~/Documents, so the agent runs a copy of
+#   macos/icons kept in ~/Library/Application Support/dotfiles/icons (run this
+#   step again after changing an icon);
+# - changing another app needs the App Management permission, so the agent
+#   starts "Reapply Icons.app", a small applet that runs the script, and only
+#   that applet is given the permission (once, by hand, in System Settings).
+step_icons() {
+    local src="$DOTFILES/macos/icons" label=local.reapply-icons
+    local icons_dir="$HOME/Library/Application Support/dotfiles/icons"
+    local applet="$HOME/Library/Application Support/dotfiles/icons/Reapply Icons.app"
+    if ! command -v fileicon >/dev/null 2>&1; then
+        require brew || return 0
+        run brew install fileicon
+    fi
+
+    # Copy the script, the applet's source and the icons, and drop icons
+    # removed from the repository.
+    local file name copied=0 build=0
+    if [[ ! -d $icons_dir ]]; then
+        run mkdir -p "$icons_dir"
+    fi
+    for file in "$src/reapply-icons.bash" "$src/reapply-icons.applescript" "$src"/*.icns; do
+        name=$(basename "$file")
+        if ! cmp -s "$file" "$icons_dir/$name"; then
+            run cp -p "$file" "$icons_dir/"
+            copied=1
+            if [[ $name == *.applescript ]]; then
+                build=1
+            fi
+        fi
+    done
+    for file in "$icons_dir"/*.icns; do
+        name=$(basename "$file")
+        if [[ -f $file && ! -f $src/$name ]]; then
+            run rm "$file"
+            copied=1
+        fi
+    done
+    if [[ $copied == 0 ]]; then
+        ok "icons in $(pretty "$icons_dir") are up to date"
+    fi
+
+    # Rebuilding the applet changes its signature, which drops its permission:
+    # only rebuild it when its source changes.
+    if [[ ! -x $applet/Contents/MacOS/applet ]]; then
+        build=1
+    fi
+    if [[ $build == 1 ]]; then
+        if [[ -e $applet ]]; then
+            run rm -rf "$applet"
+        fi
+        run osacompile -o "$applet" "$src/reapply-icons.applescript"
+        run plutil -replace CFBundleIdentifier -string "$label" "$applet/Contents/Info.plist"
+        run plutil -replace LSUIElement -bool YES "$applet/Contents/Info.plist" # no Dock icon
+        run codesign --force --sign - "$applet"
+    else
+        ok "$(pretty "$applet") is built"
+    fi
+
+    if install_launch_agent "$src/$label.plist" "$applet/Contents/MacOS/applet" \
+        "$HOME/Library/Logs/reapply-icons.log" && [[ $copied == 1 || $build == 1 ]]; then
+        # Apply changed icons now rather than at the next app update.
+        run launchctl kickstart "gui/$(id -u)/$label"
+    fi
+
+    if [[ $build == 1 ]]; then
+        warn "allow Reapply Icons in System Settings → Privacy & Security → App Management"
+        info "(+ button, or drag it in from the Finder window this opens); icons apply within the hour"
+        if ! is_dry_run; then
+            open -R "$applet"
+            open "x-apple.systempreferences:com.apple.preference.security?Privacy_AppBundles" || true
+        fi
+    fi
+}
+
+# install_launch_agent <template> <program> <log>: install the template as
+# ~/Library/LaunchAgents/<its name>, running <program> and writing to <log>, and
+# load it. The agent's file belongs to this step: it is replaced, not backed up
+# (a backup in LaunchAgents would load as a second agent with the same label).
+install_launch_agent() {
+    local template=$1 program=$2 log=$3
+    local name label dest content
+    name=$(basename "$template")
+    label=${name%.plist}
+    dest="$HOME/Library/LaunchAgents/$name"
+    content=$(<"$template")
+    content=${content//__PROGRAM__/$program}
+    content=${content//__LOG__/$log}
+
+    if [[ -f $dest && $(<"$dest") == "$content" ]] &&
+        launchctl print "gui/$(id -u)/$label" >/dev/null 2>&1; then
+        ok "launch agent $label is installed"
+        return 0
+    fi
+    if is_dry_run; then
+        printf '  %s[dry-run] install and load %s%s\n' "$DIM" "$(pretty "$dest")" "$RESET"
+        return 0
+    fi
+    run mkdir -p "$(dirname "$dest")"
+    printf '%s\n' "$content" >"$dest"
+    # Unload any earlier version first; bootstrap fails on a loaded label.
+    launchctl bootout "gui/$(id -u)/$label" >/dev/null 2>&1 || true
+    run launchctl bootstrap "gui/$(id -u)" "$dest"
+    ok "launch agent $label is installed (log: $(pretty "$log"))"
 }
 
 # configure_app <app name> <defaults domain>: apply macos/prefs/<domain>.plist,

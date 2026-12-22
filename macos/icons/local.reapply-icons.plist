@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Template: `./setup.sh icons` fills in the program (the applet "Reapply Icons.app")
+     and the log, and installs it as ~/Library/LaunchAgents/local.reapply-icons.plist. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>local.reapply-icons</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>__PROGRAM__</string>
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>WatchPaths</key>
+  <array>
+    <string>/Applications</string>
+  </array>
+  <key>StartInterval</key>
+  <integer>3600</integer>
+  <key>ThrottleInterval</key>
+  <integer>30</integer>
+  <key>StandardOutPath</key>
+  <string>__LOG__</string>
+  <key>StandardErrorPath</key>
+  <string>__LOG__</string>
+</dict>
+</plist>

@@ -3,3 +3,5 @@
 cask "maccy"    # clipboard history
 cask "amethyst" # tiling window manager
 cask "alt-tab"  # Windows-style alt-tab with window previews
+
+brew "fileicon" # sets the custom app icons in macos/icons

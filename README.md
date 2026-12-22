@@ -27,7 +27,8 @@ git clone https://github.com/louis-prudhomme/dotfiles.git ~/Documents/dotfiles
 | `firefox` | If Firefox (any edition) is installed, links [`chrome/userChrome.css`](chrome/userChrome.css) into every profile and turns on the preference that loads it (through each profile's `user.js`). Restart Firefox to apply. If macOS blocks access to Firefox's profiles, allow your terminal when asked (or give it Full Disk Access), then run `./setup.sh firefox`. |
 | `ssh` | Creates `~/.ssh/id_ed25519` if the machine has no SSH key. It asks for a passphrase (remembered by the Keychain) and copies the public key to the clipboard, ready to add on GitHub. |
 | `shell` | Makes zsh the login shell. |
-| `macos` *(optional)* | Sets system preferences: key repeat, Finder (extensions, hidden files, list view), Dock (auto-hide, no recent apps, icon size) and a `~/Pictures/Screenshots` folder. Installs [Maccy, Amethyst and AltTab](macos/Brewfile), applies the saved Amethyst and AltTab settings, and opens all three at login. |
+| `macos` *(optional)* | Sets system preferences: key repeat, Finder (extensions, hidden files, list view), Dock (auto-hide, no recent apps, icon size) and a `~/Pictures/Screenshots` folder. Installs [Maccy, Amethyst and AltTab](macos/Brewfile), applies the saved Amethyst and AltTab settings, and opens all three at login. Then runs the `icons` step. |
+| `icons` *(optional)* | Gives VS Code, VSCodium, Firefox Developer Edition and kitty the icons in [`macos/icons`](macos/icons), and keeps them: app updates restore the original icon, so a launch agent sets them again whenever `/Applications` changes, and every hour. The first time, it asks you to allow *Reapply Icons* under App Management (see [Known gaps](#known-gaps)). Log: `~/Library/Logs/reapply-icons.log`. |
 | `ios` *(optional)* | Installs [xcodes and aria2](ios/Brewfile) and the [Swift tools](ios/mise.toml) (swiftformat, swiftlint, xcbeautify). Offers to install the latest Xcode if none is present, then points the command-line tools at it and accepts its license. |
 
 The `links` step never overwrites a file. It saves the existing one as `<file>.backup-<date>` first.
@@ -79,6 +80,7 @@ Host *
 | `vscode/` | VS Code and VSCodium settings and keybindings. Extensions are listed in the `Brewfile`. `keybindings.json` is generated from the JetBrains keymap (see `jetbrains/`); `keybindings.pre-intellij.json` keeps the earlier hand-made one. `vscodium-settings.json` holds the settings VSCodium does not share, and `merge-settings.py` combines both files for it. |
 | `claude/` | Claude Code: `settings.json` holds the shared settings (`merge-settings.py` merges them into each account's), and `hooks/notify.sh` shows a notification titled with the project's emoji and name when Claude needs you or has finished. Edit the emoji list at the top of `notify.sh`. |
 | `macos/` | The optional `macos` step: its Brewfile, saved app settings (`prefs/`) and `prefs.py`, which saves and applies them. |
+| `macos/icons/` | The optional `icons` step: the `.icns` files, `reapply-icons.bash` (the app list is at its top), the source of the *Reapply Icons* applet that runs it, and the launch agent's template. |
 | `ios/` | The optional `ios` step: its Brewfile and mise tools. |
 | `chrome/userChrome.css` | Firefox UI tweaks: hides the horizontal tabs and title bar (for vertical tabs) and some image menu entries. Installed by the `firefox` step. |
 | `jetbrains/keymaps/` | The JetBrains keymap (now *Controls*, based on IntelliJ's old "Mac OS X" keymap), as the IDE saves it. |
@@ -142,6 +144,8 @@ Set these variables in `~/.zshrc` **before** the line that sources `init.zsh`:
 
 **A system preference.** Add a `set_default` line to `step_macos` in `setup.sh`. Find the key by comparing `defaults read <domain>` before and after changing the setting in System Settings.
 
+**An app icon.** Put the `.icns` file in `macos/icons` (replacing one keeps its name), add a line for a new app to `APPS` at the top of `reapply-icons.bash`, then run `./setup.sh icons`. The launch agent runs a copy of that folder, so changes apply only after this step. [macOSicons](https://macosicons.com) has icons for most apps.
+
 **Amethyst or AltTab settings.** After changing them in the app, save them back to the repository:
 
 ```sh
@@ -157,6 +161,7 @@ Files use the `.zsh` extension so editors treat them as zsh. This also stops She
 
 ## Known gaps
 
+- Changing another app's icon needs macOS's App Management permission, which no script can grant. The `icons` step opens System Settings › Privacy & Security › App Management and a Finder window showing *Reapply Icons*: add it with + (or drag it in). The applet is rebuilt, and must be allowed again, only when `reapply-icons.applescript` changes. Launch agents also cannot read `~/Documents`, which is why the agent runs a copy in `~/Library/Application Support/dotfiles/icons`.
 - Maccy's settings are not saved. The app is sandboxed, and macOS does not let scripts read or write its settings.
 - Amethyst and AltTab cannot be granted Accessibility (or, for AltTab, Screen Recording) access by a script. Each app asks on first launch.
 
