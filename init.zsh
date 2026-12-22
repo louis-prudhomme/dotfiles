@@ -78,12 +78,15 @@ if [[ -r $_dotfiles_brew_share/zsh-syntax-highlighting/zsh-syntax-highlighting.z
 fi
 unset _dotfiles_brew_share
 
-# A random shortcut from the cheat sheet in each new kitty shell (not on Reload,
-# nor in VS Code's terminal). DOTFILES_TIP=0 turns it off; `Tip` shows another.
-if [[ -o interactive && $TERM == xterm-kitty && ${DOTFILES_TIP:-1} != 0 ]] &&
-   (( ! ${+_dotfiles_tip_shown} )) && (( $+functions[Tip] )); then
+# In each new kitty shell (not on Reload, nor in VS Code's terminal): the macchina
+# banner (`Clean`), then a random shortcut from the cheat sheet. DOTFILES_TIP=0
+# turns off only the tip; `Tip` shows another.
+if [[ -o interactive && $TERM == xterm-kitty ]] && (( ! ${+_dotfiles_tip_shown} )); then
     typeset -g _dotfiles_tip_shown=1
-    Tip 2>/dev/null
+    (( $+functions[Clean] )) && Clean
+    if [[ ${DOTFILES_TIP:-1} != 0 ]] && (( $+functions[Tip] )); then
+        Tip 2>/dev/null
+    fi
 fi
 
 # Every $DOTFILES_HINT_PERIOD seconds (default 300), kitty shells show one random

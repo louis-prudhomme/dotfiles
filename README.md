@@ -66,7 +66,7 @@ Host *
 | `CHEATSHEET.md` | tl;dr-style cheat sheet, also shown in the terminal by `Cheat <topic>`. |
 | `Brewfile` | Homebrew formulae, apps and fonts. |
 | `mise.toml` | Command-line tools, at their latest versions. `mise upgrade` updates them. |
-| `init.zsh` | Shell entry point. In order, it activates mise, loads oh-my-zsh with spaceship, sets up fzf key bindings (ctrl-r, ctrl-t, alt-c) and loads the alias files. |
+| `init.zsh` | Shell entry point. In order, it activates mise, loads oh-my-zsh with spaceship, sets up fzf key bindings (ctrl-r, ctrl-t, alt-c) and loads the alias files. New kitty shells open with the macchina banner (`Clean`) and a random tip. |
 | `aliases/git.zsh` | Git shortcuts, all starting with `G` (`Gbr`, `Gyeet`, `Gsr`, `Gix`…). |
 | `aliases/util.zsh` | Shell housekeeping (`Help`, `Clean`, `Reload`, `Dot`), shell-script tooling (`Shf`, `Shc`) and file utilities (`swap`, `Rseq`, `rand`). |
 | `aliases/video.zsh` | ffmpeg helpers (`Vidzip`, `Vidextr`, `Vidmute`, `Vidaudio`, `Vidconv`). |
