@@ -130,14 +130,17 @@ function Clean {
 
 alias Reload='source "$HOME/.zshrc"'
 alias Edit='"${EDITOR:-nano}" "$HOME/.zshrc"'
-# Dot [upgrade [tool…]]: cd into the dotfiles repository, or run one of its tools.
+# Dot [upgrade [tool…] | check | status]: cd into the dotfiles repository, or run
+# one of its tools: bin/upgrade, bin/check, or setup.sh --dry-run.
 unalias Dot 2>/dev/null # was an alias: Reload in an older shell would keep it
 function Dot {
     case ${1-} in
         '') cd "$DOTFILES" ;;
         upgrade) "$DOTFILES/bin/upgrade" "${@:2}" ;;
+        check) "$DOTFILES/bin/check" "${@:2}" ;;
+        status) "$DOTFILES/setup.sh" --dry-run "${@:2}" ;;
         *)
-            print -u2 "usage: Dot [upgrade [tool…]]"
+            print -u2 "usage: Dot [upgrade [tool…] | check | status [step…]]"
             return 1
             ;;
     esac

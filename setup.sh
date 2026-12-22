@@ -20,7 +20,7 @@ Core steps:
   ohmyzsh        oh-my-zsh
   mise           Command-line tools from mise.toml (delta, fd, fzf, eza, bat, jq…)
   links          ~/.zshrc, ~/.zprofile, git, ssh, kitty, VS Code, VSCodium, Claude Code and
-                 mise configuration
+                 mise configuration, and this repository's pre-commit hook
   firefox        userChrome.css in every Firefox profile (skipped without Firefox)
   ssh            Create an SSH key if there is none (asks for a passphrase)
   shell          Make zsh the login shell
@@ -288,6 +288,7 @@ step_links() {
         "[[ -o interactive ]] || eval \"\$(mise activate zsh --shims)\"" "mise tools for non-interactive shells and apps (interactive shells get full activation from init.zsh)"
 
     link_git_config
+    enable_git_hooks
     link_file "$DOTFILES/git/ignore" "$HOME/.config/git/ignore"
     link_ssh_config
     link_file "$DOTFILES/kitty/kitty.conf" "$HOME/.config/kitty/kitty.conf"
@@ -463,6 +464,16 @@ link_git_config() {
         if [[ -n $excludes ]]; then
             warn "$(pretty "$gitconfig") sets core.excludesFile = $excludes, so $(pretty "$HOME/.config/git/ignore") is not used"
         fi
+    fi
+}
+
+# The repository's pre-commit hook (.githooks: bin/check on the staged files).
+enable_git_hooks() {
+    require git || return 0
+    if [[ $(git -C "$DOTFILES" config --get core.hooksPath 2>/dev/null) == .githooks ]]; then
+        ok "the repository's pre-commit hook is on"
+    else
+        run git -C "$DOTFILES" config core.hooksPath .githooks
     fi
 }
 

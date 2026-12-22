@@ -26,6 +26,14 @@
 
 `Dot upgrade`, `Dot upgrade {{fzf}}`
 
+- Lint the repository and check that this cheat sheet covers every command (the pre-commit hook runs it on staged files):
+
+`Dot check`
+
+- Show what differs between this Mac and the repository (`./setup.sh --dry-run`):
+
+`Dot status`, `Dot status {{links}}`
+
 - Preview what the setup would change, then run it (optional steps by name):
 
 `./setup.sh --dry-run`, `./setup.sh`, `./setup.sh {{macos ios work}}`

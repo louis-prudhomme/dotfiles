@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+#
+# pre-commit: lint the staged files and check the cheat sheet (bin/check --staged).
+# `./setup.sh links` installs it (core.hooksPath). Skip it once with: git commit --no-verify
+
+set -euo pipefail
+
+exec "$(git rev-parse --show-toplevel)/bin/check" --staged

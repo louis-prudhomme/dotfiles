@@ -23,7 +23,7 @@ git clone https://github.com/louis-prudhomme/dotfiles.git ~/Documents/dotfiles
 | `brew` | Installs the [`Brewfile`](Brewfile): git (plus the rebase editor your `~/.gitconfig` uses), zsh autosuggestions and syntax highlighting, ffmpeg, mise, terminal-notifier, kitty, VS Code and VSCodium with their extensions, and Fira Code. Apps installed by hand are taken over by Homebrew. |
 | `ohmyzsh` | Installs oh-my-zsh. |
 | `mise` | Installs the command-line tools in [`mise.toml`](mise.toml): bat, delta, dust, eza, fd, fzf, jq, macchina, shellcheck, shfmt and yt-dlp. |
-| `links` | Connects the configs below to your home folder. |
+| `links` | Connects the configs below to your home folder, and turns on this repository's pre-commit hook (`bin/check`). |
 | `firefox` | If Firefox (any edition) is installed, links [`chrome/userChrome.css`](chrome/userChrome.css) into every profile and turns on the preference that loads it (through each profile's `user.js`). Restart Firefox to apply. If macOS blocks access to Firefox's profiles, allow your terminal when asked (or give it Full Disk Access), then run `./setup.sh firefox`. |
 | `ssh` | Creates `~/.ssh/id_ed25519` if the machine has no SSH key. It asks for a passphrase (remembered by the Keychain) and copies the public key to the clipboard, ready to add on GitHub. |
 | `shell` | Makes zsh the login shell. |
@@ -65,12 +65,13 @@ Host *
 |---|---|
 | `setup.sh` | Installs and links everything (see above). |
 | `bin/upgrade` | `Dot upgrade`: writes the latest version of each tool into `mise.toml` (and `ios/`, `work/` when linked), installs it, and leaves the diff to commit. Tools that this Mac's own `~/.config/mise/config.toml` also sets are reported, since that file takes precedence. |
+| `bin/check` | `Dot check`: shellcheck and shfmt on sh/bash files, `zsh -n`, Python and JSON syntax, and a check that `CHEATSHEET.md` covers every alias and function in `aliases/` (and names no command that is gone). `.githooks/pre-commit` runs it on the staged files; `git commit --no-verify` skips it. |
 | `CHEATSHEET.md` | tl;dr-style cheat sheet: every command of this setup and the shortcuts of its apps. The only place they are documented; `Help` and `Tip` read it. |
 | `Brewfile` | Homebrew formulae, apps and fonts. |
 | `mise.toml` | Command-line tools, at exact versions. `Dot upgrade` moves them to the latest; commit the diff. |
 | `init.zsh` | Shell entry point. In order, it activates mise, loads oh-my-zsh with the robbyrussell theme, sets up fzf key bindings (ctrl-r, ctrl-t, alt-c) and loads the alias files. New kitty shells open with the macchina banner (`Clean`). |
 | `aliases/git.zsh` | Git shortcuts, all starting with `G` (`Gbr`, `Gyeet`, `Gsr`, `Gix`…). |
-| `aliases/util.zsh` | Shell housekeeping (`Help`, `Clean`, `Reload`, `Dot`, `Dot upgrade`), shell-script tooling (`Shf`, `Shc`) and file utilities (`swap`, `Rseq`, `rand`). |
+| `aliases/util.zsh` | Shell housekeeping (`Help`, `Tip`, `Clean`, `Reload`, `Dot`, `Dot upgrade`, `Dot check`, `Dot status`), shell-script tooling (`Shf`, `Shc`) and file utilities (`swap`, `Rseq`, `rand`). |
 | `aliases/video.zsh` | ffmpeg helpers (`Vidzip`, `Vidextr`, `Vidmute`, `Vidaudio`, `Vidconv`). |
 | `aliases/search.zsh` | fd setup for fzf, and a `find` that also shows the fd equivalent. |
 | `aliases/rust.zsh` | Replaces `ls`, `cat` and `du` with `eza`, `bat` and `dust` when they are installed. |
@@ -139,7 +140,7 @@ Set these variables in `~/.zshrc` **before** the line that sources `init.zsh`:
    - use `return`, never `exit`, because `exit` would close the terminal,
    - check arguments and optional tools (`(( $+commands[tool] ))`),
    - send errors to stderr with `print -u2`.
-4. Run `Reload`, then check that `Help <name>` shows the new command.
+4. Run `Reload`, then check that `Help <name>` shows the new command. `Dot check` (and the pre-commit hook) fails while a command is missing from the cheat sheet.
 
 **A tool.** Command-line tools go in `mise.toml`, at an exact version (`mise registry <name>` finds the name, `mise latest <name>` the version). Apps, fonts and anything else tied to macOS go in `Brewfile`. Then run `./setup.sh brew mise`.
 
@@ -160,7 +161,7 @@ macos/prefs.py save com.lwouis.alt-tab-macos macos/prefs/com.lwouis.alt-tab-maco
 
 Window positions, update dates and similar per-machine values are left out.
 
-**setup.sh.** It has to run on the bash 3.2 that ships with macOS. Check it with `Shc setup.sh && Shf setup.sh`.
+**setup.sh.** It has to run on the bash 3.2 that ships with macOS. `Dot check` lints it, and `Dot status` shows what it would change on this Mac.
 
 Files use the `.zsh` extension so editors treat them as zsh. This also stops ShellCheck from flagging zsh syntax it doesn't support.
 
