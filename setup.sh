@@ -17,7 +17,7 @@ Core steps:
   prerequisites  Xcode Command Line Tools and Homebrew
   brew           Brewfile: git, zsh and its plugins, ffmpeg, mise, terminal-notifier, kitty,
                  VS Code and VSCodium with their extensions, Fira Code
-  ohmyzsh        oh-my-zsh and the spaceship prompt
+  ohmyzsh        oh-my-zsh
   mise           Command-line tools from mise.toml (delta, fd, fzf, eza, bat, jq…)
   links          ~/.zshrc, ~/.zprofile, git, ssh, kitty, VS Code, VSCodium, Claude Code and
                  mise configuration
@@ -233,21 +233,12 @@ vscodium_extensions() {
 step_ohmyzsh() {
     require git || return 0
     local omz="$HOME/.oh-my-zsh"
-    local themes="$omz/custom/themes"
-
     if [[ -d $omz ]]; then
         ok "oh-my-zsh"
     else
         # Cloning rather than using the official installer, which rewrites ~/.zshrc.
         run git clone --quiet --depth 1 https://github.com/ohmyzsh/ohmyzsh.git "$omz"
     fi
-
-    if [[ -d $themes/spaceship-prompt ]]; then
-        ok "spaceship prompt"
-    else
-        run git clone --quiet --depth 1 https://github.com/spaceship-prompt/spaceship-prompt.git "$themes/spaceship-prompt"
-    fi
-    link_file "$themes/spaceship-prompt/spaceship.zsh-theme" "$themes/spaceship.zsh-theme"
 }
 
 # mise_tools <mise.toml> <name>: link the file as ~/.config/mise/conf.d/<name>.toml

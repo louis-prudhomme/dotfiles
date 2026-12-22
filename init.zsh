@@ -3,7 +3,7 @@
 # Add to ~/.zshrc (setup.sh does it):
 #     source "$HOME/Documents/dotfiles/init.zsh"
 #
-# Order inside: mise (puts tools on PATH) → oh-my-zsh + spaceship →
+# Order inside: mise (puts tools on PATH) → oh-my-zsh (robbyrussell theme) →
 # autosuggestions → fzf key bindings → alias files → syntax highlighting (last,
 # so it sees every widget). Override ZSH_THEME or plugins by setting them before
 # sourcing this file. Safe to source repeatedly (that is what `Reload` does).
@@ -21,10 +21,11 @@ if (( $+commands[mise] )) && (( ! $+functions[_mise_hook] )); then
     eval "$(mise activate zsh)"
 fi
 
-# oh-my-zsh with the spaceship prompt (both installed by setup.sh).
+# oh-my-zsh (installed by setup.sh) with its default robbyrussell theme: one line,
+# far cheaper to load than spaceship (~70ms). Other themes: set ZSH_THEME.
 if [[ -r $HOME/.oh-my-zsh/oh-my-zsh.sh ]]; then
     export ZSH="$HOME/.oh-my-zsh"
-    ZSH_THEME="${ZSH_THEME:-spaceship}"
+    ZSH_THEME="${ZSH_THEME:-robbyrussell}"
     (( ${+plugins} )) || plugins=(git)
     # No update check at startup: it runs git and curl in every new shell
     # (~80ms), and in older oh-my-zsh never records that it ran. Update with

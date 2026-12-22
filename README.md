@@ -21,7 +21,7 @@ git clone https://github.com/louis-prudhomme/dotfiles.git ~/Documents/dotfiles
 |---|---|
 | `prerequisites` | Installs the Xcode Command Line Tools and Homebrew. |
 | `brew` | Installs the [`Brewfile`](Brewfile): git (plus the rebase editor and commit-signing tool your `~/.gitconfig` uses), zsh with autosuggestions and syntax highlighting, ffmpeg, mise, terminal-notifier, kitty, VS Code and VSCodium with their extensions, and Fira Code. Apps installed by hand are taken over by Homebrew. |
-| `ohmyzsh` | Installs oh-my-zsh and the spaceship prompt. |
+| `ohmyzsh` | Installs oh-my-zsh. |
 | `mise` | Installs the command-line tools in [`mise.toml`](mise.toml): bat, delta, dust, eza, fd, fzf, jq, macchina, shellcheck, shfmt and yt-dlp. |
 | `links` | Connects the configs below to your home folder. |
 | `firefox` | If Firefox (any edition) is installed, links [`chrome/userChrome.css`](chrome/userChrome.css) into every profile and turns on the preference that loads it (through each profile's `user.js`). Restart Firefox to apply. If macOS blocks access to Firefox's profiles, allow your terminal when asked (or give it Full Disk Access), then run `./setup.sh firefox`. |
@@ -66,7 +66,7 @@ Host *
 | `CHEATSHEET.md` | tl;dr-style cheat sheet, also shown in the terminal by `Cheat <topic>`. |
 | `Brewfile` | Homebrew formulae, apps and fonts. |
 | `mise.toml` | Command-line tools, at their latest versions. `mise upgrade` updates them. |
-| `init.zsh` | Shell entry point. In order, it activates mise, loads oh-my-zsh with spaceship, sets up fzf key bindings (ctrl-r, ctrl-t, alt-c) and loads the alias files. New kitty shells open with the macchina banner (`Clean`) and a random tip. |
+| `init.zsh` | Shell entry point. In order, it activates mise, loads oh-my-zsh with the robbyrussell theme, sets up fzf key bindings (ctrl-r, ctrl-t, alt-c) and loads the alias files. New kitty shells open with the macchina banner (`Clean`) and a random tip. |
 | `aliases/git.zsh` | Git shortcuts, all starting with `G` (`Gbr`, `Gyeet`, `Gsr`, `Gix`…). |
 | `aliases/util.zsh` | Shell housekeeping (`Help`, `Clean`, `Reload`, `Dot`), shell-script tooling (`Shf`, `Shc`) and file utilities (`swap`, `Rseq`, `rand`). |
 | `aliases/video.zsh` | ffmpeg helpers (`Vidzip`, `Vidextr`, `Vidmute`, `Vidaudio`, `Vidconv`). |
@@ -117,7 +117,7 @@ Set these variables in `~/.zshrc` **before** the line that sources `init.zsh`:
 |---|---|---|
 | `DOTFILES` | directory containing `init.zsh` | everything |
 | `EDITOR` / `VISUAL` | `nano` | `Edit`, git |
-| `ZSH_THEME` / `plugins` | `spaceship` / `(git)` | oh-my-zsh |
+| `ZSH_THEME` / `plugins` | `robbyrussell` / `(git)` | oh-my-zsh |
 | `zstyle ':omz:update' mode …` | `disabled` (update with `omz update`) | oh-my-zsh |
 | `GIT_PATCHES_DIR` | `~/Documents/git-patches` | `Gptd`, `Gptl`, `Gpta` |
 | `IOS_BASE_BRANCH` | `develop` | `Swf`, `Swl` |
