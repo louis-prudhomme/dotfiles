@@ -54,6 +54,16 @@ emoji=$(project_emoji "$project")
 
 case $event in
     stop)
+        # Stop also fires when the main agent ends its turn only to wait for agents it
+        # launched in the background: it is waiting for them, not for you. The payload's
+        # background_tasks lists what is still in flight (empty when nothing is). Only
+        # agent-like tasks count: a background shell such as a dev server would
+        # otherwise silence every "done" until it stops.
+        pending=$(printf '%s' "$payload" | jq -r '[.background_tasks[]?
+            | select((.type // "") | test("agent|workflow|teammate"; "i"))] | length' 2>/dev/null)
+        if [[ ${pending:-0} -gt 0 ]]; then
+            exit 0
+        fi
         title="$emoji $project is done"
         message=$(field last_assistant_message)
         message=${message:-"Claude has finished: it's your turn"}
