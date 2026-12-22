@@ -12,5 +12,11 @@ indent_style = space
 indent_size = 4
 switch_case_indent = true
 
+# Scripts without an extension
+[{bin/*,.githooks/*}]
+indent_style = space
+indent_size = 4
+switch_case_indent = true
+
 [git/config]
 indent_style = tab

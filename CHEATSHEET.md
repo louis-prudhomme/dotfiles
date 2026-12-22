@@ -30,9 +30,9 @@
 
 `./setup.sh --dry-run`, `./setup.sh`, `./setup.sh {{macos ios}}`
 
-- Update all tools:
+- Update all tools (mise tools are pinned: `Dot upgrade` bumps them in the repository, then commit the diff):
 
-`brew upgrade && mise upgrade`
+`brew upgrade && Dot upgrade`
 
 - Save Amethyst or AltTab settings back into the repository after changing them:
 
@@ -208,7 +208,7 @@
 
 # mise
 
-> Installs command-line tools. Global ones are in the repo's mise.toml; projects pin theirs in their own mise.toml.
+> Installs command-line tools. Global ones are pinned in the repo's mise.toml (`Dot upgrade` bumps them); projects pin theirs in their own mise.toml.
 
 - List installed tools and where each version comes from:
 

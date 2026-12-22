@@ -1,0 +1,120 @@
+#!/usr/bin/env bash
+#
+# upgrade: move the repository's mise tools to their latest versions (`Dot upgrade`).
+#
+# Tools are pinned to exact versions in mise.toml, and in ios/ and work/mise.toml
+# when this Mac links them. This writes each tool's latest version into the file,
+# installs it, and leaves the change in the repository for you to review and commit.
+# Machine-specific tools (~/.config/mise/config.toml) are left alone.
+#
+# Usage: bin/upgrade [--dry-run] [tool...]   (default: every pinned tool)
+
+set -euo pipefail
+
+DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+DRY_RUN=0
+ONLY=" "
+for arg in "$@"; do
+    case $arg in
+        --dry-run) DRY_RUN=1 ;;
+        -h | --help)
+            sed -n 's/^# \{0,1\}//p' "$0" | sed -n '3,9p'
+            exit 0
+            ;;
+        -*)
+            printf 'upgrade: unknown option: %s\n' "$arg" >&2
+            exit 1
+            ;;
+        *) ONLY="$ONLY$arg " ;;
+    esac
+done
+
+command -v mise >/dev/null 2>&1 || {
+    printf 'upgrade: mise is not installed\n' >&2
+    exit 1
+}
+
+# The repository's mise files that this Mac uses: mise.toml always, the others
+# when setup.sh linked them into ~/.config/mise/conf.d.
+files=("$DOTFILES/mise.toml")
+for name in ios work; do
+    if [[ -L $HOME/.config/mise/conf.d/$name.toml ]]; then
+        files+=("$DOTFILES/$name/mise.toml")
+    fi
+done
+
+# Run mise from / so that no project's mise.toml gets in the way.
+changed=() installs=() overridden=()
+for file in "${files[@]}"; do
+    while IFS='=' read -r tool current; do
+        if [[ $ONLY != " " && $ONLY != *" $tool "* ]]; then
+            continue
+        fi
+        if ! latest=$(cd / && mise latest "$tool" 2>/dev/null) || [[ -z $latest ]]; then
+            printf '  ! %s: mise cannot find its latest version; left at %s\n' "$tool" "$current" >&2
+            continue
+        fi
+        if [[ $latest == "$current" ]]; then
+            printf '  ✓ %s %s\n' "$tool" "$current"
+            continue
+        fi
+        printf '  ↑ %s %s → %s\n' "$tool" "$current" "$latest"
+        changed+=("$tool")
+        installs+=("$tool@$latest")
+        if [[ $DRY_RUN == 1 ]]; then
+            continue
+        fi
+        # Replace the quoted version, keeping the comment where it was when it fits.
+        awk -v tool="$tool" -v version="$latest" '
+            {
+                line = $0
+                key = line
+                sub(/[ \t]*=.*/, "", key)
+                gsub(/"/, "", key)
+                eq = index(line, "=")
+                after = substr(line, eq + 1)
+                # The value is the first quoted string after "=" (the key may be quoted too).
+                if (key == tool && match(after, /"[^"]*"/)) {
+                    head = substr(line, 1, eq) substr(after, 1, RSTART - 1)
+                    tail = substr(after, RSTART + RLENGTH)
+                    gap = tail
+                    sub(/[^ \t].*/, "", gap)
+                    rest = substr(tail, length(gap) + 1)
+                    width = RLENGTH + length(gap)
+                    value = "\"" version "\""
+                    if (rest == "") { print head value; next }
+                    pad = width - length(value)
+                    if (pad < 1) pad = 1
+                    printf "%s%s%*s%s\n", head, value, pad, "", rest
+                    next
+                }
+                print
+            }
+        ' "$file" >"$file.tmp" && mv "$file.tmp" "$file"
+    done < <(sed -n 's/^"\{0,1\}\([A-Za-z0-9:\/._-]*\)"\{0,1\} *= *"\([^"]*\)".*/\1=\2/p' "$file")
+done
+
+if [[ ${#changed[@]} -eq 0 ]]; then
+    printf 'Every tool is at its latest version.\n'
+    exit 0
+fi
+if [[ $DRY_RUN == 1 ]]; then
+    exit 0
+fi
+
+(cd / && mise install --yes "${installs[@]}")
+
+# A machine-specific config that also names a tool takes precedence over conf.d.
+for tool in "${changed[@]}"; do
+    source=$(cd / && mise ls --current --json "$tool" 2>/dev/null |
+        sed -n 's/^ *"path": "\(.*\)".*/\1/p' | head -n 1)
+    if [[ -n $source && $source != "$HOME/.config/mise/conf.d/"* ]]; then
+        overridden+=("$tool (${source/#$HOME/~})")
+    fi
+done
+if [[ ${#overridden[@]} -gt 0 ]]; then
+    printf '  ! also set elsewhere, which takes precedence: %s\n' "${overridden[*]}" >&2
+fi
+
+printf '\nReview and commit the new versions:\n'
+git -C "$DOTFILES" --no-pager diff --stat -- '*mise.toml'

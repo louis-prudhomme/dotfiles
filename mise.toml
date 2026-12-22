@@ -1,19 +1,19 @@
-# Global CLI tools, installed and kept up to date by mise.
+# Global CLI tools, installed by mise at the exact versions below.
 # setup.sh links this file to ~/.config/mise/conf.d/dotfiles.toml, so it applies
 # everywhere, alongside machine-specific tools in ~/.config/mise/config.toml.
 #
 #   mise install    install anything missing
-#   mise upgrade    move every tool to its latest version
+#   Dot upgrade     move every tool to its latest version, then commit the diff
 
 [tools]
-bat = "latest"                            # cat with syntax highlighting (`cat` alias)
-delta = "latest"                          # git pager (see git/config)
-dust = "latest"                           # du, visualised (`du` alias)
-eza = "latest"                            # ls with colours and git status (`ls` alias)
-fd = "latest"                             # fast, friendly find (fzf ctrl-t / alt-c, `find` tips)
-fzf = "latest"                            # fuzzy finder (Gsrz, git autofixup)
-jq = "latest"                             # JSON processor (claude/hooks/notify.sh)
-"github:Macchina-CLI/macchina" = "latest" # system info (`Clean`)
-shellcheck = "latest"                     # sh/bash linter (`Shc`)
-shfmt = "latest"                          # sh/bash formatter (`Shf`)
-yt-dlp = "latest"                         # video downloader
+bat = "0.27.0"                            # cat with syntax highlighting (`cat` alias)
+delta = "0.23.0"                          # git pager (see git/config)
+dust = "1.2.8"                            # du, visualised (`du` alias)
+eza = "0.23.5"                            # ls with colours and git status (`ls` alias)
+fd = "10.5.2"                             # fast, friendly find (fzf ctrl-t / alt-c, `find` tips)
+fzf = "0.75.0"                            # fuzzy finder (Gsrz, git autofixup)
+jq = "1.8.2"                              # JSON processor (claude/hooks/notify.sh)
+"github:Macchina-CLI/macchina" = "6.4.0"  # system info (`Clean`)
+shellcheck = "0.12.0"                     # sh/bash linter (`Shc`)
+shfmt = "3.15.0"                          # sh/bash formatter (`Shf`)
+yt-dlp = "2026.12.06"                     # video downloader

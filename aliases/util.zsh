@@ -181,8 +181,18 @@ function Clean {
 alias Reload='source "$HOME/.zshrc"'
 #: Edit — Open ~/.zshrc in $EDITOR
 alias Edit='"${EDITOR:-nano}" "$HOME/.zshrc"'
-#: Dot — cd into the dotfiles repository
-alias Dot='cd "$DOTFILES"'
+#: Dot [upgrade [tool…]] — cd into the dotfiles repository; upgrade: move its pinned mise tools to their latest versions
+unalias Dot 2>/dev/null # was an alias: Reload in an older shell would keep it
+function Dot {
+    case ${1-} in
+        '') cd "$DOTFILES" ;;
+        upgrade) "$DOTFILES/bin/upgrade" "${@:2}" ;;
+        *)
+            print -u2 "usage: Dot [upgrade [tool…]]"
+            return 1
+            ;;
+    esac
+}
 
 # _sh_files [path...]: print the sh/bash files under the paths (default: current
 # directory), one per line. zsh files (by extension or shebang) are left out:

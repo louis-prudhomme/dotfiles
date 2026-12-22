@@ -63,12 +63,13 @@ Host *
 | Path | Purpose |
 |---|---|
 | `setup.sh` | Installs and links everything (see above). |
+| `bin/upgrade` | `Dot upgrade`: writes the latest version of each tool into `mise.toml` (and `ios/`, `work/` when linked), installs it, and leaves the diff to commit. Tools that this Mac's own `~/.config/mise/config.toml` also sets are reported, since that file takes precedence. |
 | `CHEATSHEET.md` | tl;dr-style cheat sheet, also shown in the terminal by `Cheat <topic>`. |
 | `Brewfile` | Homebrew formulae, apps and fonts. |
-| `mise.toml` | Command-line tools, at their latest versions. `mise upgrade` updates them. |
+| `mise.toml` | Command-line tools, at exact versions. `Dot upgrade` moves them to the latest; commit the diff. |
 | `init.zsh` | Shell entry point. In order, it activates mise, loads oh-my-zsh with the robbyrussell theme, sets up fzf key bindings (ctrl-r, ctrl-t, alt-c) and loads the alias files. New kitty shells open with the macchina banner (`Clean`). |
 | `aliases/git.zsh` | Git shortcuts, all starting with `G` (`Gbr`, `Gyeet`, `Gsr`, `Gix`…). |
-| `aliases/util.zsh` | Shell housekeeping (`Help`, `Clean`, `Reload`, `Dot`), shell-script tooling (`Shf`, `Shc`) and file utilities (`swap`, `Rseq`, `rand`). |
+| `aliases/util.zsh` | Shell housekeeping (`Help`, `Clean`, `Reload`, `Dot`, `Dot upgrade`), shell-script tooling (`Shf`, `Shc`) and file utilities (`swap`, `Rseq`, `rand`). |
 | `aliases/video.zsh` | ffmpeg helpers (`Vidzip`, `Vidextr`, `Vidmute`, `Vidaudio`, `Vidconv`). |
 | `aliases/search.zsh` | fd setup for fzf, a `find` that also shows the fd equivalent, and an fd cheat sheet (`Help search`). |
 | `aliases/rust.zsh` | Replaces `ls`, `cat` and `du` with `eza`, `bat` and `dust` when they are installed. |
@@ -136,7 +137,7 @@ Set these variables in `~/.zshrc` **before** the line that sources `init.zsh`:
    - send errors to stderr with `print -u2`.
 4. Run `Reload`, then check that `Help <name>` shows the new command.
 
-**A tool.** Command-line tools go in `mise.toml` (search the registry with `mise registry <name>`). Apps, fonts and anything else tied to macOS go in `Brewfile`. Then run `./setup.sh brew mise`.
+**A tool.** Command-line tools go in `mise.toml`, at an exact version (`mise registry <name>` finds the name, `mise latest <name>` the version). Apps, fonts and anything else tied to macOS go in `Brewfile`. Then run `./setup.sh brew mise`.
 
 **A VS Code extension.** Add a `vscode "<id>"` line to `Brewfile`; `./setup.sh brew` installs it in VS Code and, from Open VSX, in VSCodium. VS Code's settings are symlinked, so changes made in VS Code are already in the repository; commit them. VSCodium's settings are a copy: put its own differences in `vscode/vscodium-settings.json`, then run `./setup.sh links`.
 
