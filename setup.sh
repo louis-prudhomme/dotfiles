@@ -300,8 +300,31 @@ step_links() {
     link_file "$DOTFILES/vscode/keybindings.json" "$vscodium/keybindings.json"
     write_vscodium_settings "$vscodium/settings.json"
 
-    link_file "$DOTFILES/claude/hooks/notify.sh" "$HOME/.claude-shared/hooks/notify.sh"
+    copy_claude_hook "$DOTFILES/claude/hooks/notify.sh" "$HOME/.claude-shared/hooks/notify.sh"
     merge_claude_settings
+}
+
+# copy_claude_hook <src> <dest>: a copy, not a link. Claude Code runs hooks outside
+# its sandbox and without asking, so a link would let a session that edits this
+# repository run code in every later session. Run `./setup.sh links` again after
+# changing a hook.
+copy_claude_hook() {
+    local src=$1 dest=$2
+    if [[ -f $dest && ! -L $dest ]] && cmp -s "$src" "$dest"; then
+        ok "$(pretty "$dest") is up to date"
+        return 0
+    fi
+    run mkdir -p "$(dirname "$dest")"
+    if [[ -L $dest ]]; then
+        run rm "$dest"
+    elif [[ -e $dest ]]; then
+        run mv "$dest" "$dest$BACKUP_SUFFIX"
+        if ! is_dry_run; then
+            info "previous $(pretty "$dest") saved as $(pretty "$dest$BACKUP_SUFFIX")"
+        fi
+    fi
+    run cp "$src" "$dest"
+    run chmod 755 "$dest"
 }
 
 # replace_brew_snapshot <file> <eval line>: an earlier setup.sh wrote out the

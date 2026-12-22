@@ -313,3 +313,10 @@ function Rseq {
         return 1
     fi
 }
+
+# Untrusted [args]: Claude Code in a repository you did not write. Only your user
+# settings load: the repository's .claude/settings.json (and its hooks, which run
+# whether or not the folder is trusted) is ignored.
+function Untrusted {
+    claude --setting-sources user "$@"
+}

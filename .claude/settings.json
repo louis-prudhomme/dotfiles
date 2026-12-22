@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(/claude/hooks/**)",
+      "Edit(/.githooks/**)",
+      "Edit(/bin/check)"
+    ]
+  },
+  "sandbox": {
+    "filesystem": {
+      "denyWrite": [
+        "./claude/hooks",
+        "./.githooks",
+        "./bin/check"
+      ]
+    }
+  }
+}

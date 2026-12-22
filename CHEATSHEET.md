@@ -18,6 +18,10 @@
 
 `Clean`
 
+- Start Claude Code in a repository you did not write, without its `.claude/` settings and hooks:
+
+`Untrusted`, `Untrusted {{-p "explain this repo"}}`
+
 - Go to the dotfiles repository:
 
 `Dot`

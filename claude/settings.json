@@ -1,4 +1,87 @@
 {
+  "permissions": {
+    "deny": [
+      "Read(~/.ssh/**)",
+      "Edit(~/.ssh/**)",
+      "Read(~/.gnupg/**)",
+      "Edit(~/.gnupg/**)",
+      "Read(~/.netrc)",
+      "Edit(~/.netrc)",
+      "Read(~/.config/gh/hosts.yml)",
+      "Edit(~/.config/gh/hosts.yml)",
+      "Read(~/.pfw/token)",
+      "Edit(~/.pfw/token)",
+      "Read(~/.aws/**)",
+      "Edit(~/.aws/**)",
+      "Read(~/.docker/config.json)",
+      "Edit(~/.docker/config.json)",
+      "Read(~/.kube/**)",
+      "Edit(~/.kube/**)",
+      "Read(//**/.env)",
+      "Edit(//**/.env)",
+      "Read(//**/.env.*)",
+      "Edit(//**/.env.*)",
+      "Read(//**/*.p12)",
+      "Edit(//**/*.p12)",
+      "Read(//**/*.mobileprovision)",
+      "Edit(//**/*.mobileprovision)",
+      "Read(//**/*.key)",
+      "Edit(//**/*.key)",
+      "Read(//**/mise.local.toml)",
+      "Edit(//**/mise.local.toml)",
+      "Read(//**/.git/git-crypt/**)",
+      "Edit(//**/.git/git-crypt/**)",
+      "Edit(~/.claude-*/settings*.json)",
+      "Edit(~/.claude-*/.claude.json)",
+      "Edit(~/.claude-shared/**)",
+      "Edit(//**/.git/hooks/**)",
+      "Edit(//**/.git/config)",
+      "Bash(security find-generic-password*)",
+      "Bash(security find-internet-password*)",
+      "Bash(security dump-keychain*)",
+      "Bash(gh auth token*)",
+      "Bash(gpg --export-secret-keys*)",
+      "Bash(git-crypt export-key*)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push *--force*)",
+      "Bash(git push * -f*)"
+    ],
+    "ask": [
+      "Bash(git reset --hard*)",
+      "Bash(git clean -f*)",
+      "Bash(git branch -D*)",
+      "Bash(git checkout -- *)",
+      "Bash(git restore *)",
+      "Bash(mise run push*)",
+      "Bash(mise run bootstrap*)"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "autoAllowBashIfSandboxed": true,
+    "filesystem": {
+      "denyRead": [
+        "~/.netrc",
+        "~/.config/gh/hosts.yml",
+        "~/.pfw/token",
+        "~/.docker/config.json",
+        "~/.kube",
+        "~/**/.git/git-crypt"
+      ],
+      "denyWrite": [
+        "~/**/.git/hooks",
+        "~/**/.git/config"
+      ]
+    },
+    "network": {
+      "allowedDomains": [
+        "github.com",
+        "*.github.com",
+        "*.githubusercontent.com"
+      ]
+    }
+  },
   "hooks": {
     "Notification": [
       {
