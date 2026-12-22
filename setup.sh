@@ -129,16 +129,19 @@ link_file() {
 }
 
 # ensure_line <file> <text to look for> <line> <comment> [<comment prefix>]:
-# append <line>, preceded by "# <comment>" (or another prefix), unless <file>
-# already contains <text to look for>.
+# append <line> (or several lines), preceded by "# <comment>" (or another
+# prefix), unless <file> already contains <text to look for>.
 ensure_line() {
     local file=$1 marker=$2 line=$3 comment=$4 prefix=${5:-#}
+    # Messages show only the first line of a multi-line block.
+    local shown=${line%%$'\n'*}
+    [[ $shown == "$line" ]] || shown+=" …"
     if [[ -f $file ]] && grep -qF -- "$marker" "$file"; then
-        ok "$(pretty "$file") already has: $line"
+        ok "$(pretty "$file") already has: $shown"
         return 0
     fi
     if is_dry_run; then
-        printf '  %s[dry-run] append to %s: %s%s\n' "$DIM" "$(pretty "$file")" "$line" "$RESET"
+        printf '  %s[dry-run] append to %s: %s%s\n' "$DIM" "$(pretty "$file")" "$shown" "$RESET"
         return 0
     fi
     {
@@ -147,7 +150,7 @@ ensure_line() {
         fi
         printf '%s %s\n%s\n' "$prefix" "$comment" "$line"
     } >>"$file"
-    ok "added to $(pretty "$file"): $line"
+    ok "added to $(pretty "$file"): $shown"
 }
 
 # --- steps -------------------------------------------------------------------
@@ -277,8 +280,18 @@ step_links() {
     if [[ ! -x $brew_bin ]]; then
         brew_bin="/usr/local/bin/brew"
     fi
-    ensure_line "$HOME/.zprofile" "brew shellenv" \
-        "eval \"\$($brew_bin shellenv)\"" "Homebrew"
+    # Homebrew's environment, written out rather than run at each login (~25ms).
+    # Without brew yet (a dry run on a fresh machine), the eval it would replace.
+    # Both keep the "brew shellenv" marker, so neither is added twice.
+    local brew_env brew_comment="Homebrew"
+    if [[ -x $brew_bin ]] && brew_env=$("$brew_bin" shellenv zsh); then
+        brew_env=${brew_env//;$'\n'/$'\n'}
+        brew_env=${brew_env%;}
+        brew_comment="Homebrew: the output of \`$brew_bin shellenv\`, written out rather than run at each login (~25ms). Paste it again if a Homebrew update changes it."
+    else
+        brew_env="eval \"\$($brew_bin shellenv)\""
+    fi
+    ensure_line "$HOME/.zprofile" "brew shellenv" "$brew_env" "$brew_comment"
     ensure_line "$HOME/.zprofile" "mise activate" \
         "[[ -o interactive ]] || eval \"\$(mise activate zsh --shims)\"" "mise tools for non-interactive shells and apps (interactive shells get full activation from init.zsh)"
 
