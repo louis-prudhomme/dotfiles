@@ -10,7 +10,7 @@
   "redhat.telemetry.enabled": false,
   "git.openRepositoryInParentFolders": "always",
   "swiftlint.path": [
-    "/Users/louisprudhomme/.local/share/mise/installs/swiftlint/0.59.1/swiftlint",
+    "/Users/louisprudhomme/.local/share/mise/installs/swiftlint/latest/swiftlint",
     "swiftlint"
   ],
   "diffEditor.ignoreTrimWhitespace": false,
