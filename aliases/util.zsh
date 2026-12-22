@@ -1,56 +1,29 @@
 # util.zsh: shell housekeeping and small file utilities.
 
-#: Help [topic|text] — List documented commands; filter by topic (git, util…) or by any text
+# Help [topic|text|all]: the cheat sheet (CHEATSHEET.md). No argument: list the
+# topics. A topic name, or `all`, shows that topic; any other text shows the entries
+# whose description or command contains it. Same look as tldr: titles in bold, notes
+# dimmed, descriptions in green, commands indented in cyan with {{placeholders}}
+# underlined.
 function Help {
-    emulate -L zsh
-    local -a files=( ${^DOTFILES_LOADED}(N) )
-    awk -v filter="${1:-}" '
-        FNR == 1 {
-            topic = FILENAME
-            sub(/.*\//, "", topic)
-            sub(/\.zsh$/, "", topic)
-            header = 0
-        }
-        /^#: / {
-            entry = substr($0, 4)
-            if (filter != "" && filter != topic && index(tolower(entry), tolower(filter)) == 0)
-                next
-            sep = index(entry, " — ")
-            usage = sep ? substr(entry, 1, sep - 1) : entry
-            desc = sep ? substr(entry, sep + length(" — ")) : ""
-            if (!header) {
-                printf "%s\033[1;34m%s\033[0m\n", (found ? "\n" : ""), topic
-                header = 1
-            }
-            printf "  \033[1m%-34s\033[0m %s\n", usage, desc
-            found = 1
-        }
-        END {
-            if (!found) {
-                print "Help: nothing matches \"" filter "\"" > "/dev/stderr"
-                exit 1
-            }
-        }
-    ' "${files[@]}"
-}
-
-#: Cheat [topic] — tl;dr-style cheat sheet of this setup (CHEATSHEET.md); no topic: list the topics
-function Cheat {
     emulate -L zsh
     local sheet="$DOTFILES/CHEATSHEET.md"
     if [[ ! -r $sheet ]]; then
-        print -u2 "Cheat: $sheet not found"
+        print -u2 "Help: $sheet not found"
         return 1
     fi
+    local -a topics=( ${(f)"$(sed -n 's/^# //p' "$sheet")"} )
     if (( $# == 0 )); then
-        print "Topics: ${(j:, :)${(f)$(sed -n 's/^# //p' "$sheet")}}"
-        print "Usage:  Cheat <topic>   (Cheat all shows everything)"
+        print "Topics: ${(j:, :)topics}"
+        print "Usage:  Help <topic>  |  Help <text to search for>  |  Help all"
         return 0
     fi
-    # Same look as tldr: titles in bold, notes dimmed, descriptions in green,
-    # commands indented in cyan with {{placeholders}} underlined.
+    local want="${(L)*}" mode=search
+    if [[ $want == all ]] || (( ${topics[(Ie)$want]} )); then
+        mode=topic
+    fi
     local out
-    out=$(awk -v want="${(L)*}" '
+    out=$(awk -v want="$want" -v mode="$mode" '
         function inline(text, on, off,    out, i) {
             out = ""
             while ((i = index(text, "`")) > 0) {
@@ -68,20 +41,33 @@ function Cheat {
             gsub(/\}\}/, "\033[24m", text)
             return text
         }
+        function title(name) { printf "%s\033[1;34m%s\033[0m\n", (found++ ? "\n" : ""), name }
+        function description(line) { return "\033[32m" inline(line, "\033[1m", "\033[22m") "\033[0m" }
+        function command(line) { return "    \033[36m" placeholders(inline(line, "", "")) "\033[0m" }
         /^# / {
-            show = (want == "all" || index(tolower(substr($0, 3)), want) > 0)
-            if (show) { printf "%s\033[1;34m%s\033[0m\n", (found++ ? "\n" : ""), substr($0, 3) }
+            topic = substr($0, 3)
+            titled = 0
+            show = (mode == "topic" && (want == "all" || tolower(topic) == want))
+            if (show) title(topic)
+            next
+        }
+        mode == "search" {
+            if (/^- /) desc = $0
+            else if (/^`/ && desc != "" && index(tolower(desc " " $0), want)) {
+                if (!titled++) title(topic)
+                print "\n" description(desc) "\n\n" command($0)
+            }
             next
         }
         !show { next }
         /^> / { print "\033[2m" inline(substr($0, 3), "\033[22;1m", "\033[22;2m") "\033[0m"; next }
-        /^- / { print "\033[32m" inline($0, "\033[1m", "\033[22m") "\033[0m"; next }
-        /^`/  { print "    \033[36m" placeholders(inline($0, "", "")) "\033[0m"; next }
+        /^- / { print description($0); next }
+        /^`/  { print command($0); next }
         { print }
         END { if (!found) exit 1 }
     ' "$sheet")
     if [[ -z $out ]]; then
-        print -u2 "Cheat: no topic matches '$*' (run Cheat to list them)"
+        print -u2 "Help: nothing matches '$*' (Help lists the topics)"
         return 1
     fi
     if [[ -t 1 ]]; then
@@ -91,7 +77,9 @@ function Cheat {
     fi
 }
 
-#: Tip [topic…] — One random shortcut from the cheat sheet (default topics: $DOTFILES_TIP_TOPICS)
+# Tip [topic…]: one random shortcut from the cheat sheet (default topics:
+# $DOTFILES_TIP_TOPICS, or keys, kitty, vscode and apps). Kitty shells show one every
+# $DOTFILES_TIP_PERIOD seconds (see the end of init.zsh); DOTFILES_TIP=0 turns that off.
 function Tip {
     emulate -L zsh
     local sheet="$DOTFILES/CHEATSHEET.md"
@@ -128,47 +116,10 @@ function Tip {
             srand(seed); i = int(rand() * n) + 1
             printf "\033[2m💡 %s · %s:\033[22m \033[1;36m%s\033[0m\n", tip_topic[i], tip_desc[i], placeholders(tip_keys[i])
         }
-    ' "$sheet" || { print -u2 "Tip: no shortcuts in '$topics' (run Cheat to list the topics)"; return 1; }
+    ' "$sheet" || { print -u2 "Tip: no shortcuts in '$topics' (Help lists the topics)"; return 1; }
 }
 
-#: Hint [topic…] — One random command from Help, favouring ones missing from your last 500 commands
-# Kitty shells show one every $DOTFILES_HINT_PERIOD seconds (see the end of init.zsh);
-# DOTFILES_HINT=0 turns that off.
-function Hint {
-    emulate -L zsh
-    local -a files=( ${^DOTFILES_LOADED}(N) )
-    (( $#files )) || { print -u2 "Hint: no alias files loaded"; return 1; }
-    # First word of each recent command: you already know those.
-    local -a recent=( ${(u)${(f)"$(fc -ln -500 2>/dev/null)"}%% *} )
-    awk -v topics=" ${(L)*} " -v recent=" ${recent[*]} " -v seed="$RANDOM" '
-        FNR == 1 {
-            topic = FILENAME
-            sub(/.*\//, "", topic)
-            sub(/\.zsh$/, "", topic)
-        }
-        /^#: / {
-            if (topics != "  " && !index(topics, " " topic " ")) next
-            entry = substr($0, 4)
-            sep = index(entry, " — ")
-            usage = sep ? substr(entry, 1, sep - 1) : entry
-            desc = sep ? substr(entry, sep + length(" — ")) : ""
-            name = usage
-            sub(/ .*/, "", name)
-            n++; hint_topic[n] = topic; hint_usage[n] = usage; hint_desc[n] = desc
-            if (!index(recent, " " name " ")) fresh[++m] = n
-        }
-        END {
-            if (!n) exit 1
-            srand(seed)
-            i = m ? fresh[int(rand() * m) + 1] : int(rand() * n) + 1
-            printf "\033[2m🧰 %s ·\033[22m \033[1;36m%s\033[0m", hint_topic[i], hint_usage[i]
-            if (hint_desc[i] != "") printf "\033[2m — %s\033[22m", hint_desc[i]
-            printf "\n"
-        }
-    ' "${files[@]}" || { print -u2 "Hint: no commands in '$*' (Help lists the topics)"; return 1; }
-}
-
-#: Clean — Clear the screen and show system info (macchina, if installed)
+# Clean — Clear the screen and show system info (macchina, if installed)
 function Clean {
     clear
     if (( $+commands[macchina] )); then
@@ -177,11 +128,9 @@ function Clean {
     return 0
 }
 
-#: Reload — Re-source ~/.zshrc
 alias Reload='source "$HOME/.zshrc"'
-#: Edit — Open ~/.zshrc in $EDITOR
 alias Edit='"${EDITOR:-nano}" "$HOME/.zshrc"'
-#: Dot [upgrade [tool…]] — cd into the dotfiles repository; upgrade: move its pinned mise tools to their latest versions
+# Dot [upgrade [tool…]]: cd into the dotfiles repository, or run one of its tools.
 unalias Dot 2>/dev/null # was an alias: Reload in an older shell would keep it
 function Dot {
     case ${1-} in
@@ -204,7 +153,7 @@ function _sh_files {
     done
 }
 
-#: Shf [path...] — Format sh/bash files in place with shfmt (default: current directory; zsh files skipped)
+# Shf [path...] — Format sh/bash files in place with shfmt (default: current directory; zsh files skipped)
 # Uses the project's .editorconfig when there is one; otherwise 4-space indent
 # and indented `case` branches (the style of this repository).
 function Shf {
@@ -228,7 +177,7 @@ function Shf {
     fi
 }
 
-#: Shn <file>... — Create executable bash scripts: env shebang and strict mode (set -euo pipefail)
+# Shn <file>... — Create executable bash scripts: env shebang and strict mode (set -euo pipefail)
 function Shn {
     if (( $# == 0 )); then
         print -u2 "usage: Shn <file>..."
@@ -254,7 +203,7 @@ set -euo pipefail
     done
 }
 
-#: Shc [path...] — Lint sh/bash files with shellcheck (default: current directory; zsh files skipped)
+# Shc [path...] — Lint sh/bash files with shellcheck (default: current directory; zsh files skipped)
 function Shc {
     local tool
     for tool in shellcheck shfmt; do
@@ -271,7 +220,7 @@ function Shc {
     shellcheck -- "${files[@]}"
 }
 
-#: rand <choice>... — Print one of the arguments at random
+# rand <choice>... — Print one of the arguments at random
 function rand {
     if (( $# == 0 )); then
         print -u2 "usage: rand <choice>..."
@@ -280,7 +229,7 @@ function rand {
     print -r -- "${@[RANDOM % $# + 1]}"
 }
 
-#: swap <a> <b> — Swap the names of two files or directories
+# swap <a> <b> — Swap the names of two files or directories
 function swap {
     if (( $# != 2 )); then
         print -u2 "usage: swap <a> <b>"
@@ -303,7 +252,7 @@ function swap {
     mv -- "$tmp" "$2"
 }
 
-#: Rseq — Rename the files in the current directory to 1.ext, 2.ext… (zero-padded, alphabetical order)
+# Rseq — Rename the files in the current directory to 1.ext, 2.ext… (zero-padded, alphabetical order)
 # Directories and hidden files are left alone. It never overwrites a file: it stops
 # if a new name is already used by something outside the batch.
 function Rseq {

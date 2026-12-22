@@ -1,18 +1,7 @@
 # search.zsh: fd, the faster `find`, and help moving over to it.
 #
 # `find` keeps working as before. Typed at the prompt, a simple search also shows
-# its fd equivalent (set FIND_TIPS=0 to hide the tips). The entries below are a
-# cheat sheet: `Help search` lists them.
-
-#: fd <text> — Files and folders whose name contains <text>       (find . -name '*text*')
-#: fd -e swift — Files ending in .swift                            (find . -name '*.swift')
-#: fd -g 'Pod*.lock' — Names matching a glob                       (find . -name 'Pod*.lock')
-#: fd -i readme — Case-insensitive                                  (find . -iname '*readme*')
-#: fd -t d build — Folders only (-t f: files, -t l: links)          (find . -type d -name '*build*')
-#: fd -d 2 … — At most 2 levels deep                                (find . -maxdepth 2 …)
-#: fd … Sources Tests — Search in these folders                    (find Sources Tests …)
-#: fd -HI … — Include hidden and git-ignored files (fd skips them by default; find does not)
-#: fd -e log -x rm — Run a command on each result                  (find . -name '*.log' -exec rm {} \;)
+# its fd equivalent (set FIND_TIPS=0 to hide the tips). `Help search` is a cheat sheet.
 
 # fzf finds files with fd: faster, and it skips .git and ignored files.
 if (( $+commands[fd] )); then
@@ -72,7 +61,7 @@ function _find_to_fd {
     print -r -- "${(j: :)${(q-)cmd[@]}}"
 }
 
-#: find … — The real find; typed at the prompt, simple searches also show the fd equivalent
+# find … — The real find; typed at the prompt, simple searches also show the fd equivalent
 function find {
     if [[ ${FIND_TIPS:-1} != 0 && -t 2 ]] && (( ${#funcstack} == 1 && $+commands[fd] )); then
         local tip

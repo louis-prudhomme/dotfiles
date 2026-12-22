@@ -17,15 +17,14 @@ function _ios_on_changed_swift {
     (cd "$top" && "$@" "${files[@]}")
 }
 
-#: Swf — swiftformat the Swift files changed compared to $IOS_BASE_BRANCH (default develop)
+# Swf — swiftformat the Swift files changed compared to $IOS_BASE_BRANCH (default develop)
 function Swf {
     _ios_on_changed_swift swiftformat --quiet
 }
 
-#: Swl — swiftlint the Swift files changed compared to $IOS_BASE_BRANCH (default develop)
+# Swl — swiftlint the Swift files changed compared to $IOS_BASE_BRANCH (default develop)
 function Swl {
     _ios_on_changed_swift swiftlint --quiet
 }
 
-#: NukePM — Delete Xcode DerivedData, SwiftPM caches and ./Package.resolved
 alias NukePM="rm -rf ~/Library/Developer/Xcode/DerivedData/ ~/Library/Caches/org.swift.swiftpm ~/Library/org.swift.swiftpm Package.resolved"

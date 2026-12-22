@@ -50,9 +50,6 @@ if (( $+commands[fzf] )); then
     source <(fzf --zsh)
 fi
 
-# Alias files loaded so far; `Help` only lists these.
-typeset -gaU DOTFILES_LOADED
-
 # Load <topic>: source aliases/<topic>.zsh, warning when it does not exist.
 function Load {
     local file="$DOTFILES/aliases/${1}.zsh"
@@ -60,7 +57,7 @@ function Load {
         print -u2 "dotfiles: no alias file for '$1' ($file)"
         return 1
     fi
-    source "$file" && DOTFILES_LOADED+=("$file")
+    source "$file"
 }
 
 () {
@@ -86,19 +83,19 @@ if [[ -o interactive && $TERM == xterm-kitty ]] && (( ! ${+_dotfiles_banner_show
     (( $+functions[Clean] )) && Clean
 fi
 
-# Every $DOTFILES_HINT_PERIOD seconds (default 300), kitty shells show one random
-# command from Help before a prompt, favouring ones you have not used lately. The
-# first comes one period after the shell starts. DOTFILES_HINT=0 turns it off;
-# `Hint` shows another.
-if [[ -o interactive && $TERM == xterm-kitty ]] && (( $+functions[Hint] )); then
+# Every $DOTFILES_TIP_PERIOD seconds (default 300), kitty shells show one random
+# shortcut from the cheat sheet (`Tip`) before a prompt. The first comes one period
+# after the shell starts. DOTFILES_TIP=0 turns it off; DOTFILES_TIP_TOPICS picks
+# the topics.
+if [[ -o interactive && $TERM == xterm-kitty ]] && (( $+functions[Tip] )); then
     zmodload -F zsh/datetime p:EPOCHSECONDS
-    (( ${+_dotfiles_hint_last} )) || typeset -gi _dotfiles_hint_last=$EPOCHSECONDS
-    function _dotfiles_hint_precmd {
-        [[ ${DOTFILES_HINT:-1} != 0 ]] || return 0
-        (( EPOCHSECONDS - _dotfiles_hint_last >= ${DOTFILES_HINT_PERIOD:-300} )) || return 0
-        _dotfiles_hint_last=$EPOCHSECONDS
-        Hint 2>/dev/null
+    (( ${+_dotfiles_tip_last} )) || typeset -gi _dotfiles_tip_last=$EPOCHSECONDS
+    function _dotfiles_tip_precmd {
+        [[ ${DOTFILES_TIP:-1} != 0 ]] || return 0
+        (( EPOCHSECONDS - _dotfiles_tip_last >= ${DOTFILES_TIP_PERIOD:-300} )) || return 0
+        _dotfiles_tip_last=$EPOCHSECONDS
+        Tip 2>/dev/null
     }
     autoload -Uz add-zsh-hook
-    add-zsh-hook precmd _dotfiles_hint_precmd
+    add-zsh-hook precmd _dotfiles_tip_precmd
 fi

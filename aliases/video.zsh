@@ -27,7 +27,7 @@ function _vid_run {
     fi
 }
 
-#: Vidzip <video> — Re-encode smaller (H.264 CRF 28 + AAC 128k) to <name>-compressed.<ext>
+# Vidzip <video> — Re-encode smaller (H.264 CRF 28 + AAC 128k) to <name>-compressed.<ext>
 function Vidzip {
     if (( $# != 1 )); then
         print -u2 "usage: Vidzip <video>"
@@ -40,7 +40,7 @@ function Vidzip {
         -i "$1" -c:v libx264 -crf 28 -preset fast -c:a aac -b:a 128k
 }
 
-#: Vidextr <video> <start> <end> — Cut a clip (times: HH:MM:SS or seconds), without re-encoding
+# Vidextr <video> <start> <end> — Cut a clip (times: HH:MM:SS or seconds), without re-encoding
 # The cut snaps to keyframes, so the edges can be off by a second or two.
 function Vidextr {
     if (( $# != 3 )); then
@@ -51,7 +51,7 @@ function Vidextr {
         -ss "$2" -to "$3" -i "$1" -c copy -avoid_negative_ts make_zero
 }
 
-#: Vidmute <video> — Remove the audio track, to <name>-muted.<ext>
+# Vidmute <video> — Remove the audio track, to <name>-muted.<ext>
 function Vidmute {
     if (( $# != 1 )); then
         print -u2 "usage: Vidmute <video>"
@@ -60,7 +60,7 @@ function Vidmute {
     _vid_run "$1" "${1:r}-muted.${1:e}" -i "$1" -c:v copy -an
 }
 
-#: Vidaudio <video> — Extract the audio as MP3, to <name>-audio.mp3
+# Vidaudio <video> — Extract the audio as MP3, to <name>-audio.mp3
 function Vidaudio {
     if (( $# != 1 )); then
         print -u2 "usage: Vidaudio <video>"
@@ -69,7 +69,7 @@ function Vidaudio {
     _vid_run "$1" "${1:r}-audio.mp3" -i "$1" -vn -c:a libmp3lame -q:a 2
 }
 
-#: Vidconv <video> <format> — Convert to another container/format, e.g. Vidconv clip.mov mp4
+# Vidconv <video> <format> — Convert to another container/format, e.g. Vidconv clip.mov mp4
 function Vidconv {
     if (( $# != 2 )); then
         print -u2 "usage: Vidconv <video> <format>"

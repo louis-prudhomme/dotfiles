@@ -65,14 +65,14 @@ Host *
 |---|---|
 | `setup.sh` | Installs and links everything (see above). |
 | `bin/upgrade` | `Dot upgrade`: writes the latest version of each tool into `mise.toml` (and `ios/`, `work/` when linked), installs it, and leaves the diff to commit. Tools that this Mac's own `~/.config/mise/config.toml` also sets are reported, since that file takes precedence. |
-| `CHEATSHEET.md` | tl;dr-style cheat sheet, also shown in the terminal by `Cheat <topic>`. |
+| `CHEATSHEET.md` | tl;dr-style cheat sheet: every command of this setup and the shortcuts of its apps. The only place they are documented; `Help` and `Tip` read it. |
 | `Brewfile` | Homebrew formulae, apps and fonts. |
 | `mise.toml` | Command-line tools, at exact versions. `Dot upgrade` moves them to the latest; commit the diff. |
 | `init.zsh` | Shell entry point. In order, it activates mise, loads oh-my-zsh with the robbyrussell theme, sets up fzf key bindings (ctrl-r, ctrl-t, alt-c) and loads the alias files. New kitty shells open with the macchina banner (`Clean`). |
 | `aliases/git.zsh` | Git shortcuts, all starting with `G` (`Gbr`, `Gyeet`, `Gsr`, `Gix`…). |
 | `aliases/util.zsh` | Shell housekeeping (`Help`, `Clean`, `Reload`, `Dot`, `Dot upgrade`), shell-script tooling (`Shf`, `Shc`) and file utilities (`swap`, `Rseq`, `rand`). |
 | `aliases/video.zsh` | ffmpeg helpers (`Vidzip`, `Vidextr`, `Vidmute`, `Vidaudio`, `Vidconv`). |
-| `aliases/search.zsh` | fd setup for fzf, a `find` that also shows the fd equivalent, and an fd cheat sheet (`Help search`). |
+| `aliases/search.zsh` | fd setup for fzf, and a `find` that also shows the fd equivalent. |
 | `aliases/rust.zsh` | Replaces `ls`, `cat` and `du` with `eza`, `bat` and `dust` when they are installed. |
 | `aliases/ios.zsh` | Swift format/lint on changed files and an Xcode cache cleanup. |
 | `git/config` | Shared git settings: delta as pager, `zdiff3` conflicts, rebase on pull, and the `git autofixup` alias. |
@@ -92,19 +92,20 @@ Host *
 
 ## Using the commands
 
-- `Cheat` lists the topics of the tl;dr-style [cheat sheet](CHEATSHEET.md), and `Cheat git` shows one: shortcuts, examples and key bindings (fzf, kitty, VS Code, Amethyst…). `Tip` shows one random shortcut from it.
-- `Help` lists all documented commands. Every 5 minutes, kitty shows one of them before a prompt, favouring ones missing from your recent history (`Hint` shows another, `DOTFILES_HINT_PERIOD` sets the seconds, `DOTFILES_HINT=0` turns it off).
-- `Help git` shows one topic.
-- `Help patch` searches usages and descriptions.
+Everything is documented in the tl;dr-style [cheat sheet](CHEATSHEET.md): the commands of this setup, and the shortcuts of the shell, kitty, VS Code and the macOS apps.
+
+- `Help` lists its topics, and `Help git` shows one (`Help all` shows everything).
+- `Help patch` searches every entry's description and command.
+- `Tip` shows one random shortcut (topics keys, kitty, vscode and apps). Every 5 minutes, kitty shows one before a prompt: `DOTFILES_TIP_PERIOD` sets the seconds, `DOTFILES_TIP_TOPICS` the topics, and `DOTFILES_TIP=0` turns it off.
 
 The commands check their arguments, print a usage line on misuse, and fail cleanly when a tool is missing.
-Commands that destroy work say so in their `Help` description (`Grs`, `Gnuk`, `Gshc`, `NukePM`).
+Commands that destroy work have their own cheat sheet entry, starting with ⚠️ (`Grs`, `Gnuk`, `Gshc`, `NukePM`).
 
 **git autofixup.** Stage a change, run `git autofixup` (or `Gix [path]` to stage and run it in one go), then pick the commit the change belongs to.
 The change is folded into that commit and history is rewritten up to it. Unstaged work is set aside and restored.
 It comes from [this article](https://www.theodo.com/blog/how-to-become-a-master-of-git-amends-on-any-past-commit), made safe to cancel and able to target the first commit.
 
-**Moving from find to fd.** `find` works as before. When you type a simple search at the prompt, it also shows the fd command that does the same, in grey. Set `FIND_TIPS=0` to hide the tips. `Help search` is a cheat sheet. Unlike find, fd skips hidden and git-ignored files unless given `-HI`.
+**Moving from find to fd.** `find` works as before. When you type a simple search at the prompt, it also shows the fd command that does the same, in grey. Set `FIND_TIPS=0` to hide the tips. `Help search` is an fd cheat sheet. Unlike find, fd skips hidden and git-ignored files unless given `-HI`.
 
 **zsh plugins.** As you type, a grey suggestion from your history appears; press → to accept it. Commands turn red when they don't exist.
 
@@ -122,16 +123,17 @@ Set these variables in `~/.zshrc` **before** the line that sources `init.zsh`:
 | `EDITOR` / `VISUAL` | `nano` | `Edit`, git |
 | `ZSH_THEME` / `plugins` | `robbyrussell` / `(git)` | oh-my-zsh |
 | `zstyle ':omz:update' mode …` | `disabled` (update with `omz update`) | oh-my-zsh |
+| `DOTFILES_TIP` / `DOTFILES_TIP_PERIOD` / `DOTFILES_TIP_TOPICS` | `1` / `300` / `keys kitty vscode apps` | the automatic `Tip` in kitty |
 | `GIT_PATCHES_DIR` | `~/Documents/git-patches` | `Gptd`, `Gptl`, `Gpta` |
 | `IOS_BASE_BRANCH` | `develop` | `Swf`, `Swl` |
 
 ## Changing things
 
-**The cheat sheet.** `CHEATSHEET.md` follows the [tldr](https://tldr.sh) format: one `# topic` per section, a `> note`, then pairs of a `- description:` line and a `` `command` `` line, with `{{placeholders}}`. Keep it in step with the commands.
+**The cheat sheet.** `CHEATSHEET.md` follows the [tldr](https://tldr.sh) format: one `# topic` per section, a `> note`, then pairs of a `- description:` line and a `` `command` `` line, with `{{placeholders}}`. Topics follow tasks, not alias files. Related commands can share an entry; a command that destroys work gets its own, starting with ⚠️.
 
 **A command.**
 1. Put it in the matching `aliases/<topic>.zsh`. A new topic needs a new file and a `Load <topic>` line in `init.zsh`.
-2. Write the line above it as `#: Usage <args> — description`. That line is what `Help` shows.
+2. Add it to `CHEATSHEET.md`, in the topic where you would look for it. That entry is what `Help` shows.
 3. Prefer `function Name { … }` over an alias as soon as there are arguments, and:
    - use `local` for every variable,
    - use `return`, never `exit`, because `exit` would close the terminal,

@@ -1,36 +1,36 @@
 # dotfiles
 
-> Day-to-day commands for this setup. In a terminal: `Cheat <topic>` shows one topic, `Help` lists every command.
+> Every command of this setup, and shortcuts for the apps it installs. In a terminal: `Help` lists the topics. Each command line shows the arguments as `{{placeholders}}`.
 
-- Show a topic of this cheat sheet, or list the topics:
+- List the topics, show one (or `all`), or search every entry for some text:
 
-`Cheat {{topic}}`
+`Help`, `Help {{git}}`, `Help {{patch}}`
 
-- Show a random shortcut:
+- Show a random shortcut (kitty shows one every 5 minutes; `DOTFILES_TIP_PERIOD` sets the seconds, `DOTFILES_TIP=0` turns it off, `DOTFILES_TIP_TOPICS` picks the topics):
 
 `Tip`, `Tip {{vscode|kitty|keys|apps}}`
-
-- Show a random command from `Help`, favouring ones you have not used lately (kitty shows one every 5 minutes; `DOTFILES_HINT_PERIOD` sets the seconds, `DOTFILES_HINT=0` turns it off):
-
-`Hint`, `Hint {{git|util|video|search…}}`
-
-- List documented commands, for one topic or matching some text:
-
-`Help {{git|util|video|search|patch…}}`
 
 - Reload the shell configuration, or edit `~/.zshrc`:
 
 `Reload`, `Edit`
 
+- Clear the screen and show system info (macchina):
+
+`Clean`
+
 - Go to the dotfiles repository:
 
 `Dot`
 
+- Move the pinned mise tools to their latest versions in the repository (then commit the diff):
+
+`Dot upgrade`, `Dot upgrade {{fzf}}`
+
 - Preview what the setup would change, then run it (optional steps by name):
 
-`./setup.sh --dry-run`, `./setup.sh`, `./setup.sh {{macos ios}}`
+`./setup.sh --dry-run`, `./setup.sh`, `./setup.sh {{macos ios work}}`
 
-- Update all tools (mise tools are pinned: `Dot upgrade` bumps them in the repository, then commit the diff):
+- Update all tools:
 
 `brew upgrade && Dot upgrade`
 
@@ -62,7 +62,7 @@
 
 `swap {{a}} {{b}}`
 
-- Rename every file here to 01.jpg, 02.png… (alphabetical order):
+- Rename every file here to 01.jpg, 02.png… (alphabetical order; never overwrites):
 
 `Rseq`
 
@@ -72,7 +72,7 @@
 
 # search
 
-> fd replaces find. Typing `find …` still works and shows the fd equivalent. fd skips hidden and git-ignored files unless given `-HI`.
+> fd replaces find. Typing a simple `find …` still works and also shows the fd equivalent in grey (`FIND_TIPS=0` hides it). fd skips hidden and git-ignored files unless given `-HI`.
 
 - Find files and folders whose name contains some text:
 
@@ -82,13 +82,21 @@
 
 `fd -e {{swift}} . {{Sources}} {{Tests}}`
 
-- Find by glob, ignoring case, folders only, at most 2 levels deep:
+- Find by glob, ignoring case, folders only (`-t f` files, `-t l` links), at most 2 levels deep:
 
 `fd -g '{{Pod*.lock}}'`, `fd -i {{readme}}`, `fd -t d {{build}}`, `fd -d {{2}} {{text}}`
+
+- Include hidden and git-ignored files:
+
+`fd -HI {{text}}`
 
 - Run a command on every result:
 
 `fd -e {{log}} -x {{rm}}`
+
+- The real find, with the fd equivalent of simple searches shown in grey:
+
+`find {{.}} -name '{{*.swift}}'`
 
 # keys
 
@@ -126,13 +134,17 @@
 
 `Gst`, `Gad {{path}}`, `Gco "{{message}}"`, `Gpl`, `Gps`
 
-- Stage everything and commit (no message: opens the editor):
+- Diff, show a commit, merge, unstage files:
 
-`Gac "{{message}}"`
+`Gff`, `Gsw {{commit}}`, `Gmr {{branch}}`, `Guns {{path}}`
 
-- Stage everything, commit with a timestamp message and push:
+- Stage everything and commit (no message: opens the editor), or with commitizen (`git cz`):
 
-`Gyeet`
+`Gac "{{message}}"`, `Gaz`
+
+- Stage everything, commit (default message: "yeet: <timestamp>") and push:
+
+`Gyeet`, `Gyeet "{{message}}"`
 
 - Switch to a branch (local or remote), creating it if needed; no argument: previous branch:
 
@@ -142,6 +154,10 @@
 
 `Gbrf {{feat}} {{123}} {{my feature}}`
 
+- List branches, check out, check out the last commit before a date (detached):
+
+`Gbrl`, `Gck {{ref}}`, `Gckd {{2026-01-31}}`
+
 - Fold changes into a past commit picked with fzf (Esc cancels):
 
 `git add -p && git autofixup`, or in one go: `Gix {{path}}`
@@ -150,11 +166,35 @@
 
 `Gsr {{text}}`, `Gsrz {{text}}`
 
-- Undo the last n commits but keep their changes / throw everything away (destructive):
+- Undo the last n commits, keeping their changes in the working tree:
 
-`Ghea {{1}}`, `Gnuk {{1}}`
+`Ghea {{1}}`
 
-- Save unstaged changes as a named patch, list patches, apply one:
+- ⚠️ Delete the last n commits AND all uncommitted work:
+
+`Gnuk {{1}}`
+
+- ⚠️ Discard all uncommitted changes and delete untracked files:
+
+`Grs`
+
+- Stash, pop, list:
+
+`Gsh`, `Gshp`, `Gshl`
+
+- ⚠️ Drop every stash:
+
+`Gshc`
+
+- Rebase, interactively, continue, abort:
+
+`Grb {{branch}}`, `Grbi {{commit}}`, `Grbc`, `Grba`
+
+- Cherry-pick, abort, continue:
+
+`Gcp {{commit}}`, `Gcpa`, `Gcpc`
+
+- Save unstaged changes as a named patch (in `$GIT_PATCHES_DIR`), list patches, apply one:
 
 `Gptd {{name}}`, `Gptl`, `Gpta {{name}}`
 
@@ -165,6 +205,10 @@
 - Pretty graph of this branch / of all branches:
 
 `Glol`, `Glo`
+
+- Commits per author / current lines per author (slow on big repos):
+
+`Glos`, `Gsl`
 
 # video
 
@@ -222,9 +266,9 @@
 
 `mise x {{node}}@{{20}} -- {{node --version}}`
 
-- See what is outdated, update everything, find a tool's name:
+- See what is outdated, find a tool's name and latest version:
 
-`mise outdated`, `mise upgrade`, `mise registry {{name}}`
+`mise outdated`, `mise registry {{name}}`, `mise latest {{name}}`
 
 # ios
 
@@ -234,7 +278,7 @@
 
 `Swf`, `Swl`
 
-- Delete DerivedData, SwiftPM caches and ./Package.resolved:
+- ⚠️ Delete DerivedData, SwiftPM caches and ./Package.resolved:
 
 `NukePM`
 
