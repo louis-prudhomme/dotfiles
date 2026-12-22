@@ -6,7 +6,7 @@
 
 `Cheat {{topic}}`
 
-- Show a random shortcut (kitty shows one in each new shell; `DOTFILES_TIP=0` turns that off):
+- Show a random shortcut:
 
 `Tip`, `Tip {{vscode|kitty|keys|apps}}`
 

@@ -92,7 +92,6 @@ function Cheat {
 }
 
 #: Tip [topic…] — One random shortcut from the cheat sheet (default topics: $DOTFILES_TIP_TOPICS)
-# New kitty shells show one (see the end of init.zsh); DOTFILES_TIP=0 turns that off.
 function Tip {
     emulate -L zsh
     local sheet="$DOTFILES/CHEATSHEET.md"

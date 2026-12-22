@@ -66,7 +66,7 @@ Host *
 | `CHEATSHEET.md` | tl;dr-style cheat sheet, also shown in the terminal by `Cheat <topic>`. |
 | `Brewfile` | Homebrew formulae, apps and fonts. |
 | `mise.toml` | Command-line tools, at their latest versions. `mise upgrade` updates them. |
-| `init.zsh` | Shell entry point. In order, it activates mise, loads oh-my-zsh with the robbyrussell theme, sets up fzf key bindings (ctrl-r, ctrl-t, alt-c) and loads the alias files. New kitty shells open with the macchina banner (`Clean`) and a random tip. |
+| `init.zsh` | Shell entry point. In order, it activates mise, loads oh-my-zsh with the robbyrussell theme, sets up fzf key bindings (ctrl-r, ctrl-t, alt-c) and loads the alias files. New kitty shells open with the macchina banner (`Clean`). |
 | `aliases/git.zsh` | Git shortcuts, all starting with `G` (`Gbr`, `Gyeet`, `Gsr`, `Gix`…). |
 | `aliases/util.zsh` | Shell housekeeping (`Help`, `Clean`, `Reload`, `Dot`), shell-script tooling (`Shf`, `Shc`) and file utilities (`swap`, `Rseq`, `rand`). |
 | `aliases/video.zsh` | ffmpeg helpers (`Vidzip`, `Vidextr`, `Vidmute`, `Vidaudio`, `Vidconv`). |
@@ -89,7 +89,7 @@ Host *
 
 ## Using the commands
 
-- `Cheat` lists the topics of the tl;dr-style [cheat sheet](CHEATSHEET.md), and `Cheat git` shows one: shortcuts, examples and key bindings (fzf, kitty, VS Code, Amethyst…). Each new kitty shell starts with one random shortcut from it (`Tip` shows another, `DOTFILES_TIP=0` turns it off).
+- `Cheat` lists the topics of the tl;dr-style [cheat sheet](CHEATSHEET.md), and `Cheat git` shows one: shortcuts, examples and key bindings (fzf, kitty, VS Code, Amethyst…). `Tip` shows one random shortcut from it.
 - `Help` lists all documented commands. Every 5 minutes, kitty shows one of them before a prompt, favouring ones missing from your recent history (`Hint` shows another, `DOTFILES_HINT_PERIOD` sets the seconds, `DOTFILES_HINT=0` turns it off).
 - `Help git` shows one topic.
 - `Help patch` searches usages and descriptions.
