@@ -8,7 +8,7 @@ Shell commands, tools and app settings for a Mac (zsh only).
 xcode-select --install    # provides git; wait for the installer to finish
 git clone https://github.com/louis-prudhomme/dotfiles.git ~/Documents/dotfiles
 ~/Documents/dotfiles/setup.sh             # core setup
-~/Documents/dotfiles/setup.sh macos ios   # optional: desktop apps and preferences, iOS development
+~/Documents/dotfiles/setup.sh macos ios work   # optional: desktop apps and preferences, iOS development, work Mac
 ```
 
 `setup.sh` is safe to run again at any time: each step skips what is already in place.
@@ -20,7 +20,7 @@ git clone https://github.com/louis-prudhomme/dotfiles.git ~/Documents/dotfiles
 | Step | What it does |
 |---|---|
 | `prerequisites` | Installs the Xcode Command Line Tools and Homebrew. |
-| `brew` | Installs the [`Brewfile`](Brewfile): git (plus the rebase editor and commit-signing tool your `~/.gitconfig` uses), zsh autosuggestions and syntax highlighting, ffmpeg, mise, terminal-notifier, kitty, VS Code and VSCodium with their extensions, and Fira Code. Apps installed by hand are taken over by Homebrew. |
+| `brew` | Installs the [`Brewfile`](Brewfile): git (plus the rebase editor your `~/.gitconfig` uses), zsh autosuggestions and syntax highlighting, ffmpeg, mise, terminal-notifier, kitty, VS Code and VSCodium with their extensions, and Fira Code. Apps installed by hand are taken over by Homebrew. |
 | `ohmyzsh` | Installs oh-my-zsh. |
 | `mise` | Installs the command-line tools in [`mise.toml`](mise.toml): bat, delta, dust, eza, fd, fzf, jq, macchina, shellcheck, shfmt and yt-dlp. |
 | `links` | Connects the configs below to your home folder. |
@@ -30,13 +30,14 @@ git clone https://github.com/louis-prudhomme/dotfiles.git ~/Documents/dotfiles
 | `macos` *(optional)* | Sets system preferences: key repeat, Finder (extensions, hidden files, list view), Dock (auto-hide, no recent apps, icon size) and a `~/Pictures/Screenshots` folder. Installs [Maccy, Amethyst and AltTab](macos/Brewfile), applies the saved Amethyst and AltTab settings, and opens all three at login. Then runs the `icons` step. |
 | `icons` *(optional)* | Gives VS Code, VSCodium, Firefox Developer Edition and kitty the icons in [`macos/icons`](macos/icons), and keeps them: app updates restore the original icon, so a launch agent sets them again whenever `/Applications` changes, and every hour. The first time, it asks you to allow *Reapply Icons* under App Management (see [Known gaps](#known-gaps)). Log: `~/Library/Logs/reapply-icons.log`. |
 | `ios` *(optional)* | Installs [xcodes and aria2](ios/Brewfile) and the [Swift tools](ios/mise.toml) (swiftformat, swiftlint, xcbeautify). Offers to install the latest Xcode if none is present, then points the command-line tools at it and accepts its license. |
+| `work` *(optional)* | Installs the work Mac's tools: [smimesign](work/Brewfile), which signs commits with an X.509 certificate, and [glab](work/mise.toml). Identity and signing settings stay in `~/.gitconfig`. |
 
 The `links` step never overwrites a file. It saves the existing one as `<file>.backup-<date>` first.
 
 | Home file | Becomes |
 |---|---|
 | `~/.zshrc` | Keeps your machine-specific settings, and gets `source …/init.zsh` added |
-| `~/.zprofile` | Gets Homebrew and mise shims added, so apps such as VS Code also find the tools |
+| `~/.zprofile` | Gets Homebrew (`eval "$(brew shellenv)"`) and mise shims added, so apps such as VS Code also find the tools |
 | `~/.gitconfig` | Keeps identity, signing and work hosts, and gets an `[include]` of [`git/config`](git/config) added at the top |
 | `~/.config/git/ignore` | Symlink to [`git/ignore`](git/ignore) |
 | `~/.ssh/config` | Keeps your hosts and keys, and gets an `Include` of [`ssh/config`](ssh/config) added at the top. Keys are then added to the agent on first use, with passphrases from the Keychain. |
@@ -83,6 +84,7 @@ Host *
 | `macos/` | The optional `macos` step: its Brewfile, saved app settings (`prefs/`) and `prefs.py`, which saves and applies them. |
 | `macos/icons/` | The optional `icons` step: the `.icns` files, `reapply-icons.bash` (the app list is at its top), the source of the *Reapply Icons* applet that runs it, and the launch agent's template. |
 | `ios/` | The optional `ios` step: its Brewfile and mise tools. |
+| `work/` | The optional `work` step: its Brewfile and mise tools. |
 | `chrome/userChrome.css` | Firefox UI tweaks: hides the horizontal tabs and title bar (for vertical tabs) and some image menu entries. Installed by the `firefox` step. |
 | `jetbrains/keymaps/` | The JetBrains keymap (now *Controls*, based on IntelliJ's old "Mac OS X" keymap), as the IDE saves it. |
 | `jetbrains/import-keymap.py` | Copies the active keymap of the most recently used JetBrains IDE on this Mac (IntelliJ IDEA, Android Studio…) into `jetbrains/keymaps/`, then runs `keymap-to-vscode.py`. `--list` shows each IDE's keymap without changing anything. |

@@ -15,7 +15,7 @@ Usage: ./setup.sh [--dry-run] [step...]
 
 Core steps:
   prerequisites  Xcode Command Line Tools and Homebrew
-  brew           Brewfile: git, zsh and its plugins, ffmpeg, mise, terminal-notifier, kitty,
+  brew           Brewfile: git, zsh plugins, ffmpeg, mise, terminal-notifier, kitty,
                  VS Code and VSCodium with their extensions, Fira Code
   ohmyzsh        oh-my-zsh
   mise           Command-line tools from mise.toml (delta, fd, fzf, eza, bat, jq…)
@@ -32,6 +32,7 @@ Optional steps (only when named, e.g. ./setup.sh macos ios):
   icons          Custom app icons from macos/icons, kept after app updates; run it
                  again after changing an icon
   ios            xcodes, Xcode, swiftformat, swiftlint, xcbeautify
+  work           Work Mac tools: smimesign (X.509 commit signing), glab
 
 Files that would be replaced are first saved as <file>.backup-<date>.
 EOF
@@ -39,7 +40,7 @@ EOF
 
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 ALL_STEPS="prerequisites brew ohmyzsh mise links firefox ssh shell"
-OPTIONAL_STEPS="macos icons ios"
+OPTIONAL_STEPS="macos icons ios work"
 BACKUP_SUFFIX=".backup-$(date +%Y%m%d-%H%M%S)"
 DRY_RUN=0
 
@@ -280,18 +281,9 @@ step_links() {
     if [[ ! -x $brew_bin ]]; then
         brew_bin="/usr/local/bin/brew"
     fi
-    # Homebrew's environment, written out rather than run at each login (~25ms).
-    # Without brew yet (a dry run on a fresh machine), the eval it would replace.
-    # Both keep the "brew shellenv" marker, so neither is added twice.
-    local brew_env brew_comment="Homebrew"
-    if [[ -x $brew_bin ]] && brew_env=$("$brew_bin" shellenv zsh); then
-        brew_env=${brew_env//;$'\n'/$'\n'}
-        brew_env=${brew_env%;}
-        brew_comment="Homebrew: the output of \`$brew_bin shellenv\`, written out rather than run at each login (~25ms). Paste it again if a Homebrew update changes it."
-    else
-        brew_env="eval \"\$($brew_bin shellenv)\""
-    fi
-    ensure_line "$HOME/.zprofile" "brew shellenv" "$brew_env" "$brew_comment"
+    local brew_env="eval \"\$($brew_bin shellenv)\""
+    replace_brew_snapshot "$HOME/.zprofile" "$brew_env"
+    ensure_line "$HOME/.zprofile" "brew shellenv" "$brew_env" "Homebrew"
     ensure_line "$HOME/.zprofile" "mise activate" \
         "[[ -o interactive ]] || eval \"\$(mise activate zsh --shims)\"" "mise tools for non-interactive shells and apps (interactive shells get full activation from init.zsh)"
 
@@ -309,6 +301,29 @@ step_links() {
 
     link_file "$DOTFILES/claude/hooks/notify.sh" "$HOME/.claude-shared/hooks/notify.sh"
     merge_claude_settings
+}
+
+# replace_brew_snapshot <file> <eval line>: an earlier setup.sh wrote out the
+# output of `brew shellenv` (to save ~25ms), which goes stale when Homebrew
+# changes it. Put the eval in its place: the lines after it need brew on PATH.
+replace_brew_snapshot() {
+    local file=$1 brew_env=$2
+    if [[ ! -f $file ]] || ! grep -q '^# Homebrew: the output of' "$file"; then
+        return 0
+    fi
+    if is_dry_run; then
+        printf '  %s[dry-run] replace the written-out brew shellenv in %s with: %s%s\n' \
+            "$DIM" "$(pretty "$file")" "$brew_env" "$RESET"
+        return 0
+    fi
+    cp "$file" "$file$BACKUP_SUFFIX"
+    awk -v env="$brew_env" '
+        /^# Homebrew: the output of/ { print "# Homebrew"; print env; skip = 1; next }
+        skip && /^export INFOPATH=/ { skip = 0; next }
+        !skip
+    ' "$file$BACKUP_SUFFIX" >"$file"
+    ok "$(pretty "$file"): written-out brew shellenv replaced by: $brew_env"
+    info "previous $(pretty "$file") saved as $(pretty "$file$BACKUP_SUFFIX")"
 }
 
 # Claude Code rewrites its settings.json (permissions, model…), which a link would
@@ -818,6 +833,14 @@ step_ios() {
     info "Simulators: xcodes runtimes (list) / xcodes runtimes install \"iOS <version>\""
 }
 
+step_work() {
+    require brew || return 0
+    brew_bundle "$DOTFILES/work/Brewfile"
+    if require mise; then
+        mise_tools "$DOTFILES/work/mise.toml" work
+    fi
+}
+
 # Tools that mise.toml provides but that are also installed with Homebrew.
 report_brew_duplicates() {
     if ! command -v brew >/dev/null 2>&1; then
@@ -825,7 +848,7 @@ report_brew_duplicates() {
     fi
     local formulae formula duplicates=""
     formulae=$(brew list --formula -1 2>/dev/null || true)
-    for formula in bat dust eza fzf git-delta jq macchina shellcheck shfmt yt-dlp; do
+    for formula in bat dust eza fzf git-delta glab jq macchina shellcheck shfmt yt-dlp; do
         if grep -qxF "$formula" <<<"$formulae"; then
             duplicates="$duplicates $formula"
         fi

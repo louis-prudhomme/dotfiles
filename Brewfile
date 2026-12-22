@@ -1,10 +1,9 @@
 # Homebrew packages, installed by setup.sh (`brew bundle --file Brewfile`).
 # Command-line tools that do not depend on macOS live in mise.toml instead.
-# Optional extras: macos/Brewfile and ios/Brewfile (`./setup.sh macos ios`).
+# Optional extras: macos/, ios/ and work/Brewfile (`./setup.sh macos ios work`).
 
 brew "git"
 brew "git-interactive-rebase-tool" # editor for `git rebase -i` (sequence.editor)
-brew "smimesign"                   # signs commits with an X.509 certificate (gpg.x509.program)
 brew "zsh-autosuggestions"         # grey suggestions from history, accept with →
 brew "zsh-syntax-highlighting"     # colours commands as you type, red when not found
 brew "ffmpeg"

@@ -1,0 +1,4 @@
+# Work Mac tools, installed by `./setup.sh work`.
+# Identity and signing settings stay in ~/.gitconfig, next to the signing key.
+
+brew "smimesign" # signs commits with an X.509 certificate (gpg.x509.program)
