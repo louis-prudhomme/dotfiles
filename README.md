@@ -20,7 +20,7 @@ git clone https://github.com/louis-prudhomme/dotfiles.git ~/Documents/dotfiles
 | Step | What it does |
 |---|---|
 | `prerequisites` | Installs the Xcode Command Line Tools and Homebrew. |
-| `brew` | Installs the [`Brewfile`](Brewfile): git (plus the rebase editor and commit-signing tool your `~/.gitconfig` uses), zsh with autosuggestions and syntax highlighting, ffmpeg, mise, terminal-notifier, kitty, VS Code and VSCodium with their extensions, and Fira Code. Apps installed by hand are taken over by Homebrew. |
+| `brew` | Installs the [`Brewfile`](Brewfile): git (plus the rebase editor and commit-signing tool your `~/.gitconfig` uses), zsh autosuggestions and syntax highlighting, ffmpeg, mise, terminal-notifier, kitty, VS Code and VSCodium with their extensions, and Fira Code. Apps installed by hand are taken over by Homebrew. |
 | `ohmyzsh` | Installs oh-my-zsh. |
 | `mise` | Installs the command-line tools in [`mise.toml`](mise.toml): bat, delta, dust, eza, fd, fzf, jq, macchina, shellcheck, shfmt and yt-dlp. |
 | `links` | Connects the configs below to your home folder. |
@@ -77,7 +77,7 @@ Host *
 | `git/ignore` | Global gitignore. |
 | `ssh/config` | Shared ssh settings: Keychain passphrases, keys added to the agent on first use. |
 | `kitty/kitty.conf` | kitty settings that differ from the defaults. |
-| `vscode/` | VS Code and VSCodium settings and keybindings. Extensions are listed in the `Brewfile`. `keybindings.json` is generated from the JetBrains keymap (see `jetbrains/`); `keybindings.pre-intellij.json` keeps the earlier hand-made one. `vscodium-settings.json` holds the settings VSCodium does not share, and `merge-settings.py` combines both files for it. |
+| `vscode/` | VS Code and VSCodium settings and keybindings. Extensions are listed in the `Brewfile`. `keybindings.json` is generated from the JetBrains keymap (see `jetbrains/`). `vscodium-settings.json` holds the settings VSCodium does not share, and `merge-settings.py` combines both files for it. |
 | `claude/` | Claude Code: `settings.json` holds the shared settings (`merge-settings.py` merges them into each account's), and `hooks/notify.sh` shows a notification titled with the project's emoji and name when Claude needs you or has finished. Edit the emoji list at the top of `notify.sh`. |
 | `macos/` | The optional `macos` step: its Brewfile, saved app settings (`prefs/`) and `prefs.py`, which saves and applies them. |
 | `macos/icons/` | The optional `icons` step: the `.icns` files, `reapply-icons.bash` (the app list is at its top), the source of the *Reapply Icons* applet that runs it, and the launch agent's template. |

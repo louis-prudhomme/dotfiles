@@ -5,7 +5,6 @@
 brew "git"
 brew "git-interactive-rebase-tool" # editor for `git rebase -i` (sequence.editor)
 brew "smimesign"                   # signs commits with an X.509 certificate (gpg.x509.program)
-brew "zsh"
 brew "zsh-autosuggestions"         # grey suggestions from history, accept with →
 brew "zsh-syntax-highlighting"     # colours commands as you type, red when not found
 brew "ffmpeg"
