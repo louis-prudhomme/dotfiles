@@ -254,7 +254,7 @@
 
 `Nikcopy`
 
-- ⚠️ Permanently delete every file of the card's photo folders, not just JPGs:
+- ⚠️ Permanently delete every file of the card's photo folders, not just JPGs, including locked photos:
 
 `Nikwipe`
 

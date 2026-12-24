@@ -27,11 +27,13 @@ function Nikcopy {
     done
 }
 
-# Nikwipe — Permanently delete every file of the card's folders (not just JPGs), keeping the folders
+# Nikwipe — Permanently delete every file of the card's folders (not just JPGs, locked ones too), keeping the folders
 function Nikwipe {
     local dir
     for dir in "${NIKON_DIRS[@]}"; do
         _nikon_present "$dir" || continue
+        # Photos locked on the camera carry the uchg flag, which blocks deletion.
+        find "$dir" -type f -flags +uchg -exec chflags nouchg {} +
         find "$dir" -type f -print -delete
     done
     return 0
