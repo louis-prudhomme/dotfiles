@@ -73,7 +73,7 @@ Host *
 | `aliases/git.zsh` | Git shortcuts, all starting with `G` (`Gbr`, `Gyeet`, `Gsr`, `Gix`…). |
 | `aliases/util.zsh` | Shell housekeeping (`Help`, `Tip`, `Clean`, `Reload`, `Dot`, `Dot upgrade`, `Dot check`, `Dot status`), shell-script tooling (`Shf`, `Shc`) and file utilities (`swap`, `Rseq`, `rand`). |
 | `aliases/video.zsh` | ffmpeg helpers (`Vidzip`, `Vidextr`, `Vidmute`, `Vidaudio`, `Vidconv`). |
-| `aliases/nikon.zsh` | Copies the JPGs off the Nikon's SD card (`Nikcopy`) and empties it (`Nikwipe`). |
+| `aliases/nikon.zsh` | Copies the JPGs off the Nikon's SD card (`Nikcopy`), empties it (`Nikwipe`) and ejects it (`Nikeject`). |
 | `aliases/search.zsh` | fd setup for fzf, and a `find` that also shows the fd equivalent. |
 | `aliases/rust.zsh` | Replaces `ls`, `cat` and `du` with `eza`, `bat` and `dust` when they are installed. |
 | `aliases/ios.zsh` | Swift format/lint on changed files and an Xcode cache cleanup. |

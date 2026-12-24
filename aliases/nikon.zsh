@@ -1,7 +1,8 @@
 # nikon.zsh: empty the Nikon camera's SD card. A folder that is not there (card not
 # inserted) is highlighted and skipped, not an error.
 
-typeset -ga NIKON_DIRS=("/Volumes/NIKON D3100/DCIM/"{100D3100,100D3500})
+typeset -g NIKON_VOLUME="/Volumes/NIKON D3100"
+typeset -ga NIKON_DIRS=("$NIKON_VOLUME/DCIM/"{100D3100,100D3500})
 typeset -g NIKON_DEST="$HOME/Downloads/à upload"
 
 # _nikon_present <dir> — Whether the folder exists; prints a yellow warning when it does not
@@ -37,4 +38,10 @@ function Nikwipe {
         find "$dir" -type f -print -delete
     done
     return 0
+}
+
+# Nikeject — Eject the card, so it can be pulled out safely
+function Nikeject {
+    _nikon_present "$NIKON_VOLUME" || return 0
+    diskutil eject "$NIKON_VOLUME"
 }

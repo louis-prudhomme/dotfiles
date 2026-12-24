@@ -258,6 +258,10 @@
 
 `Nikwipe`
 
+- Eject the card, so it can be pulled out safely:
+
+`Nikeject`
+
 # scripts
 
 > Shell-script tooling. Both skip zsh files.
