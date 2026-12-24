@@ -246,6 +246,18 @@
 
 `yt-dlp -F {{url}}`, `yt-dlp -f {{format_id}} {{url}}`
 
+# nikon
+
+> The camera's SD card. A folder that is not there is highlighted and skipped.
+
+- Copy the JPGs of the card to `~/Downloads/à upload` (never overwrites: check the output for "not overwritten"):
+
+`Nikcopy`
+
+- ⚠️ Permanently delete every file of the card's photo folders, not just JPGs:
+
+`Nikwipe`
+
 # scripts
 
 > Shell-script tooling. Both skip zsh files.

@@ -65,7 +65,10 @@ function Load {
     for topic in rust git util video search; do
         Load "$topic"
     done
-    [[ $OSTYPE == darwin* ]] && Load ios
+    if [[ $OSTYPE == darwin* ]]; then
+        Load ios
+        Load nikon
+    fi
     return 0
 }
 
