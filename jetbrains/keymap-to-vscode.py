@@ -23,10 +23,10 @@ extension. Actions with no VS Code equivalent are skipped (--verbose lists them)
 import json
 import re
 import sys
+import xml.etree.ElementTree as ET
 import zipfile
 from collections import defaultdict
 from pathlib import Path
-import xml.etree.ElementTree as ET
 
 HERE = Path(__file__).resolve().parent
 KEYMAPS = HERE / "keymaps"

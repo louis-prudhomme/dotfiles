@@ -196,6 +196,7 @@ def main():
         else:
             ok(f"zsh -n ({len(zsh_files)} files)")
     check_parsed(groups.get("py", []), "Python syntax", lambda name, text: compile(text, name, "exec"))
+    run("ruff", ["check", "--quiet"], groups.get("py", []), "ruff")
     check_parsed(groups.get("json", []), "JSON", parse_json)
     check_commands()
 

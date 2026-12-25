@@ -22,7 +22,7 @@ git clone https://github.com/louis-prudhomme/dotfiles.git ~/Documents/dotfiles
 | `prerequisites` | Installs the Xcode Command Line Tools and Homebrew. |
 | `brew` | Installs the [`Brewfile`](Brewfile): git (plus the rebase editor your `~/.gitconfig` uses), zsh autosuggestions and syntax highlighting, ffmpeg, mise, terminal-notifier, kitty, VS Code and VSCodium with their extensions, and Fira Code. Apps installed by hand are taken over by Homebrew. |
 | `ohmyzsh` | Installs oh-my-zsh. |
-| `mise` | Installs the command-line tools in [`mise.toml`](mise.toml): bat, delta, dust, eza, fd, fzf, jq, macchina, shellcheck, shfmt and yt-dlp. |
+| `mise` | Installs the command-line tools in [`mise.toml`](mise.toml): bat, delta, dust, eza, fd, fzf, jq, macchina, ruff, shellcheck, shfmt and yt-dlp. |
 | `links` | Connects the configs below to your home folder, and turns on this repository's pre-commit hook (`bin/check`). |
 | `firefox` | If Firefox (any edition) is installed, links [`chrome/userChrome.css`](chrome/userChrome.css) into every profile and turns on the preference that loads it (through each profile's `user.js`). Restart Firefox to apply. If macOS blocks access to Firefox's profiles, allow your terminal when asked (or give it Full Disk Access), then run `./setup.sh firefox`. |
 | `jetbrains` | Copies the keymap in [`jetbrains/keymaps`](jetbrains/keymaps) into every JetBrains IDE and Android Studio version that has been opened once. A keymap with changes that are not in the repository is left alone, with a warning. Restart the IDE, then choose the keymap in Settings › Keymap. |
@@ -66,7 +66,7 @@ Host *
 |---|---|
 | `setup.sh` | Installs and links everything (see above). |
 | `bin/upgrade` | `Dot upgrade`: writes the latest version of each tool into `mise.toml` (and `ios/`, `work/` when linked), installs it, and leaves the diff to commit. Tools that this Mac's own `~/.config/mise/config.toml` also sets are reported, since that file takes precedence. |
-| `bin/check` | `Dot check`: shellcheck and shfmt on sh/bash files, `zsh -n`, Python and JSON syntax, and a check that `CHEATSHEET.md` covers every alias and function in `aliases/` (and names no command that is gone). `.githooks/pre-commit` runs it on the staged files; `git commit --no-verify` skips it. |
+| `bin/check` | `Dot check`: shellcheck and shfmt on sh/bash files, `zsh -n`, ruff on Python files (rules in `ruff.toml`), Python and JSON syntax, and a check that `CHEATSHEET.md` covers every alias and function in `aliases/` (and names no command that is gone). `.githooks/pre-commit` runs it on the staged files; `git commit --no-verify` skips it. |
 | `.github/workflows/` | GitHub Actions. `check.yml` runs `bin/check` on Linux, on every push. `setup.yml` does a dry run of every `setup.sh` step on a clean Mac, only when a file the script reads changes (macOS minutes are expensive); start it by hand from the Actions tab. |
 | `CHEATSHEET.md` | tl;dr-style cheat sheet: every command of this setup and the shortcuts of its apps. The only place they are documented; `Help` and `Tip` read it. |
 | `Brewfile` | Homebrew formulae, apps and fonts. |

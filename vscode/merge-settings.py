@@ -10,10 +10,11 @@ Both files may use the comments and trailing commas VS Code allows.
 import json
 import re
 import sys
+from pathlib import Path
 
 
 def read_jsonc(path):
-    text = open(path, encoding="utf-8").read()
+    text = Path(path).read_text(encoding="utf-8")
     text = re.sub(r"^\s*//.*$", "", text, flags=re.MULTILINE)  # whole-line comments
     text = re.sub(r",(\s*[}\]])", r"\1", text)  # trailing commas
     return json.loads(text)

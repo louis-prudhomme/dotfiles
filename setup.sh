@@ -923,7 +923,7 @@ report_brew_duplicates() {
     fi
     local formulae formula duplicates=""
     formulae=$(brew list --formula -1 2>/dev/null || true)
-    for formula in bat dust eza fzf git-delta glab jq macchina shellcheck shfmt yt-dlp; do
+    for formula in bat dust eza fzf git-delta glab jq macchina ruff shellcheck shfmt yt-dlp; do
         if grep -qxF "$formula" <<<"$formulae"; then
             duplicates="$duplicates $formula"
         fi

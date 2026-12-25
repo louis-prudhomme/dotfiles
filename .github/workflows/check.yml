@@ -24,7 +24,7 @@ jobs:
       # The versions pinned in mise.toml
       - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
         with:
-          install_args: shellcheck shfmt
+          install_args: ruff shellcheck shfmt
 
       - name: Install zsh
         run: sudo apt-get update -qq && sudo apt-get install -y -qq zsh
@@ -32,6 +32,7 @@ jobs:
       # bin/check skips a linter that is missing: make that fail here
       - name: Lint
         run: |
+          ruff --version
           shellcheck --version
           shfmt --version
           bin/check

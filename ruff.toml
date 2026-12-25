@@ -1,0 +1,10 @@
+# ruff: the Python linter that bin/check runs, with its default rules. Lint only: `ruff format`
+# would spread the tables of jetbrains/keymap-to-vscode.py over many more lines.
+
+# The python3 of the Command Line Tools: the only one on a fresh Mac, where setup.sh runs
+target-version = "py39"
+line-length = 120
+
+[lint]
+# subprocess.run without check=: bin/check reads the return code itself
+ignore = ["PLW1510"]
