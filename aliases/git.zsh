@@ -24,15 +24,6 @@ function Gac {
     fi
 }
 
-# Gaz — Stage everything and commit with commitizen (needs `git cz`)
-function Gaz {
-    if (( ! $+commands[git-cz] )) && ! git config --get alias.cz >/dev/null; then
-        print -u2 "Gaz: commitizen is not installed (no git-cz binary or git alias 'cz')"
-        return 1
-    fi
-    git add --all && git cz
-}
-
 # Gyeet [message] — Stage everything, commit (default "yeet: <timestamp>") and push
 function Gyeet {
     local message="${*:-yeet: $(date +%Y%m%d_%H%M%S)}"

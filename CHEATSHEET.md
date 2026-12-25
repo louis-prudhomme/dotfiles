@@ -150,9 +150,9 @@
 
 `Gff`, `Gsw {{commit}}`, `Gmr {{branch}}`, `Guns {{path}}`
 
-- Stage everything and commit (no message: opens the editor), or with commitizen (`git cz`):
+- Stage everything and commit (no message: opens the editor):
 
-`Gac "{{message}}"`, `Gaz`
+`Gac "{{message}}"`
 
 - Stage everything, commit (default message: "yeet: <timestamp>") and push:
 
