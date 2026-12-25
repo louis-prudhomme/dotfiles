@@ -19,6 +19,7 @@ project_emoji() {
         fin-card*) echo "🪪" ;; # before fin-*, which would catch it
         fin-*) echo "🇫🇷" ;;
         dotfiles) echo "🔘" ;;
+        le-risque) echo "🫑" ;;
         *) echo "🤖" ;;
     esac
 }
