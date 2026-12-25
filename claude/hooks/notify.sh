@@ -18,7 +18,7 @@ project_emoji() {
         paradox-storyteller) echo "📚" ;;
         fin-card*) echo "🪪" ;; # before fin-*, which would catch it
         fin-*) echo "🇫🇷" ;;
-        dotfiles) echo "🔘" ;;
+        dotfiles) echo "🧰" ;;
         le-risque) echo "🫑" ;;
         *) echo "🤖" ;;
     esac
