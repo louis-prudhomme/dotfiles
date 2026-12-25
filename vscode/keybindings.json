@@ -233,6 +233,7 @@
 
     // 4. Personal additions on keys the keymap leaves free
     {"key": "cmd+w", "command": "workbench.action.closeWindow", "when": "!editorIsOpen && !multipleEditorGroups"},
+    {"key": "ctrl+cmd+w", "command": "workbench.action.closeWindow"},
     {"key": "ctrl+cmd+n", "command": "workbench.action.newWindow"},
     {"key": "ctrl+[Period]", "command": "editor.action.addCommentLine", "when": "editorTextFocus && !editorReadonly && !suggestWidgetVisible"},
     {"key": "cmd+k cmd+c", "command": "-editor.action.addCommentLine"},

@@ -102,6 +102,8 @@ EXTRA = {
 PERSONAL = [
     # ⌘W closes the window when no tab is open, as in plain VS Code (the JetBrains ⌘W only closes tabs)
     {"key": "cmd+w", "command": "workbench.action.closeWindow", "when": "!editorIsOpen && !multipleEditorGroups"},
+    # ⌃⌘W closes the window even with tabs open (in the JetBrains IDEs: Close Project)
+    {"key": "ctrl+cmd+w", "command": "workbench.action.closeWindow"},
     # ⌃⌘N opens a new window (VS Code's ⇧⌘N is the JetBrains Go to file)
     {"key": "ctrl+cmd+n", "command": "workbench.action.newWindow"},
     # Comment the line with ⌃: on AZERTY (the JetBrains ⌘/ also works)

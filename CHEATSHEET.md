@@ -410,9 +410,9 @@
 
 `⌘P`, `⌘W`; `⇧⌘W`, `⌃⌥W`; `⌃⇧T`
 
-- New window:
+- New window / close the window, tabs included (JetBrains: close the project):
 
-`⌃⌘N`
+`⌃⌘N`, `⌃⌘W`
 
 - Next / previous tab; move it to the other split; hide side panels:
 
