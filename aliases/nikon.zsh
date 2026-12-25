@@ -45,3 +45,37 @@ function Nikeject {
     _nikon_present "$NIKON_VOLUME" || return 0
     diskutil eject "$NIKON_VOLUME"
 }
+
+# Nikflow — Nikcopy, then Nikwipe once confirmed (rings the bell), then Nikeject. Declining leaves the card as is
+function Nikflow {
+    local file answer
+    local -a files unsaved src dst
+    _nikon_present "$NIKON_VOLUME" || return 0
+    Nikcopy
+
+    # Same scope as Nikwipe: every file, hidden ones too. Nikcopy skips non-JPGs and names
+    # already taken, so say which files a wipe would lose.
+    zmodload -F zsh/stat b:zstat || return
+    files=("${^NIKON_DIRS[@]}"/**/*(.DN))
+    for file in "${files[@]}"; do
+        src=() dst=()
+        zstat -A src +size -- "$file" 2>/dev/null
+        zstat -A dst +size -- "$NIKON_DEST/${file:t}" 2>/dev/null
+        [[ -n $src && $src == $dst ]] || unsaved+=("$file")
+    done
+    if (( $#unsaved )); then
+        print -P "%F{yellow}⚠ $#unsaved not copied (not a JPG, name already taken, or copy failed):%f"
+        print -l -- "${unsaved[@]}"
+    fi
+
+    if (( $#files )); then
+        print -n "\aPermanently delete the $#files files of the card? [y/N] "
+        read -r answer
+        if [[ $answer != [yY] ]]; then
+            print "Nothing deleted, card still mounted."
+            return 0
+        fi
+        Nikwipe
+    fi
+    Nikeject
+}

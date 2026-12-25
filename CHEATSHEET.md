@@ -262,6 +262,10 @@
 
 `Nikeject`
 
+- ⚠️ All three in a row: copy, wipe, eject. Rings the bell and asks before the wipe, listing the files that were not copied; anything but `y` leaves the card as is:
+
+`Nikflow`
+
 # scripts
 
 > Shell-script tooling. Both skip zsh files.
