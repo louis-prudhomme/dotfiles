@@ -67,6 +67,7 @@ Host *
 | `setup.sh` | Installs and links everything (see above). |
 | `bin/upgrade` | `Dot upgrade`: writes the latest version of each tool into `mise.toml` (and `ios/`, `work/` when linked), installs it, and leaves the diff to commit. Tools that this Mac's own `~/.config/mise/config.toml` also sets are reported, since that file takes precedence. |
 | `bin/check` | `Dot check`: shellcheck and shfmt on sh/bash files, `zsh -n`, Python and JSON syntax, and a check that `CHEATSHEET.md` covers every alias and function in `aliases/` (and names no command that is gone). `.githooks/pre-commit` runs it on the staged files; `git commit --no-verify` skips it. |
+| `.github/workflows/` | GitHub Actions. `check.yml` runs `bin/check` on Linux, on every push. `setup.yml` does a dry run of every `setup.sh` step on a clean Mac, only when a file the script reads changes (macOS minutes are expensive); start it by hand from the Actions tab. |
 | `CHEATSHEET.md` | tl;dr-style cheat sheet: every command of this setup and the shortcuts of its apps. The only place they are documented; `Help` and `Tip` read it. |
 | `Brewfile` | Homebrew formulae, apps and fonts. |
 | `mise.toml` | Command-line tools, at exact versions. `Dot upgrade` moves them to the latest; commit the diff. |
