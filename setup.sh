@@ -22,6 +22,7 @@ Core steps:
   links          ~/.zshrc, ~/.zprofile, git, ssh, kitty, VS Code, VSCodium, Claude Code and
                  mise configuration, and this repository's pre-commit hook
   firefox        userChrome.css in every Firefox profile (skipped without Firefox)
+  jetbrains      The keymap in every JetBrains IDE (skipped without one)
   ssh            Create an SSH key if there is none (asks for a passphrase)
   shell          Make zsh the login shell
 
@@ -39,7 +40,7 @@ EOF
 }
 
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
-ALL_STEPS="prerequisites brew ohmyzsh mise links firefox ssh shell"
+ALL_STEPS="prerequisites brew ohmyzsh mise links firefox jetbrains ssh shell"
 OPTIONAL_STEPS="macos icons ios work"
 BACKUP_SUFFIX=".backup-$(date +%Y%m%d-%H%M%S)"
 DRY_RUN=0
@@ -553,6 +554,46 @@ step_firefox() {
     elif [[ $changed == 1 ]] && ! is_dry_run && pgrep -xq firefox; then
         info "restart Firefox to apply userChrome.css"
     fi
+}
+
+# Copy jetbrains/keymaps into every JetBrains IDE's settings. Not a link: the IDE
+# rewrites the file, and jetbrains/import-keymap.py copies it the other way.
+step_jetbrains() {
+    local support="$HOME/Library/Application Support" config file dest found=0 copied=0
+    for config in "$support"/JetBrains/*[0-9].[0-9]* "$support"/Google/AndroidStudio*[0-9].[0-9]*; do
+        if [[ ! -d $config ]]; then
+            continue
+        fi
+        found=1
+        for file in "$DOTFILES"/jetbrains/keymaps/*.xml; do
+            dest="$config/keymaps/$(basename "$file")"
+            if cmp -s "$file" "$dest"; then
+                ok "$(pretty "$dest") is up to date"
+            elif [[ -e $dest ]] && ! was_committed "$file" "$dest"; then
+                warn "$(pretty "$dest") has changes that are not in the repository: left as is"
+                warn "save them with jetbrains/import-keymap.py, or delete the file and run ./setup.sh jetbrains"
+            else
+                run mkdir -p "$config/keymaps"
+                run cp "$file" "$dest"
+                copied=1
+            fi
+        done
+    done
+
+    if [[ $found == 0 ]]; then
+        info "skipped: no JetBrains IDE settings (open the IDE once, then run ./setup.sh jetbrains)"
+    elif [[ $copied == 1 ]]; then
+        info "restart the IDE, then choose the keymap in Settings → Keymap if it is not already"
+    fi
+}
+
+# was_committed <file> <copy>: whether the copy is some committed version of the
+# repository's file, so replacing it loses nothing.
+was_committed() {
+    local hash history
+    hash=$(git -C "$DOTFILES" hash-object --no-filters "$2") || return 1
+    history=$(git -C "$DOTFILES" log --format= --raw --no-abbrev -- "$1") || return 1
+    [[ $history == *" $hash "* ]]
 }
 
 # Create an SSH key when the machine has none, so it can reach GitHub and others.
