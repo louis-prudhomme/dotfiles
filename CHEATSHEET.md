@@ -6,9 +6,9 @@
 
 `Help`, `Help {{git}}`, `Help {{patch}}`
 
-- Show a random shortcut (kitty shows one every 5 minutes; `DOTFILES_TIP_PERIOD` sets the seconds, `DOTFILES_TIP=0` turns it off, `DOTFILES_TIP_TOPICS` picks the topics):
+- Show a random command of this setup, or an entry of some topics (kitty shows one every 5 minutes; `DOTFILES_TIP_PERIOD` sets the seconds, `DOTFILES_TIP=0` turns it off, `DOTFILES_TIP_TOPICS` picks topics, `DOTFILES_TIP_IGNORE` leaves commands out):
 
-`Tip`, `Tip {{vscode|kitty|keys|apps}}`
+`Tip`, `Tip {{git|vscode|keys}}`
 
 - Reload the shell configuration, or edit `~/.zshrc`:
 

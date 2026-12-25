@@ -98,7 +98,7 @@ Everything is documented in the tl;dr-style [cheat sheet](CHEATSHEET.md): the co
 
 - `Help` lists its topics, and `Help git` shows one (`Help all` shows everything).
 - `Help patch` searches every entry's description and command.
-- `Tip` shows one random shortcut (topics keys, kitty, vscode and apps). Every 5 minutes, kitty shows one before a prompt: `DOTFILES_TIP_PERIOD` sets the seconds, `DOTFILES_TIP_TOPICS` the topics, and `DOTFILES_TIP=0` turns it off.
+- `Tip` shows one random entry about the aliases and functions of `aliases/`; `Tip vscode` picks from that topic instead. Every 5 minutes, kitty shows one before a prompt: `DOTFILES_TIP_PERIOD` sets the seconds, `DOTFILES_TIP_TOPICS` picks topics (`"git keys"`), `DOTFILES_TIP_IGNORE` lists the commands never to show when no topic is picked, and `DOTFILES_TIP=0` turns it off.
 
 The commands check their arguments, print a usage line on misuse, and fail cleanly when a tool is missing.
 Commands that destroy work have their own cheat sheet entry, starting with ⚠️ (`Grs`, `Gnuk`, `Gshc`, `NukePM`).
@@ -125,7 +125,8 @@ Set these variables in `~/.zshrc` **before** the line that sources `init.zsh`:
 | `EDITOR` / `VISUAL` | `nano` | `Edit`, git |
 | `ZSH_THEME` / `plugins` | `robbyrussell` / `(git)` | oh-my-zsh |
 | `zstyle ':omz:update' mode …` | `disabled` (update with `omz update`) | oh-my-zsh |
-| `DOTFILES_TIP` / `DOTFILES_TIP_PERIOD` / `DOTFILES_TIP_TOPICS` | `1` / `300` / `keys kitty vscode apps` | the automatic `Tip` in kitty |
+| `DOTFILES_TIP` / `DOTFILES_TIP_PERIOD` / `DOTFILES_TIP_TOPICS` | `1` / `300` / none (only the commands of `aliases/`) | the automatic `Tip` in kitty |
+| `DOTFILES_TIP_IGNORE` | `ls cat du find` | `Tip` without a topic |
 | `GIT_PATCHES_DIR` | `~/Documents/git-patches` | `Gptd`, `Gptl`, `Gpta` |
 | `IOS_BASE_BRANCH` | `develop` | `Swf`, `Swl` |
 

@@ -77,17 +77,36 @@ function Help {
     fi
 }
 
-# Tip [topic…]: one random shortcut from the cheat sheet (default topics:
-# $DOTFILES_TIP_TOPICS, or keys, kitty, vscode and apps). Kitty shells show one every
-# $DOTFILES_TIP_PERIOD seconds (see the end of init.zsh); DOTFILES_TIP=0 turns that off.
+# Tip [topic…]: one random entry of the cheat sheet, from these topics (default:
+# $DOTFILES_TIP_TOPICS). Without any, only the entries that use an alias or function of
+# aliases/*.zsh, except those named in $DOTFILES_TIP_IGNORE (default: ls cat du find).
+# Kitty shells show one every $DOTFILES_TIP_PERIOD seconds (see the end of init.zsh);
+# DOTFILES_TIP=0 turns that off.
 function Tip {
     emulate -L zsh
     local sheet="$DOTFILES/CHEATSHEET.md"
     [[ -r $sheet ]] || { print -u2 "Tip: $sheet not found"; return 1; }
-    local topics="${(L)*:-${DOTFILES_TIP_TOPICS:-keys kitty vscode apps}}"
+    local topics="${(L)*:-${DOTFILES_TIP_TOPICS-}}"
+    local -a mine ignored
+    if [[ -z $topics ]]; then
+        # Same definitions as bin/check: `alias name=` and `function name {`.
+        mine=( ${(f)"$(sed -nE 's/^[[:space:]]*(alias|function)[[:space:]]+([A-Za-z][A-Za-z0-9_-]*)(=|[[:space:]]*(\(\))?[[:space:]]*\{).*/\2/p' "$DOTFILES"/aliases/*.zsh)"} )
+        ignored=( ${=DOTFILES_TIP_IGNORE-ls cat du find} )
+        mine=( ${mine:|ignored} )
+    fi
     # Entries are "- description:", a blank line, then "`keys`". Amethyst's
     # mod1 / mod2 are spelled out from the topic's note, so the tip stands alone.
-    awk -v topics=" $topics " -v seed="$RANDOM" '
+    awk -v topics="$topics" -v mine=" $mine " -v seed="$RANDOM" '
+        # Whether a command between backticks (or a part of its pipeline) is one of mine
+        function is_mine(line,    spans, parts, words, i, j, n, m) {
+            n = split(line, spans, "`")
+            for (i = 2; i <= n; i += 2) {
+                m = split(spans[i], parts, /&&|[|;]/)
+                for (j = 1; j <= m; j++)
+                    if (split(parts[j], words, " ") && index(mine, " " words[1] " ")) return 1
+            }
+            return 0
+        }
         function placeholders(text) {
             gsub(/\{\{/, "\033[4m", text)
             gsub(/\}\}/, "\033[24m", text)
@@ -99,11 +118,11 @@ function Tip {
             sub(/[ .,].*/, "", rest)
             return rest
         }
-        /^# / { topic = substr($0, 3); show = index(topics, " " topic " ") > 0; mod1 = mod2 = ""; next }
+        /^# / { topic = substr($0, 3); show = topics == "" || index(" " topics " ", " " topic " "); mod1 = mod2 = ""; next }
         !show { next }
         /^> / { mod1 = modifier($0, "mod1"); mod2 = modifier($0, "mod2"); next }
         /^- / { desc = substr($0, 3); sub(/:$/, "", desc); next }
-        /^`/ && desc != "" {
+        /^`/ && desc != "" && (topics != "" || is_mine($0)) {
             keys = $0
             gsub(/`/, "", keys)
             if (mod1 != "") gsub(/mod1 /, mod1, keys)
@@ -116,7 +135,7 @@ function Tip {
             srand(seed); i = int(rand() * n) + 1
             printf "\033[2m💡 %s · %s:\033[22m \033[1;36m%s\033[0m\n", tip_topic[i], tip_desc[i], placeholders(tip_keys[i])
         }
-    ' "$sheet" || { print -u2 "Tip: no shortcuts in '$topics' (Help lists the topics)"; return 1; }
+    ' "$sheet" || { print -u2 "Tip: nothing in '${topics:-aliases/}' (Help lists the topics)"; return 1; }
 }
 
 # Clean — Clear the screen and show system info (macchina, if installed)

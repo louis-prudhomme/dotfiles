@@ -87,9 +87,9 @@ if [[ -o interactive && $TERM == xterm-kitty ]] && (( ! ${+_dotfiles_banner_show
 fi
 
 # Every $DOTFILES_TIP_PERIOD seconds (default 300), kitty shells show one random
-# shortcut from the cheat sheet (`Tip`) before a prompt. The first comes one period
-# after the shell starts. DOTFILES_TIP=0 turns it off; DOTFILES_TIP_TOPICS picks
-# the topics.
+# command of aliases/*.zsh (`Tip`) before a prompt. The first comes one period after
+# the shell starts. DOTFILES_TIP=0 turns it off; DOTFILES_TIP_TOPICS picks topics of
+# the cheat sheet instead.
 if [[ -o interactive && $TERM == xterm-kitty ]] && (( $+functions[Tip] )); then
     zmodload -F zsh/datetime p:EPOCHSECONDS
     (( ${+_dotfiles_tip_last} )) || typeset -gi _dotfiles_tip_last=$EPOCHSECONDS
