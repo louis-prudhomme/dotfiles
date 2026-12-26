@@ -266,6 +266,10 @@
 
 `Nikflow`
 
+- ⚠️ Permanently delete everything in `~/Downloads/à upload`, once the photos are uploaded. Asks first; anything but `y` deletes nothing:
+
+`Nikclear`
+
 # scripts
 
 > Shell-script tooling. Both skip zsh files.

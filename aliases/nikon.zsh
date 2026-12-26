@@ -46,6 +46,26 @@ function Nikeject {
     diskutil eject "$NIKON_VOLUME"
 }
 
+# Nikclear — Permanently delete everything in "~/Downloads/à upload" once confirmed, keeping the folder
+function Nikclear {
+    local answer
+    local -a entries files
+    _nikon_present "$NIKON_DEST" || return 0
+    entries=("${NIKON_DEST:?}"/*(DN))
+    files=("${NIKON_DEST:?}"/**/*(.DN))
+    if (( ! $#entries )); then
+        print "Already empty: $NIKON_DEST"
+        return 0
+    fi
+    print -n "Permanently delete the $#files files of $NIKON_DEST? [y/N] "
+    read -r answer
+    if [[ $answer != [yY] ]]; then
+        print "Nothing deleted."
+        return 0
+    fi
+    command rm -rf -- "${entries[@]}" && print "Emptied: $NIKON_DEST"
+}
+
 # Nikflow — Nikcopy, then Nikwipe once confirmed (rings the bell), then Nikeject. Declining leaves the card as is
 function Nikflow {
     local file answer
