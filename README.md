@@ -26,6 +26,7 @@ git clone https://github.com/louis-prudhomme/dotfiles.git ~/Documents/dotfiles
 | `links` | Connects the configs below to your home folder, and turns on this repository's pre-commit hook (`bin/check`). |
 | `firefox` | If Firefox (any edition) is installed, links [`chrome/userChrome.css`](chrome/userChrome.css) into every profile and turns on the preference that loads it (through each profile's `user.js`). Restart Firefox to apply. If macOS blocks access to Firefox's profiles, allow your terminal when asked (or give it Full Disk Access), then run `./setup.sh firefox`. |
 | `jetbrains` | Copies the keymap in [`jetbrains/keymaps`](jetbrains/keymaps) into every JetBrains IDE and Android Studio version that has been opened once. A keymap with changes that are not in the repository is left alone, with a warning. Restart the IDE, then choose the keymap in Settings › Keymap. |
+| `obsidian` | Adds the hotkeys in [`obsidian/hotkeys.json`](obsidian/hotkeys.json) and the Double Shift plugin to every vault Obsidian has opened. The vault's other hotkeys stay. Reopen the vaults to load the plugin. |
 | `ssh` | Creates `~/.ssh/id_ed25519` if the machine has no SSH key. It asks for a passphrase (remembered by the Keychain) and copies the public key to the clipboard, ready to add on GitHub. |
 | `shell` | Makes zsh the login shell. |
 | `macos` *(optional)* | Sets system preferences: key repeat, Finder (extensions, hidden files, list view), Dock (auto-hide, no recent apps, icon size) and a `~/Pictures/Screenshots` folder. Installs [Maccy, Amethyst and AltTab](macos/Brewfile), applies the saved Amethyst and AltTab settings, and opens all three at login. Then runs the `icons` step. |
@@ -93,6 +94,7 @@ Host *
 | `jetbrains/keymaps/` | The JetBrains keymap (now *Controls*, based on IntelliJ's old "Mac OS X" keymap), as the IDE saves it. Installed by the `jetbrains` step. |
 | `jetbrains/import-keymap.py` | Copies the active keymap of the most recently used JetBrains IDE on this Mac (IntelliJ IDEA, Android Studio…) into `jetbrains/keymaps/`, then runs `keymap-to-vscode.py`. `--list` shows each IDE's keymap without changing anything. |
 | `jetbrains/keymap-to-vscode.py` | Writes `vscode/keybindings.json` from that keymap, on top of the IntelliJ IDEA Keybindings extension (which gives the stock JetBrains macOS keymap). Needs a JetBrains IDE and the extension installed. |
+| `obsidian/` | Obsidian: `hotkeys.json` has the JetBrains shortcuts that Obsidian has a command for, `double-shift/` is a small plugin that opens the quick switcher on ⇧⇧ (hotkeys cannot use a modifier alone), and `install.py` puts both in the vaults (the `obsidian` step). |
 
 ## Using the commands
 
@@ -152,6 +154,8 @@ Set these variables in `~/.zshrc` **before** the line that sources `init.zsh`:
 
 **A shortcut.** Change it in the JetBrains IDE (Settings › Keymap), then run `jetbrains/import-keymap.py`: it saves the keymap in the repository and updates VS Code's. `./setup.sh jetbrains` then copies it to the other IDEs. If the IDE uses a built-in keymap, duplicate it there first. Shortcuts for keys the JetBrains keymap leaves free go in `PERSONAL` in that script. Editing `vscode/keybindings.json` directly works until the next run overwrites it.
 
+**An Obsidian shortcut.** Edit `obsidian/hotkeys.json` by hand (it is not generated from the JetBrains keymap), then run `./setup.sh obsidian`. An empty list removes a default hotkey. For the format, set the hotkey in Obsidian and look at the vault's `.obsidian/hotkeys.json`.
+
 **A system preference.** Add a `set_default` line to `step_macos` in `setup.sh`. Find the key by comparing `defaults read <domain>` before and after changing the setting in System Settings.
 
 **An app icon.** Put the `.icns` file in `macos/icons` (replacing one keeps its name), add a line for a new app to `APPS` at the top of `reapply-icons.bash`, then run `./setup.sh icons`. The launch agent runs a copy of that folder, so changes apply only after this step. [macOSicons](https://macosicons.com) has icons for most apps.
@@ -175,5 +179,6 @@ Files use the `.zsh` extension so editors treat them as zsh. This also stops She
 - Maccy's settings are not saved. The app is sandboxed, and macOS does not let scripts read or write its settings.
 - Amethyst and AltTab cannot be granted Accessibility (or, for AltTab, Screen Recording) access by a script. Each app asks on first launch.
 - The `jetbrains` step installs the keymap but does not select it: choose it once in the IDE's Settings › Keymap.
+- Obsidian loads the Double Shift plugin only in vaults where community plugins are on, which each vault asks once (Settings › Community plugins).
 - About 390 JetBrains shortcuts have no VS Code equivalent and are left out (Android deploy and emulator, Studio Bot, the database console, bookmarks, the tuist external tools…); `jetbrains/keymap-to-vscode.py --verbose` lists them. Back and Forward only have the mouse's side buttons, as in the JetBrains keymap.
 - Open VSX, where VSCodium gets extensions, does not have Live Share or `devneonix.open-gitlens`: `./setup.sh brew` warns about them.

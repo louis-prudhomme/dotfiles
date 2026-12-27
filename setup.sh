@@ -23,6 +23,7 @@ Core steps:
                  mise configuration, and this repository's pre-commit hook
   firefox        userChrome.css in every Firefox profile (skipped without Firefox)
   jetbrains      The keymap in every JetBrains IDE (skipped without one)
+  obsidian       The same shortcuts, and ⇧⇧, in every Obsidian vault (skipped without one)
   ssh            Create an SSH key if there is none (asks for a passphrase)
   shell          Make zsh the login shell
 
@@ -40,7 +41,7 @@ EOF
 }
 
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
-ALL_STEPS="prerequisites brew ohmyzsh mise links firefox jetbrains ssh shell"
+ALL_STEPS="prerequisites brew ohmyzsh mise links firefox jetbrains obsidian ssh shell"
 OPTIONAL_STEPS="macos icons ios work"
 BACKUP_SUFFIX=".backup-$(date +%Y%m%d-%H%M%S)"
 DRY_RUN=0
@@ -584,6 +585,15 @@ step_jetbrains() {
         info "skipped: no JetBrains IDE settings (open the IDE once, then run ./setup.sh jetbrains)"
     elif [[ $copied == 1 ]]; then
         info "restart the IDE, then choose the keymap in Settings → Keymap if it is not already"
+    fi
+}
+
+# The hotkeys and the Double Shift plugin, in every vault that Obsidian knows.
+step_obsidian() {
+    if is_dry_run; then
+        python3 "$DOTFILES/obsidian/install.py" --dry-run
+    else
+        python3 "$DOTFILES/obsidian/install.py"
     fi
 }
 

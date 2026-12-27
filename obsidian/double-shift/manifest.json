@@ -1,0 +1,9 @@
+{
+  "id": "dotfiles-double-shift",
+  "name": "Double Shift",
+  "version": "1.0.0",
+  "minAppVersion": "1.0.0",
+  "description": "Press Shift twice to open the quick switcher, like Search Everywhere in the JetBrains IDEs.",
+  "author": "dotfiles",
+  "isDesktopOnly": true
+}

@@ -11,6 +11,7 @@ on:
       - "claude/**"
       - "jetbrains/**"
       - "macos/**"
+      - "obsidian/**"
       - "vscode/**"
       - .github/workflows/setup.yml
   workflow_dispatch:

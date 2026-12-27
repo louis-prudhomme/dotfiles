@@ -473,3 +473,23 @@
 - Maccy: clipboard history (type to filter, ↩ copies, ⌥P pins, ⌥⌫ deletes):
 
 `⇧⌘C`
+
+- Obsidian: search notes / command palette / find in all notes; replace in the note:
+
+`⇧ ⇧` (press Shift twice) or `⇧⌘N`, `⇧⌘A`, `⇧⌘F`; `⌘R`
+
+- Obsidian: rename the note / show it in the explorer / in Finder:
+
+`⇧F6`, `⌥F1`, `⌥⌘F12`
+
+- Obsidian: move the line up / down; delete it; add a cursor above / below; comment; fold / fold all:
+
+`⌥↑`, `⌥↓`; `⌘Y`; `⌥⌘↑`, `⌥⌘↓`; `⌃:`; `⌃F`, `⌃⇧F`
+
+- Obsidian: previous / next tab; back / forward; pin; close others; reopen closed:
+
+`⌥⌘←`, `⌥⌘→`; `⌃⌘←`, `⌃⌘→`; `⌘P`; `⇧⌘W`; `⌃⇧T`
+
+- Obsidian: file explorer / outline; new window / close the window:
+
+`⌘1`, `⌘7`; `⌃⌘N`, `⌃⌘W`
