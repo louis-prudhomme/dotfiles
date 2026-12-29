@@ -62,7 +62,7 @@ function Load {
 
 () {
     local topic
-    for topic in rust git util video search; do
+    for topic in rust git util claude video search; do
         Load "$topic"
     done
     if [[ $OSTYPE == darwin* ]]; then

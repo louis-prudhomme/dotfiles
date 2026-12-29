@@ -20,15 +20,17 @@ git clone https://github.com/louis-prudhomme/dotfiles.git ~/Documents/dotfiles
 | Step | What it does |
 |---|---|
 | `prerequisites` | Installs the Xcode Command Line Tools and Homebrew. |
-| `brew` | Installs the [`Brewfile`](Brewfile): git (plus the rebase editor your `~/.gitconfig` uses), zsh autosuggestions and syntax highlighting, ffmpeg, mise, terminal-notifier, kitty, VS Code and VSCodium with their extensions, and Fira Code. Apps installed by hand are taken over by Homebrew. |
+| `brew` | Installs the [`Brewfile`](Brewfile): git (plus the rebase editor your `~/.gitconfig` uses), zsh autosuggestions and syntax highlighting, ffmpeg, mise, terminal-notifier, kitty, VS Code with its extensions, and Fira Code. Apps installed by hand are taken over by Homebrew. |
 | `ohmyzsh` | Installs oh-my-zsh. |
-| `mise` | Installs the command-line tools in [`mise.toml`](mise.toml): bat, delta, dust, eza, fd, fzf, jq, macchina, ruff, shellcheck, shfmt and yt-dlp. |
+| `mise` | Installs the command-line tools in [`mise.toml`](mise.toml): bat, Claude Code, delta, dust, eza, fd, fzf, jq, macchina, ruff, shellcheck, shfmt and yt-dlp. |
+| `claude` | Puts Claude Code's default account in `~/.claude-default`, for VS Code and the terminal. An existing `~/.claude` is moved there, with its history and settings: quit Claude Code, VS Code and VSCodium first (the step is skipped while they run), and sign in again afterwards. See [Claude Code accounts](#claude-code-accounts). |
 | `links` | Connects the configs below to your home folder, and turns on this repository's pre-commit hook (`bin/check`). |
 | `firefox` | If Firefox (any edition) is installed, links [`chrome/userChrome.css`](chrome/userChrome.css) into every profile and turns on the preference that loads it (through each profile's `user.js`). Restart Firefox to apply. If macOS blocks access to Firefox's profiles, allow your terminal when asked (or give it Full Disk Access), then run `./setup.sh firefox`. |
 | `jetbrains` | Copies the keymap in [`jetbrains/keymaps`](jetbrains/keymaps) into every JetBrains IDE and Android Studio version that has been opened once. A keymap with changes that are not in the repository is left alone, with a warning. Restart the IDE, then choose the keymap in Settings › Keymap. |
 | `obsidian` | Adds the hotkeys in [`obsidian/hotkeys.json`](obsidian/hotkeys.json) and the Double Shift plugin to every vault Obsidian has opened. The vault's other hotkeys stay. Reopen the vaults to load the plugin. |
 | `ssh` | Creates `~/.ssh/id_ed25519` if the machine has no SSH key. It asks for a passphrase (remembered by the Keychain) and copies the public key to the clipboard, ready to add on GitHub. |
 | `shell` | Makes zsh the login shell. |
+| `claude-fin` *(optional)* | Creates a second Claude Code account in `~/.claude-fin` and installs [VSCodium](claude/Brewfile), which uses it, with VS Code's extensions, settings and shortcuts. Later runs of the core steps keep both up to date. |
 | `macos` *(optional)* | Sets system preferences: key repeat, Finder (extensions, hidden files, list view), Dock (auto-hide, no recent apps, icon size) and a `~/Pictures/Screenshots` folder. Installs [Maccy, Amethyst and AltTab](macos/Brewfile), applies the saved Amethyst and AltTab settings, and opens all three at login. Then runs the `icons` step. |
 | `icons` *(optional)* | Gives VS Code, VSCodium, Firefox Developer Edition and kitty the icons in [`macos/icons`](macos/icons), and keeps them: app updates restore the original icon, so a launch agent sets them again whenever `/Applications` changes, and every hour. The first time, it asks you to allow *Reapply Icons* under App Management (see [Known gaps](#known-gaps)). Log: `~/Library/Logs/reapply-icons.log`. |
 | `ios` *(optional)* | Installs [xcodes and aria2](ios/Brewfile) and the [Swift tools](ios/mise.toml) (swiftformat, swiftlint, xcbeautify). Offers to install the latest Xcode if none is present, then points the command-line tools at it and accepts its license. |
@@ -44,11 +46,11 @@ The `links` step never overwrites a file. It saves the existing one as `<file>.b
 | `~/.config/git/ignore` | Symlink to [`git/ignore`](git/ignore) |
 | `~/.ssh/config` | Keeps your hosts and keys, and gets an `Include` of [`ssh/config`](ssh/config) added at the top. Keys are then added to the agent on first use, with passphrases from the Keychain. |
 | `~/.config/kitty/kitty.conf` | Symlink to [`kitty/kitty.conf`](kitty/kitty.conf) |
-| `~/Library/Application Support/Code/User/settings.json`, `keybindings.json` | Symlinks to [`vscode/`](vscode) |
-| `~/Library/Application Support/VSCodium/User/keybindings.json` | Symlink to [`vscode/keybindings.json`](vscode/keybindings.json) |
-| `~/Library/Application Support/VSCodium/User/settings.json` | A copy of [`vscode/settings.json`](vscode/settings.json) with [`vscode/vscodium-settings.json`](vscode/vscodium-settings.json) on top (VSCodium's own Claude account and colours, and mise by its full path) |
-| `~/.claude-shared/hooks/notify.sh` | Symlink to [`claude/hooks/notify.sh`](claude/hooks/notify.sh) |
-| `~/.claude-*/settings.json` (each Claude Code account; `~/.claude/settings.json` if there is none) | Keeps its other settings, and gets those of [`claude/settings.json`](claude/settings.json) merged in: the Notification and Stop hooks. Restart Claude Code to apply. |
+| `~/Library/Application Support/Code/User/settings.json`, `keybindings.json` | Symlinks to [`vscode/`](vscode). Where the absolute paths in `settings.json` do not suit the Mac (another user name, or no `~/.claude-default`), it is a copy with that Mac's paths instead, and Claude uses `~/.claude` if there is no `~/.claude-default`. |
+| `~/Library/Application Support/VSCodium/User/keybindings.json` | With the fin account only: symlink to [`vscode/keybindings.json`](vscode/keybindings.json) |
+| `~/Library/Application Support/VSCodium/User/settings.json` | With the fin account only: a copy of [`vscode/settings.json`](vscode/settings.json) with [`vscode/vscodium-settings.json`](vscode/vscodium-settings.json) on top (VSCodium's own Claude account and colours, and mise by its full path) |
+| `~/.claude-shared/hooks/notify.sh` | A copy of [`claude/hooks/notify.sh`](claude/hooks/notify.sh) |
+| `~/.claude-default/settings.json`, `~/.claude-fin/settings.json` (`~/.claude/settings.json` before the `claude` step) | Keeps its other settings, and gets those of [`claude/settings.json`](claude/settings.json) merged in: the Notification and Stop hooks. Restart Claude Code to apply. |
 | `~/.config/mise/conf.d/dotfiles.toml` | Symlink to [`mise.toml`](mise.toml). Machine-specific tools stay in `~/.config/mise/config.toml`. |
 
 Settings in `~/.gitconfig` that come after the include override the shared ones, and `setup.sh` warns about each duplicate.
@@ -84,7 +86,7 @@ Host *
 | `git/ignore` | Global gitignore. |
 | `ssh/config` | Shared ssh settings: Keychain passphrases, keys added to the agent on first use. |
 | `kitty/kitty.conf` | kitty settings that differ from the defaults. |
-| `vscode/` | VS Code and VSCodium settings and keybindings. Extensions are listed in the `Brewfile`. `keybindings.json` is generated from the JetBrains keymap (see `jetbrains/`). `vscodium-settings.json` holds the settings VSCodium does not share, and `merge-settings.py` combines both files for it. |
+| `vscode/` | VS Code and VSCodium settings and keybindings. Extensions are listed in the `Brewfile`. `keybindings.json` is generated from the JetBrains keymap (see `jetbrains/`). `vscodium-settings.json` holds the settings VSCodium does not share, and `merge-settings.py` combines both files for it and adapts the paths in them to the Mac. |
 | `claude/` | Claude Code: `settings.json` holds the shared settings (`merge-settings.py` merges them into each account's), and `hooks/notify.sh` shows a notification titled with the project's emoji and name when Claude needs you or has finished. Edit the emoji list at the top of `notify.sh`. |
 | `macos/` | The optional `macos` step: its Brewfile, saved app settings (`prefs/`) and `prefs.py`, which saves and applies them. |
 | `macos/icons/` | The optional `icons` step: the `.icns` files, `reapply-icons.bash` (the app list is at its top), the source of the *Reapply Icons* applet that runs it, and the launch agent's template. |
@@ -95,6 +97,21 @@ Host *
 | `jetbrains/import-keymap.py` | Copies the active keymap of the most recently used JetBrains IDE on this Mac (IntelliJ IDEA, Android Studio…) into `jetbrains/keymaps/`, then runs `keymap-to-vscode.py`. `--list` shows each IDE's keymap without changing anything. |
 | `jetbrains/keymap-to-vscode.py` | Writes `vscode/keybindings.json` from that keymap, on top of the IntelliJ IDEA Keybindings extension (which gives the stock JetBrains macOS keymap). Needs a JetBrains IDE and the extension installed. |
 | `obsidian/` | Obsidian: `hotkeys.json` has the JetBrains shortcuts that Obsidian has a command for, `double-shift/` is a small plugin that opens the quick switcher on ⇧⇧ (hotkeys cannot use a modifier alone), and `install.py` puts both in the vaults (the `obsidian` step). |
+
+## Claude Code accounts
+
+Claude Code keeps everything (login, history, settings) in the folder `CLAUDE_CONFIG_DIR` names, so each account has its own:
+
+| Account | Folder | Used by |
+|---|---|---|
+| default | `~/.claude-default` | VS Code, `claude` in a terminal, `claude-default` |
+| fin *(optional)* | `~/.claude-fin` | VSCodium and its terminal, `claude-fin` |
+
+`./setup.sh claude` sets up the first, `./setup.sh claude-fin` the second. Sign in once to each.
+
+- Skills, agents, commands, output styles, `CLAUDE.md` and `keybindings.json` are shared: they live in `~/.claude-shared` and are linked into each account. After adding one to an account, run `./setup.sh claude` to share it.
+- Plugins, MCP servers and settings are per account. The settings of [`claude/settings.json`](claude/settings.json) are merged into both.
+- Scripts that call `claude` do not go through the shell function: they use `~/.claude` unless they set `CLAUDE_CONFIG_DIR`.
 
 ## Using the commands
 
@@ -150,7 +167,7 @@ Set these variables in `~/.zshrc` **before** the line that sources `init.zsh`:
 
 **A tool.** Command-line tools go in `mise.toml`, at an exact version (`mise registry <name>` finds the name, `mise latest <name>` the version). Apps, fonts and anything else tied to macOS go in `Brewfile`. Then run `./setup.sh brew mise`.
 
-**A VS Code extension.** Add a `vscode "<id>"` line to `Brewfile`; `./setup.sh brew` installs it in VS Code and, from Open VSX, in VSCodium. VS Code's settings are symlinked, so changes made in VS Code are already in the repository; commit them. VSCodium's settings are a copy: put its own differences in `vscode/vscodium-settings.json`, then run `./setup.sh links`.
+**A VS Code extension.** Add a `vscode "<id>"` line to `Brewfile`; `./setup.sh brew` installs it in VS Code and, from Open VSX, in VSCodium if this Mac has the fin account. VS Code's settings are symlinked, so changes made in VS Code are already in the repository; commit them. VSCodium's settings are a copy: put its own differences in `vscode/vscodium-settings.json`, then run `./setup.sh links`.
 
 **A shortcut.** Change it in the JetBrains IDE (Settings › Keymap), then run `jetbrains/import-keymap.py`: it saves the keymap in the repository and updates VS Code's. `./setup.sh jetbrains` then copies it to the other IDEs. If the IDE uses a built-in keymap, duplicate it there first. Shortcuts for keys the JetBrains keymap leaves free go in `PERSONAL` in that script. Editing `vscode/keybindings.json` directly works until the next run overwrites it.
 

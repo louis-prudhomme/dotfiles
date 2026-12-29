@@ -18,6 +18,10 @@
 
 `Clean`
 
+- Start Claude Code with the account of the editor whose terminal this is (the default one elsewhere), or with a given account (`./setup.sh claude-fin` creates the fin one):
+
+`claude`, `claude-default`, `claude-fin`
+
 - Start Claude Code in a repository you did not write, without its `.claude/` settings and hooks:
 
 `Untrusted`, `Untrusted {{-p "explain this repo"}}`
@@ -40,7 +44,7 @@
 
 - Preview what the setup would change, then run it (optional steps by name):
 
-`./setup.sh --dry-run`, `./setup.sh`, `./setup.sh {{macos ios work}}`
+`./setup.sh --dry-run`, `./setup.sh`, `./setup.sh {{claude-fin macos ios work}}`
 
 - Update all tools:
 

@@ -16,10 +16,12 @@ Usage: ./setup.sh [--dry-run] [step...]
 Core steps:
   prerequisites  Xcode Command Line Tools and Homebrew
   brew           Brewfile: git, zsh plugins, ffmpeg, mise, terminal-notifier, kitty,
-                 VS Code and VSCodium with their extensions, Fira Code
+                 VS Code with its extensions, Fira Code
   ohmyzsh        oh-my-zsh
   mise           Command-line tools from mise.toml (delta, fd, fzf, eza, bat, jq…)
-  links          ~/.zshrc, ~/.zprofile, git, ssh, kitty, VS Code, VSCodium, Claude Code and
+  claude         Claude Code's default account in ~/.claude-default (moves ~/.claude
+                 there), used by VS Code and the terminal
+  links          ~/.zshrc, ~/.zprofile, git, ssh, kitty, VS Code, Claude Code and
                  mise configuration, and this repository's pre-commit hook
   firefox        userChrome.css in every Firefox profile (skipped without Firefox)
   jetbrains      The keymap in every JetBrains IDE (skipped without one)
@@ -28,6 +30,8 @@ Core steps:
   shell          Make zsh the login shell
 
 Optional steps (only when named, e.g. ./setup.sh macos ios):
+  claude-fin     A second Claude Code account in ~/.claude-fin, and VSCodium, which
+                 uses it, with VS Code's extensions, settings and shortcuts
   macos          System preferences (keyboard, Finder, Dock, screenshots), the
                  Maccy, Amethyst and AltTab apps with their settings, and the
                  custom app icons (the icons step)
@@ -41,8 +45,8 @@ EOF
 }
 
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
-ALL_STEPS="prerequisites brew ohmyzsh mise links firefox jetbrains obsidian ssh shell"
-OPTIONAL_STEPS="macos icons ios work"
+ALL_STEPS="prerequisites brew ohmyzsh mise claude links firefox jetbrains obsidian ssh shell"
+OPTIONAL_STEPS="claude-fin macos icons ios work"
 BACKUP_SUFFIX=".backup-$(date +%Y%m%d-%H%M%S)"
 DRY_RUN=0
 
@@ -210,7 +214,9 @@ brew_bundle() {
 step_brew() {
     require brew || return 0
     brew_bundle "$DOTFILES/Brewfile"
-    vscodium_extensions
+    if [[ -d $HOME/.claude-fin ]]; then
+        vscodium_extensions
+    fi
 }
 
 # brew bundle installs the Brewfile's extensions into VS Code only. VSCodium installs
@@ -272,6 +278,174 @@ step_mise() {
     mise_tools "$DOTFILES/mise.toml" dotfiles
 }
 
+# --- Claude Code accounts ----------------------------------------------------
+#
+# Each account is a folder that CLAUDE_CONFIG_DIR points to, with its own login,
+# history and settings: ~/.claude-default (VS Code, and `claude` in a terminal) and,
+# on the Macs that want it, ~/.claude-fin (VSCodium, and `claude-fin`). What they have
+# in common lives in ~/.claude-shared and is linked into both.
+
+CLAUDE_ACCOUNTS="default fin"
+# plugins/ and settings.json stay per account: Claude Code rewrites them.
+CLAUDE_SHARED_ITEMS="agents commands output-styles CLAUDE.md keybindings.json"
+
+exists() { [[ -e $1 || -L $1 ]]; } # true for a broken link too
+
+step_claude() {
+    adopt_claude_folder
+    if [[ -d $HOME/.claude-default ]]; then
+        share_claude_items
+    fi
+    connect_claude
+}
+
+step_claude-fin() {
+    if [[ ! -d $HOME/.claude-default ]]; then
+        adopt_claude_folder
+        if [[ ! -d $HOME/.claude-default ]] && ! is_dry_run; then
+            return 0 # adopt_claude_folder said why
+        fi
+    fi
+    if [[ -d $HOME/.claude-fin ]]; then
+        ok "$(pretty "$HOME/.claude-fin")"
+    else
+        run mkdir -m 700 "$HOME/.claude-fin"
+        info "sign in to the fin account in VSCodium, or with: claude-fin"
+    fi
+    share_claude_items
+    if require brew; then
+        brew_bundle "$DOTFILES/claude/Brewfile"
+        vscodium_extensions
+    fi
+    connect_claude
+    if [[ ! -d $HOME/.claude-fin ]]; then
+        connect_vscodium # a dry run: connect_claude found no fin account
+    fi
+}
+
+# Create ~/.claude-default: from ~/.claude (and ~/.claude.json), where Claude Code
+# keeps everything without CLAUDE_CONFIG_DIR, or empty on a new Mac.
+adopt_claude_folder() {
+    local old="$HOME/.claude" new="$HOME/.claude-default"
+    if [[ -d $new ]]; then
+        ok "$(pretty "$new")"
+        if [[ -f $HOME/.claude.json ]]; then
+            warn "Claude Code ran without CLAUDE_CONFIG_DIR: what it saved in ~/.claude and ~/.claude.json is not in ~/.claude-default"
+        fi
+        return 0
+    fi
+    if [[ -L $old || -L $HOME/.claude.json ]]; then
+        warn "found a link at ~/.claude or ~/.claude.json: move its target to ~/.claude-default by hand, then run ./setup.sh claude"
+        return 0
+    fi
+    if [[ ! -d $old && ! -f $HOME/.claude.json ]]; then
+        run mkdir -m 700 "$new"
+        return 0
+    fi
+
+    # Moving the folder under a running Claude would split its files between both.
+    local running=""
+    if pgrep -x claude >/dev/null 2>&1; then running="$running, Claude Code"; fi
+    if pgrep -f 'Claude\.app/Contents/MacOS' >/dev/null 2>&1; then running="$running, the Claude app"; fi
+    if pgrep -f 'Visual Studio Code\.app/Contents/MacOS' >/dev/null 2>&1; then running="$running, VS Code"; fi
+    if pgrep -f 'VSCodium\.app/Contents/MacOS' >/dev/null 2>&1; then running="$running, VSCodium"; fi
+    if [[ -n $running ]]; then
+        warn "to move ~/.claude to ~/.claude-default, quit ${running#, }, then run ./setup.sh claude from kitty or Terminal"
+        return 0
+    fi
+
+    run mkdir -p "$old"
+    if [[ -f $HOME/.claude.json ]]; then
+        if exists "$old/.claude.json"; then
+            warn "both ~/.claude.json and ~/.claude/.claude.json exist: remove one, then run ./setup.sh claude"
+            return 0
+        fi
+        run mv "$HOME/.claude.json" "$old/.claude.json"
+    fi
+    run mv "$old" "$new"
+    if ! is_dry_run; then
+        rewrite_claude_paths "$new"
+    fi
+    info "sign in to Claude Code again: it keeps one login per folder"
+}
+
+# rewrite_claude_paths <folder>: what was in ~/.claude is now in <folder>, but its
+# settings, MCP servers and plugins may still name files by their old path.
+rewrite_claude_paths() {
+    local dir=$1 file
+    local expr="s#(~|\\\$HOME|\\\$\\{HOME\\}|$HOME)/\\.claude/#\\1/${dir##*/}/#g"
+    for file in "$dir"/{settings.json,settings.local.json,.claude.json,plugins/installed_plugins.json,plugins/known_marketplaces.json}; do
+        if [[ ! -f $file ]] || sed -E "$expr" "$file" | cmp -s - "$file"; then
+            continue
+        fi
+        cp -p "$file" "$file$BACKUP_SUFFIX"
+        sed -E "$expr" "$file$BACKUP_SUFFIX" >"$file"
+        ok "$(pretty "$file"): paths into ~/.claude now point to $(pretty "$dir")"
+    done
+}
+
+share_claude_items() {
+    local name account entry
+    for name in $CLAUDE_SHARED_ITEMS; do
+        share_claude_item "$name"
+    done
+    # Skills are shared one by one: skills/synced belongs to the account.
+    for account in default fin shared; do
+        for entry in "$HOME/.claude-$account/skills"/*; do
+            name=${entry##*/}
+            if exists "$entry" && [[ $name != synced ]]; then
+                share_claude_item "skills/$name"
+            fi
+        done
+    done
+    ok "the accounts share what is in ~/.claude-shared"
+}
+
+# share_claude_item <name>: move it from the account that has it to ~/.claude-shared,
+# and link it into every account.
+share_claude_item() {
+    local name=$1 shared="$HOME/.claude-shared/$1" account item
+    for account in $CLAUDE_ACCOUNTS; do
+        item="$HOME/.claude-$account/$name"
+        if ! exists "$item" || [[ -L $item && $(readlink "$item") == "$shared" ]]; then
+            continue
+        fi
+        if exists "$shared"; then
+            warn "$(pretty "$item") and $(pretty "$shared") both exist: keep one, then run ./setup.sh claude"
+        elif [[ -L $item && $(readlink "$item") != /* ]]; then
+            warn "$(pretty "$item") is a relative link, which moving would break: not shared"
+        else
+            run mkdir -p "$(dirname "$shared")"
+            run mv "$item" "$shared"
+        fi
+    done
+    exists "$shared" || return 0
+    for account in $CLAUDE_ACCOUNTS; do
+        item="$HOME/.claude-$account/$name"
+        if [[ -d $HOME/.claude-$account ]] && ! exists "$item"; then
+            run mkdir -p "$(dirname "$item")"
+            run ln -s "$shared" "$item"
+        fi
+    done
+}
+
+# Give the accounts the shared settings and hook, and each editor its account.
+# VSCodium is only set up on the Macs that have the fin account.
+connect_claude() {
+    copy_claude_hook "$DOTFILES/claude/hooks/notify.sh" "$HOME/.claude-shared/hooks/notify.sh"
+    merge_claude_settings
+    set_vscode_settings "$HOME/Library/Application Support/Code/User/settings.json"
+    if [[ -d $HOME/.claude-fin ]]; then
+        connect_vscodium
+    fi
+}
+
+connect_vscodium() {
+    local vscodium="$HOME/Library/Application Support/VSCodium/User"
+    link_file "$DOTFILES/vscode/keybindings.json" "$vscodium/keybindings.json"
+    write_vscodium_settings "$vscodium/settings.json"
+}
+
 step_links() {
     # zsh: interactive shells load init.zsh; login shells (and the apps that read
     # their environment, like VS Code) get Homebrew and mise's tools on PATH.
@@ -296,14 +470,8 @@ step_links() {
     link_file "$DOTFILES/kitty/kitty.conf" "$HOME/.config/kitty/kitty.conf"
 
     local vscode="$HOME/Library/Application Support/Code/User"
-    link_file "$DOTFILES/vscode/settings.json" "$vscode/settings.json"
     link_file "$DOTFILES/vscode/keybindings.json" "$vscode/keybindings.json"
-    local vscodium="$HOME/Library/Application Support/VSCodium/User"
-    link_file "$DOTFILES/vscode/keybindings.json" "$vscodium/keybindings.json"
-    write_vscodium_settings "$vscodium/settings.json"
-
-    copy_claude_hook "$DOTFILES/claude/hooks/notify.sh" "$HOME/.claude-shared/hooks/notify.sh"
-    merge_claude_settings
+    connect_claude
 }
 
 # copy_claude_hook <src> <dest>: a copy, not a link. Claude Code runs hooks outside
@@ -353,13 +521,13 @@ replace_brew_snapshot() {
 }
 
 # Claude Code rewrites its settings.json (permissions, model…), which a link would
-# not survive: merge claude/settings.json into each account's copy instead. Accounts
-# are the ~/.claude-*/ folders that have one (see CLAUDE_CONFIG_DIR), else ~/.claude.
+# not survive: merge claude/settings.json into each account's copy instead, or into
+# ~/.claude's before the claude step has run.
 merge_claude_settings() {
-    local shared="$DOTFILES/claude/settings.json" file merged files=()
-    for file in "$HOME"/.claude-*/settings.json; do
-        if [[ -f $file ]]; then
-            files+=("$file")
+    local shared="$DOTFILES/claude/settings.json" account file merged files=()
+    for account in $CLAUDE_ACCOUNTS; do
+        if [[ -d $HOME/.claude-$account ]]; then
+            files+=("$HOME/.claude-$account/settings.json")
         fi
     done
     if [[ ${#files[@]} -eq 0 ]]; then
@@ -388,6 +556,19 @@ merge_claude_settings() {
     done
 }
 
+# VS Code's settings hold absolute paths (home folder, Claude account). Link them where
+# those paths are right; elsewhere write a copy with this Mac's: run `./setup.sh links`
+# again after changing them.
+set_vscode_settings() {
+    local dest=$1 adapted
+    adapted=$(python3 "$DOTFILES/vscode/merge-settings.py" "$DOTFILES/vscode/settings.json")
+    if [[ -z $adapted ]]; then
+        link_file "$DOTFILES/vscode/settings.json" "$dest"
+    else
+        write_settings_copy "$dest" "$adapted"
+    fi
+}
+
 # VSCodium gets VS Code's settings with vscode/vscodium-settings.json on top (its own
 # Claude account and colours). A link cannot hold both, so this writes a copy: run
 # `./setup.sh links` again after changing either file.
@@ -395,6 +576,12 @@ write_vscodium_settings() {
     local dest=$1 merged
     merged=$(python3 "$DOTFILES/vscode/merge-settings.py" \
         "$DOTFILES/vscode/settings.json" "$DOTFILES/vscode/vscodium-settings.json")
+    write_settings_copy "$dest" "$merged"
+}
+
+# write_settings_copy <dest> <content>: write the file, saving any existing one first.
+write_settings_copy() {
+    local dest=$1 merged=$2
     if [[ -f $dest && ! -L $dest && $(cat "$dest") == "$merged" ]]; then
         ok "$(pretty "$dest") is up to date"
         return 0

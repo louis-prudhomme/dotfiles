@@ -1,6 +1,6 @@
 # Homebrew packages, installed by setup.sh (`brew bundle --file Brewfile`).
 # Command-line tools that do not depend on macOS live in mise.toml instead.
-# Optional extras: macos/, ios/ and work/Brewfile (`./setup.sh macos ios work`).
+# Optional extras: claude/, macos/, ios/ and work/Brewfile (`./setup.sh claude-fin macos ios work`).
 
 brew "git"
 brew "git-interactive-rebase-tool" # editor for `git rebase -i` (sequence.editor)
@@ -12,10 +12,9 @@ brew "terminal-notifier"           # macOS notifications from scripts (claude/ho
 
 cask "kitty"
 cask "visual-studio-code"
-cask "vscodium"                    # VS Code without Microsoft telemetry; extensions come from Open VSX
 cask "font-fira-code"
 
-# VS Code extensions (update with: code --list-extensions), also installed into VSCodium by setup.sh
+# VS Code extensions (update with: code --list-extensions), also installed into VSCodium by `./setup.sh claude-fin`
 vscode "anthropic.claude-code"
 vscode "devneonix.open-gitlens"
 vscode "janisdd.vscode-edit-csv"

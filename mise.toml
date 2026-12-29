@@ -7,6 +7,7 @@
 
 [tools]
 bat = "0.27.0"                            # cat with syntax highlighting (`cat` alias)
+claude = "2.1.345"                        # Claude Code (aliases/claude.zsh); its own updater is off (claude/settings.json)
 delta = "0.23.0"                          # git pager (see git/config)
 dust = "1.2.8"                            # du, visualised (`du` alias)
 eza = "0.23.5"                            # ls with colours and git status (`ls` alias)

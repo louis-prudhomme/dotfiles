@@ -1,0 +1,4 @@
+# The app of the fin Claude Code account, installed by `./setup.sh claude-fin`, which
+# also gives it the VS Code extensions of the main Brewfile.
+
+cask "vscodium" # VS Code without Microsoft telemetry; extensions come from Open VSX

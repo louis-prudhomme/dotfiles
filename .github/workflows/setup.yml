@@ -37,4 +37,4 @@ jobs:
         run: ./setup.sh --dry-run
 
       - name: Optional steps
-        run: ./setup.sh --dry-run macos ios work
+        run: ./setup.sh --dry-run claude-fin macos ios work
