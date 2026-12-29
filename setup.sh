@@ -15,7 +15,7 @@ Usage: ./setup.sh [--dry-run] [step...]
 
 Core steps:
   prerequisites  Xcode Command Line Tools and Homebrew
-  brew           Brewfile: git, zsh plugins, ffmpeg, mise, terminal-notifier, kitty,
+  brew           Brewfile: git, zsh plugins, ffmpeg, mise, mpv, terminal-notifier, kitty,
                  VS Code with its extensions, Fira Code
   ohmyzsh        oh-my-zsh
   mise           Command-line tools from mise.toml (delta, fd, fzf, eza, bat, jq…)

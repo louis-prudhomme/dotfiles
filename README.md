@@ -20,7 +20,7 @@ git clone https://github.com/louis-prudhomme/dotfiles.git ~/Documents/dotfiles
 | Step | What it does |
 |---|---|
 | `prerequisites` | Installs the Xcode Command Line Tools and Homebrew. |
-| `brew` | Installs the [`Brewfile`](Brewfile): git (plus the rebase editor your `~/.gitconfig` uses), zsh autosuggestions and syntax highlighting, ffmpeg, mise, terminal-notifier, kitty, VS Code with its extensions, and Fira Code. Apps installed by hand are taken over by Homebrew. |
+| `brew` | Installs the [`Brewfile`](Brewfile): git (plus the rebase editor your `~/.gitconfig` uses), zsh autosuggestions and syntax highlighting, ffmpeg, mise, mpv, terminal-notifier, kitty, VS Code with its extensions, and Fira Code. Apps installed by hand are taken over by Homebrew. |
 | `ohmyzsh` | Installs oh-my-zsh. |
 | `mise` | Installs the command-line tools in [`mise.toml`](mise.toml): bat, Claude Code, delta, dust, eza, fd, fzf, jq, macchina, ruff, shellcheck, shfmt and yt-dlp. |
 | `claude` | Puts Claude Code's default account in `~/.claude-default`, for VS Code and the terminal. An existing `~/.claude` is moved there, with its history and settings: quit Claude Code, VS Code and VSCodium first (the step is skipped while they run), and sign in again afterwards. See [Claude Code accounts](#claude-code-accounts). |
@@ -70,6 +70,7 @@ Host *
 | `setup.sh` | Installs and links everything (see above). |
 | `bin/upgrade` | `Dot upgrade`: writes the latest version of each tool into `mise.toml` (and `ios/`, `work/` when linked), installs it, and leaves the diff to commit. Tools that this Mac's own `~/.config/mise/config.toml` also sets are reported, since that file takes precedence. |
 | `bin/check` | `Dot check`: shellcheck and shfmt on sh/bash files, `zsh -n`, ruff on Python files (rules in `ruff.toml`), Python and JSON syntax, and a check that `CHEATSHEET.md` covers every alias and function in `aliases/` (and names no command that is gone). `.githooks/pre-commit` runs it on the staged files; `git commit --no-verify` skips it. |
+| `bin/clip` | `Vidclip`: finds a passage of a YouTube video in its automatic captions, lets you adjust it in mpv, and saves it in `~/Movies/reactions`, with the quote, URL and times in `library.jsonl`. The videos stay in `~/Library/Caches/clip` until no clip has used them for 30 days, so the next clip of the same one downloads nothing; `Vidclip --clear-cache` deletes them. |
 | `.github/workflows/` | GitHub Actions. `check.yml` runs `bin/check` on Linux, on every push. `setup.yml` does a dry run of every `setup.sh` step on a clean Mac, only when a file the script reads changes (macOS minutes are expensive); start it by hand from the Actions tab. |
 | `CHEATSHEET.md` | tl;dr-style cheat sheet: every command of this setup and the shortcuts of its apps. The only place they are documented; `Help` and `Tip` read it. |
 | `Brewfile` | Homebrew formulae, apps and fonts. |
@@ -77,7 +78,7 @@ Host *
 | `init.zsh` | Shell entry point. In order, it activates mise, loads oh-my-zsh with the robbyrussell theme, sets up fzf key bindings (ctrl-r, ctrl-t, alt-c) and loads the alias files. New kitty shells open with the macchina banner (`Clean`). |
 | `aliases/git.zsh` | Git shortcuts, all starting with `G` (`Gbr`, `Gyeet`, `Gsr`, `Gix`…). |
 | `aliases/util.zsh` | Shell housekeeping (`Help`, `Tip`, `Clean`, `Reload`, `Dot`, `Dot upgrade`, `Dot check`, `Dot status`), shell-script tooling (`Shf`, `Shc`) and file utilities (`swap`, `Rseq`, `rand`). |
-| `aliases/video.zsh` | ffmpeg helpers (`Vidzip`, `Vidextr`, `Vidmute`, `Vidaudio`, `Vidconv`). |
+| `aliases/video.zsh` | ffmpeg helpers (`Vidzip`, `Vidextr`, `Vidmute`, `Vidaudio`, `Vidconv`), and `Vidclip`, which runs `bin/clip`. |
 | `aliases/nikon.zsh` | Copies the JPGs off the Nikon's SD card (`Nikcopy`), empties it (`Nikwipe`) and ejects it (`Nikeject`), or all three in a row (`Nikflow`). `Nikclear` empties the folder they were copied to. |
 | `aliases/search.zsh` | fd setup for fzf, and a `find` that also shows the fd equivalent. |
 | `aliases/rust.zsh` | Replaces `ls`, `cat` and `du` with `eza`, `bat` and `dust` when they are installed. |

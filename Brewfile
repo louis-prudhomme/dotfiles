@@ -8,6 +8,7 @@ brew "zsh-autosuggestions"         # grey suggestions from history, accept with 
 brew "zsh-syntax-highlighting"     # colours commands as you type, red when not found
 brew "ffmpeg"
 brew "mise"
+brew "mpv"                         # video player (`Vidclip`)
 brew "terminal-notifier"           # macOS notifications from scripts (claude/hooks/notify.sh)
 
 cask "kitty"
