@@ -20,7 +20,7 @@ project_emoji() {
         fin-*) echo "🇫🇷" ;;
         dotfiles) echo "🧰" ;;
         le-risque) echo "🫑" ;;
-        hringvegur) echo "🌋" ;;
+        Hringvegur) echo "🌋" ;;
         *) echo "🤖" ;;
     esac
 }
