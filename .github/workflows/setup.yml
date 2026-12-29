@@ -1,5 +1,6 @@
-# setup.yml: a dry run of every setup.sh step on a Mac that has never seen these
-# dotfiles. macOS minutes are expensive, so only when a file the script reads changes.
+# setup.yml: on a Mac that has never seen these dotfiles, a dry run of every setup.sh
+# step, then a real run of the core ones. macOS minutes are expensive, so only when a
+# file the script reads changes.
 name: setup
 
 on:
@@ -8,10 +9,14 @@ on:
       - setup.sh
       - "**/Brewfile"
       - "**/mise.toml"
+      - "chrome/**"
       - "claude/**"
+      - "git/**"
       - "jetbrains/**"
+      - "kitty/**"
       - "macos/**"
       - "obsidian/**"
+      - "ssh/**"
       - "vscode/**"
       - .github/workflows/setup.yml
   workflow_dispatch:
@@ -38,3 +43,34 @@ jobs:
 
       - name: Optional steps
         run: ./setup.sh --dry-run claude-fin macos ios work
+
+  install:
+    needs: dry-run
+    runs-on: macos-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash # with pipefail, unlike the default
+    env:
+      # Every core step but ssh and shell, which ask for a passphrase and a password
+      STEPS: prerequisites brew ohmyzsh mise claude links firefox jetbrains obsidian
+      GITHUB_TOKEN: ${{ github.token }} # mise asks GitHub for releases: avoids its rate limit
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install
+        run: ./setup.sh $STEPS
+
+      - name: A second run replaces nothing
+        run: |
+          ./setup.sh $STEPS | tee second-run.log
+          if grep "saved as" second-run.log; then
+            echo "::error::setup.sh replaced files that it had just installed"
+            exit 1
+          fi
+
+      - name: A new shell has the commands and the tools
+        working-directory: / # away from the checkout's own mise.toml
+        run: |
+          zsh -lic 'Help git >/dev/null || exit 1
+            for tool in bat delta eza fd fzf jq yt-dlp; do $tool --version || exit 1; done'
