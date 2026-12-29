@@ -29,10 +29,40 @@ function Nikcopy {
 }
 
 # Nikwipe — Permanently delete every file of the card's folders (not just JPGs, locked ones too), keeping the folders
+# Lists the files that are not in $NIKON_DEST, then rings the bell and asks. Fails when declined.
 function Nikwipe {
-    local dir
+    local dir file answer
+    local -a dirs files unsaved src dst
+    zmodload -F zsh/stat b:zstat || return
     for dir in "${NIKON_DIRS[@]}"; do
-        _nikon_present "$dir" || continue
+        _nikon_present "$dir" && dirs+=("$dir")
+    done
+    (( $#dirs )) || return 0
+    files=("${^dirs[@]}"/**/*(.DN))
+    if (( ! $#files )); then
+        print "No files on the card."
+        return 0
+    fi
+
+    # Nikcopy skips non-JPGs and names already taken.
+    for file in "${files[@]}"; do
+        src=() dst=()
+        zstat -A src +size -- "$file" 2>/dev/null
+        zstat -A dst +size -- "$NIKON_DEST/${file:t}" 2>/dev/null
+        [[ -n $src && $src == $dst ]] || unsaved+=("$file")
+    done
+    if (( $#unsaved )); then
+        print -P "%F{yellow}⚠ $#unsaved not in $NIKON_DEST (not a JPG, name already taken, or not copied):%f"
+        print -l -- "${unsaved[@]}"
+    fi
+
+    print -n "\aPermanently delete the $#files files of the card? [y/N] "
+    read -r answer
+    if [[ $answer != [yY] ]]; then
+        print "Nothing deleted."
+        return 1
+    fi
+    for dir in "${dirs[@]}"; do
         # Photos locked on the camera carry the uchg flag, which blocks deletion.
         find "$dir" -type f -flags +uchg -exec chflags nouchg {} +
         find "$dir" -type f -print -delete
@@ -66,36 +96,13 @@ function Nikclear {
     command rm -rf -- "${entries[@]}" && print "Emptied: $NIKON_DEST"
 }
 
-# Nikflow — Nikcopy, then Nikwipe once confirmed (rings the bell), then Nikeject. Declining leaves the card as is
+# Nikflow — Nikcopy, then Nikwipe (which asks first), then Nikeject. Declining leaves the card as is
 function Nikflow {
-    local file answer
-    local -a files unsaved src dst
     _nikon_present "$NIKON_VOLUME" || return 0
     Nikcopy
-
-    # Same scope as Nikwipe: every file, hidden ones too. Nikcopy skips non-JPGs and names
-    # already taken, so say which files a wipe would lose.
-    zmodload -F zsh/stat b:zstat || return
-    files=("${^NIKON_DIRS[@]}"/**/*(.DN))
-    for file in "${files[@]}"; do
-        src=() dst=()
-        zstat -A src +size -- "$file" 2>/dev/null
-        zstat -A dst +size -- "$NIKON_DEST/${file:t}" 2>/dev/null
-        [[ -n $src && $src == $dst ]] || unsaved+=("$file")
-    done
-    if (( $#unsaved )); then
-        print -P "%F{yellow}⚠ $#unsaved not copied (not a JPG, name already taken, or copy failed):%f"
-        print -l -- "${unsaved[@]}"
-    fi
-
-    if (( $#files )); then
-        print -n "\aPermanently delete the $#files files of the card? [y/N] "
-        read -r answer
-        if [[ $answer != [yY] ]]; then
-            print "Nothing deleted, card still mounted."
-            return 0
-        fi
-        Nikwipe
+    if ! Nikwipe; then
+        print "Card still mounted."
+        return 0
     fi
     Nikeject
 }

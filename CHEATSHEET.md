@@ -266,7 +266,7 @@
 
 `Nikcopy`
 
-- ⚠️ Permanently delete every file of the card's photo folders, not just JPGs, including locked photos:
+- ⚠️ Permanently delete every file of the card's photo folders, not just JPGs, including locked photos. Lists the files that are not in `~/Downloads/à upload`, then rings the bell and asks; anything but `y` deletes nothing:
 
 `Nikwipe`
 
@@ -274,7 +274,7 @@
 
 `Nikeject`
 
-- ⚠️ All three in a row: copy, wipe, eject. Rings the bell and asks before the wipe, listing the files that were not copied; anything but `y` leaves the card as is:
+- ⚠️ All three in a row: copy, wipe, eject. Asks before the wipe, as `Nikwipe` does; anything but `y` leaves the card as is:
 
 `Nikflow`
 
