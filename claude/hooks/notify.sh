@@ -5,7 +5,7 @@
 #
 #   notify.sh notification|stop    (hook payload as JSON on stdin)
 #
-# setup.sh links it to ~/.claude-shared/hooks/notify.sh, and claude/settings.json
+# setup.sh copies it to ~/.claude-shared/hooks/notify.sh, and claude/settings.json
 # points both hooks at it. It always exits 0: a hook must never get in the way.
 
 # --- project emoji: edit here ------------------------------------------------
