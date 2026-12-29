@@ -20,6 +20,7 @@ project_emoji() {
         fin-*) echo "🇫🇷" ;;
         dotfiles) echo "🧰" ;;
         le-risque) echo "🫑" ;;
+        hringvegur) echo "🌋" ;;
         *) echo "🤖" ;;
     esac
 }
@@ -75,6 +76,12 @@ case $event in
         message=${message:-"Claude needs your attention"}
         ;;
 esac
+
+# A project can keep content off the screen: set CLAUDE_NOTIFY_GENERIC=1 under "env"
+# in its .claude/settings.json.
+if [[ -n ${CLAUDE_NOTIFY_GENERIC:-} ]]; then
+    message="Open the session for details"
+fi
 
 # terminal-notifier reads a value starting with "-", "[", "(", "{" or a quote as an
 # option or a list: a leading backslash keeps it plain text.
