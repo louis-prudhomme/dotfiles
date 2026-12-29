@@ -253,6 +253,11 @@ step_ohmyzsh() {
     fi
 }
 
+# mise_tool_names <mise.toml>: the tools it lists, one per line.
+mise_tool_names() {
+    sed -n 's/^"\{0,1\}\([A-Za-z0-9:\/._-]*\)"\{0,1\} *=.*/\1/p' "$1"
+}
+
 # mise_tools <mise.toml> <name>: link the file as ~/.config/mise/conf.d/<name>.toml
 # and install its tools. conf.d files load on top of ~/.config/mise/config.toml,
 # which stays free for machine-specific tools.
@@ -266,7 +271,7 @@ mise_tools() {
     local tools=()
     while read -r tool; do
         tools+=("$tool")
-    done < <(sed -n 's/^"\{0,1\}\([A-Za-z0-9:\/._-]*\)"\{0,1\} *=.*/\1/p' "$file")
+    done < <(mise_tool_names "$file")
     if [[ ${#tools[@]} -eq 0 ]]; then
         die "no tools found in $(pretty "$file")"
     fi
@@ -1113,17 +1118,24 @@ step_work() {
     fi
 }
 
-# Tools that mise.toml provides but that are also installed with Homebrew.
+# Tools that the mise.toml files in use provide but that are also installed with Homebrew.
 report_brew_duplicates() {
     if ! command -v brew >/dev/null 2>&1; then
         return 0
     fi
-    local formulae formula duplicates=""
+    local formulae file tool formula duplicates=""
     formulae=$(brew list --formula -1 2>/dev/null || true)
-    for formula in bat dust eza fzf git-delta glab jq macchina ruff shellcheck shfmt yt-dlp; do
-        if grep -qxF "$formula" <<<"$formulae"; then
-            duplicates="$duplicates $formula"
-        fi
+    for file in "$HOME"/.config/mise/conf.d/{dotfiles,ios,work}.toml; do
+        [[ -f $file ]] || continue
+        while read -r tool; do
+            formula=${tool##*[:/]} # github:Macchina-CLI/macchina is macchina
+            if [[ $formula == delta ]]; then
+                formula=git-delta # Homebrew's name for it
+            fi
+            if grep -qxF "$formula" <<<"$formulae"; then
+                duplicates="$duplicates $formula"
+            fi
+        done < <(mise_tool_names "$file")
     done
     if [[ -n $duplicates ]]; then
         title "Duplicates"
