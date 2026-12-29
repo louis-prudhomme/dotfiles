@@ -25,8 +25,10 @@ WRITTEN_HOME = "/Users/louisprudhomme"
 
 def read_jsonc(path):
     text = Path(path).read_text(encoding="utf-8")
-    text = re.sub(r"^\s*//.*$", "", text, flags=re.MULTILINE)  # whole-line comments
-    text = re.sub(r",(\s*[}\]])", r"\1", text)  # trailing commas
+    # Strings are matched first and kept, so a // or a comma inside one is left alone.
+    string = r'("(?:\\.|[^"\\])*")'
+    text = re.sub(string + r"|//[^\n]*|/\*.*?\*/", lambda m: m[1] or "", text, flags=re.DOTALL)  # comments
+    text = re.sub(string + r"|,(?=\s*[}\]])", lambda m: m[1] or "", text)  # trailing commas
     return json.loads(text)
 
 
