@@ -941,10 +941,15 @@ step_macos() {
     configure_app Amethyst com.amethyst.Amethyst
     configure_app AltTab com.lwouis.alt-tab-macos
 
+    # Not AltTab: it starts itself at login (its own launch agent, set up when it is first
+    # opened) and deletes any login item it finds for itself.
     local app
-    for app in Maccy Amethyst AltTab; do
+    for app in Maccy Amethyst; do
         add_login_item "$app"
     done
+    if [[ ! -e $HOME/Library/LaunchAgents/com.lwouis.alt-tab-macos.plist ]]; then
+        info "open AltTab once: from then on it starts at login by itself"
+    fi
     info "Amethyst and AltTab need Accessibility access, and AltTab Screen Recording for previews:"
     info "System Settings → Privacy & Security (each app asks on first launch)"
 
