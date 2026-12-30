@@ -27,7 +27,6 @@ Core steps:
   jetbrains      The keymap in every JetBrains IDE (skipped without one)
   obsidian       The same shortcuts, and ⇧⇧, in every Obsidian vault (skipped without one)
   ssh            Create an SSH key if there is none (asks for a passphrase)
-  shell          Make zsh the login shell
 
 Optional steps (only when named, e.g. ./setup.sh macos ios):
   claude-fin     A second Claude Code account in ~/.claude-fin, and VSCodium, which
@@ -45,7 +44,7 @@ EOF
 }
 
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
-ALL_STEPS="prerequisites brew ohmyzsh mise claude links firefox jetbrains obsidian ssh shell"
+ALL_STEPS="prerequisites brew ohmyzsh mise claude links firefox jetbrains obsidian ssh"
 OPTIONAL_STEPS="claude-fin macos icons ios work"
 BACKUP_SUFFIX=".backup-$(date +%Y%m%d-%H%M%S)"
 DRY_RUN=0
@@ -463,7 +462,6 @@ step_links() {
         brew_bin="/usr/local/bin/brew"
     fi
     local brew_env="eval \"\$($brew_bin shellenv)\""
-    replace_brew_snapshot "$HOME/.zprofile" "$brew_env"
     ensure_line "$HOME/.zprofile" "brew shellenv" "$brew_env" "Homebrew"
     ensure_line "$HOME/.zprofile" "mise activate" \
         "[[ -o interactive ]] || eval \"\$(mise activate zsh --shims)\"" "mise tools for non-interactive shells and apps (interactive shells get full activation from init.zsh)"
@@ -500,29 +498,6 @@ copy_claude_hook() {
     fi
     run cp "$src" "$dest"
     run chmod 755 "$dest"
-}
-
-# replace_brew_snapshot <file> <eval line>: an earlier setup.sh wrote out the
-# output of `brew shellenv` (to save ~25ms), which goes stale when Homebrew
-# changes it. Put the eval in its place: the lines after it need brew on PATH.
-replace_brew_snapshot() {
-    local file=$1 brew_env=$2
-    if [[ ! -f $file ]] || ! grep -q '^# Homebrew: the output of' "$file"; then
-        return 0
-    fi
-    if is_dry_run; then
-        printf '  %s[dry-run] replace the written-out brew shellenv in %s with: %s%s\n' \
-            "$DIM" "$(pretty "$file")" "$brew_env" "$RESET"
-        return 0
-    fi
-    cp "$file" "$file$BACKUP_SUFFIX"
-    awk -v env="$brew_env" '
-        /^# Homebrew: the output of/ { print "# Homebrew"; print env; skip = 1; next }
-        skip && /^export INFOPATH=/ { skip = 0; next }
-        !skip
-    ' "$file$BACKUP_SUFFIX" >"$file"
-    ok "$(pretty "$file"): written-out brew shellenv replaced by: $brew_env"
-    info "previous $(pretty "$file") saved as $(pretty "$file$BACKUP_SUFFIX")"
 }
 
 # Claude Code rewrites its settings.json (permissions, model…), which a link would
@@ -834,16 +809,6 @@ step_ssh() {
     info "Add it on GitHub (https://github.com/settings/ssh/new), then check with: ssh -T git@github.com"
 }
 
-step_shell() {
-    local shell
-    shell=$(dscl . -read "/Users/$USER" UserShell 2>/dev/null | awk '{print $2}')
-    if [[ $shell == */zsh ]]; then
-        ok "login shell is $shell"
-    else
-        run chsh -s /bin/zsh
-    fi
-}
-
 # --- optional steps ----------------------------------------------------------
 
 # set_default <domain> <key> <type> <value>: `defaults write`, only if different.
@@ -1118,32 +1083,6 @@ step_work() {
     fi
 }
 
-# Tools that the mise.toml files in use provide but that are also installed with Homebrew.
-report_brew_duplicates() {
-    if ! command -v brew >/dev/null 2>&1; then
-        return 0
-    fi
-    local formulae file tool formula duplicates=""
-    formulae=$(brew list --formula -1 2>/dev/null || true)
-    for file in "$HOME"/.config/mise/conf.d/{dotfiles,ios,work}.toml; do
-        [[ -f $file ]] || continue
-        while read -r tool; do
-            formula=${tool##*[:/]} # github:Macchina-CLI/macchina is macchina
-            if [[ $formula == delta ]]; then
-                formula=git-delta # Homebrew's name for it
-            fi
-            if grep -qxF "$formula" <<<"$formulae"; then
-                duplicates="$duplicates $formula"
-            fi
-        done < <(mise_tool_names "$file")
-    done
-    if [[ -n $duplicates ]]; then
-        title "Duplicates"
-        info "Also installed with Homebrew, although mise now provides them:$duplicates"
-        info "mise's copies come first on PATH. To remove Homebrew's: brew uninstall$duplicates"
-    fi
-}
-
 # --- main --------------------------------------------------------------------
 
 main() {
@@ -1181,7 +1120,6 @@ main() {
         "step_$step"
     done
 
-    report_brew_duplicates
     printf '\n%sDone.%s Open a new terminal (or run: exec zsh) to use the changes.\n' "$BOLD" "$RESET"
 }
 
