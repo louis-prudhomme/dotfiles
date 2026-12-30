@@ -3,22 +3,27 @@
 # upgrade: move the repository's mise tools to their latest versions (`Dot upgrade`).
 #
 # Tools are pinned to exact versions in mise.toml, and in ios/ and work/mise.toml
-# when this Mac links them. This writes each tool's latest version into the file,
-# installs it, and leaves the change in the repository for you to review and commit.
+# when this Mac links them. This lists the tools with a newer version and asks before
+# going further; then it writes each version into the file, installs it, and leaves the
+# change in the repository for you to commit.
 # Machine-specific tools (~/.config/mise/config.toml) are left alone.
 #
-# Usage: bin/upgrade [--dry-run] [tool...]   (default: every pinned tool)
+# Usage: bin/upgrade [--dry-run | --yes] [tool...]   (default: every pinned tool)
+#   --dry-run  only list the new versions
+#   --yes      do not ask (needed where there is no terminal to answer in)
 
 set -euo pipefail
 
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 DRY_RUN=0
+YES=0
 ONLY=" "
 for arg in "$@"; do
     case $arg in
         --dry-run) DRY_RUN=1 ;;
+        -y | --yes) YES=1 ;;
         -h | --help)
-            sed -n 's/^# \{0,1\}//p' "$0" | sed -n '3,9p'
+            sed -n 's/^# \{0,1\}//p' "$0" | sed -n '3,13p'
             exit 0
             ;;
         -*)
@@ -44,7 +49,7 @@ for name in ios work; do
 done
 
 # Run mise from / so that no project's mise.toml gets in the way.
-changed=() installs=() overridden=()
+changed=() installs=() overridden=() in_file=() versions=()
 for file in "${files[@]}"; do
     while IFS='=' read -r tool current; do
         if [[ $ONLY != " " && $ONLY != *" $tool "* ]]; then
@@ -61,36 +66,8 @@ for file in "${files[@]}"; do
         printf '  ↑ %s %s → %s\n' "$tool" "$current" "$latest"
         changed+=("$tool")
         installs+=("$tool@$latest")
-        if [[ $DRY_RUN == 1 ]]; then
-            continue
-        fi
-        # Replace the quoted version, keeping the comment where it was when it fits.
-        awk -v tool="$tool" -v version="$latest" '
-            {
-                line = $0
-                key = line
-                sub(/[ \t]*=.*/, "", key)
-                gsub(/"/, "", key)
-                eq = index(line, "=")
-                after = substr(line, eq + 1)
-                # The value is the first quoted string after "=" (the key may be quoted too).
-                if (key == tool && match(after, /"[^"]*"/)) {
-                    head = substr(line, 1, eq) substr(after, 1, RSTART - 1)
-                    tail = substr(after, RSTART + RLENGTH)
-                    gap = tail
-                    sub(/[^ \t].*/, "", gap)
-                    rest = substr(tail, length(gap) + 1)
-                    width = RLENGTH + length(gap)
-                    value = "\"" version "\""
-                    if (rest == "") { print head value; next }
-                    pad = width - length(value)
-                    if (pad < 1) pad = 1
-                    printf "%s%s%*s%s\n", head, value, pad, "", rest
-                    next
-                }
-                print
-            }
-        ' "$file" >"$file.tmp" && mv "$file.tmp" "$file"
+        in_file+=("$file")
+        versions+=("$latest")
     done < <(sed -n 's/^"\{0,1\}\([A-Za-z0-9:\/._-]*\)"\{0,1\} *= *"\([^"]*\)".*/\1=\2/p' "$file")
 done
 
@@ -101,6 +78,51 @@ fi
 if [[ $DRY_RUN == 1 ]]; then
     exit 0
 fi
+
+# Ask before anything is written or run: a new version is code that nobody here has seen.
+if [[ $YES == 0 ]]; then
+    if [[ ! -t 0 ]]; then
+        printf 'upgrade: no terminal to ask in; nothing changed (use --yes to go ahead)\n' >&2
+        exit 1
+    fi
+    read -r -p "Install ${#changed[@]} new version(s)? [y/N] " answer || answer=""
+    if [[ $answer != [yY]* ]]; then
+        printf 'Nothing changed.\n'
+        exit 0
+    fi
+fi
+
+for ((i = 0; i < ${#changed[@]}; i++)); do
+    file=${in_file[i]}
+    # Replace the quoted version, keeping the comment where it was when it fits.
+    awk -v tool="${changed[i]}" -v version="${versions[i]}" '
+        {
+            line = $0
+            key = line
+            sub(/[ \t]*=.*/, "", key)
+            gsub(/"/, "", key)
+            eq = index(line, "=")
+            after = substr(line, eq + 1)
+            # The value is the first quoted string after "=" (the key may be quoted too).
+            if (key == tool && match(after, /"[^"]*"/)) {
+                head = substr(line, 1, eq) substr(after, 1, RSTART - 1)
+                tail = substr(after, RSTART + RLENGTH)
+                gap = tail
+                sub(/[^ \t].*/, "", gap)
+                rest = substr(tail, length(gap) + 1)
+                width = RLENGTH + length(gap)
+                value = "\"" version "\""
+                if (rest == "") { print head value; next }
+                pad = width - length(value)
+                if (pad < 1) pad = 1
+                printf "%s%s%*s%s\n", head, value, pad, "", rest
+                next
+            }
+            print
+        }
+    ' "$file" >"$file.tmp"
+    mv "$file.tmp" "$file"
+done
 
 (cd / && mise install --yes "${installs[@]}")
 
@@ -116,5 +138,5 @@ if [[ ${#overridden[@]} -gt 0 ]]; then
     printf '  ! also set elsewhere, which takes precedence: %s\n' "${overridden[*]}" >&2
 fi
 
-printf '\nReview and commit the new versions:\n'
+printf '\nCommit the new versions:\n'
 git -C "$DOTFILES" --no-pager diff --stat -- '*mise.toml'
