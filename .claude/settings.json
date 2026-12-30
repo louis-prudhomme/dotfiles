@@ -9,9 +9,23 @@
   "sandbox": {
     "filesystem": {
       "denyWrite": [
-        "./claude/hooks",
         "./.githooks",
-        "./bin/check"
+        "./Brewfile",
+        "./aliases",
+        "./bin",
+        "./claude",
+        "./git",
+        "./init.zsh",
+        "./ios",
+        "./jetbrains",
+        "./kitty",
+        "./macos",
+        "./mise.toml",
+        "./obsidian",
+        "./setup.sh",
+        "./ssh",
+        "./vscode",
+        "./work"
       ]
     }
   }

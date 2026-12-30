@@ -89,6 +89,7 @@ Host *
 | `ssh/config` | Shared ssh settings: Keychain passphrases, keys added to the agent on first use. |
 | `kitty/kitty.conf` | kitty settings that differ from the defaults. |
 | `vscode/` | VS Code and VSCodium settings and keybindings. Extensions are listed in the `Brewfile`. `keybindings.json` is generated from the JetBrains keymap (see `jetbrains/`). `vscodium-settings.json` holds the settings VSCodium does not share, and `merge-settings.py` combines both files for it and adapts the paths in them to the Mac. |
+| `.claude/settings.json` | For Claude Code sessions in this repository: their sandboxed commands cannot write the files that your shell, git, the editors or `setup.sh` run, since a planted line would later run outside the sandbox. Claude's Edit tool still can, under the usual permissions. `git switch`, `pull` or `stash` on these files need a terminal of yours. |
 | `claude/` | Claude Code: `settings.json` holds the shared settings (`merge-settings.py` merges them into each account's), and `hooks/notify.sh` shows a notification titled with the project's emoji and name when Claude needs you or has finished. Edit the emoji list at the top of `notify.sh`. |
 | `macos/` | The optional `macos` step: its Brewfile, saved app settings (`prefs/`) and `prefs.py`, which saves and applies them. |
 | `macos/icons/` | The optional `icons` step: the `.icns` files, `reapply-icons.bash` (the app list is at its top), the source of the *Reapply Icons* applet that runs it, and the launch agent's template. |
