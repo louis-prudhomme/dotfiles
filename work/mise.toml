@@ -2,4 +2,4 @@
 # ~/.config/mise/conf.d/work.toml. Exact versions: `Dot upgrade` moves them to the latest.
 
 [tools]
-glab = "1.92.1" # GitLab CLI
+glab = "1.141.0" # GitLab CLI
