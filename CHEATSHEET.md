@@ -30,7 +30,7 @@
 
 `Dot`
 
-- Move the pinned mise tools to their latest versions in the repository (then commit the diff):
+- Move the pinned mise tools to their latest versions in the repository (asks first; then commit the diff):
 
 `Dot upgrade`, `Dot upgrade {{fzf}}`
 
@@ -74,7 +74,7 @@
 
 `du -d {{2}}`
 
-- Swap the names of two files or folders:
+- Swap the names of two files:
 
 `swap {{a}} {{b}}`
 
@@ -326,9 +326,9 @@
 
 `Swf`, `Swl`
 
-- ⚠️ Delete DerivedData, SwiftPM caches and ./Package.resolved:
+- ⚠️ Delete DerivedData, SwiftPM caches and ./Package.resolved; also the package fingerprints, when SwiftPM refuses a re-tagged package:
 
-`NukePM`
+`NukePM`, `NukePM --fingerprints`
 
 - List, install and switch Xcode versions:
 

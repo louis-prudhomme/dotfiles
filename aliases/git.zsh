@@ -123,7 +123,10 @@ function Gpta {
         print -u2 "Gpta: patch '$1' not found (see Gptl)"
         return 1
     fi
-    git apply "$file" && print "Applied $file"
+    # From the root: git apply silently skips the files outside the current directory.
+    local top
+    top=$(git rev-parse --show-toplevel) || return
+    git -C "$top" apply "${file:A}" && print "Applied $file"
 }
 
 # --- cherry-pick
@@ -161,6 +164,9 @@ function Gsrz {
 }
 
 # --- undo (destructive: these discard work)
+# Grs takes no path: `Grs a` still resets the whole repository, and only the clean is
+# limited to a. oh-my-zsh's `grs a` (git restore) is the one that restores a single file;
+# it is one Shift key away, but never used here, so the names can stay this close.
 alias Grs="git reset --hard && git clean -df"
 alias Guns="git restore --staged"
 

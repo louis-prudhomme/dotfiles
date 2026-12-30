@@ -251,7 +251,7 @@ function rand {
     print -r -- "${@[RANDOM % $# + 1]}"
 }
 
-# swap <a> <b> — Swap the names of two files or directories
+# swap <a> <b> — Swap the names of two files (folders are refused)
 function swap {
     if (( $# != 2 )); then
         print -u2 "usage: swap <a> <b>"
@@ -259,8 +259,11 @@ function swap {
     fi
     local f
     for f in "$1" "$2"; do
-        if [[ ! -e $f ]]; then
-            print -u2 "swap: $f: no such file or directory"
+        if [[ -d $f ]]; then
+            print -u2 "swap: $f is a folder; only files can be swapped"
+            return 1
+        elif [[ ! -f $f ]]; then
+            print -u2 "swap: $f: no such file"
             return 1
         fi
     done
@@ -271,7 +274,12 @@ function swap {
         mv -- "$tmp" "$1"
         return 1
     fi
-    mv -- "$tmp" "$2"
+    if ! mv -- "$tmp" "$2"; then
+        # Undo the second move, then the first.
+        mv -- "$1" "$2" && mv -- "$tmp" "$1" ||
+            print -u2 "swap: could not undo; the original $1 is now $tmp"
+        return 1
+    fi
 }
 
 # Rseq — Rename the files in the current directory to 1.ext, 2.ext… (zero-padded, alphabetical order)

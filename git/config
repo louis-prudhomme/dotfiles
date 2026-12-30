@@ -30,12 +30,18 @@
 [push]
 	autoSetupRemote = true
 
+[user]
+	# Refuse to commit without a name and an email, rather than make them up from the
+	# account and host names. Both are set in ~/.gitconfig (setup.sh asks for them).
+	useConfigOnly = true
+
 [init]
 	defaultBranch = main
 
 [alias]
 	# Fold staged changes into a past commit chosen with fzf, then rewrite history up to it.
 	# Usage: stage changes (git add -p), run `git autofixup`, pick the commit. Esc cancels.
+	# --rebase-merges keeps the merge commits on the way, which a plain rebase flattens.
 	# Based on https://www.theodo.com/blog/how-to-become-a-master-of-git-amends-on-any-past-commit
 	autofixup = "!f() { \
 		if git diff --cached --quiet; then echo 'autofixup: nothing staged' >&2; return 1; fi; \
@@ -43,5 +49,5 @@
 		[ -n \"$commit\" ] || return 1; \
 		base=$(git rev-parse --quiet --verify \"$commit^\") || base=--root; \
 		git commit --quiet --fixup=\"$commit\" && \
-		GIT_SEQUENCE_EDITOR=: git rebase --quiet --autostash --autosquash --interactive $base; \
+		GIT_SEQUENCE_EDITOR=: git rebase --quiet --autostash --autosquash --rebase-merges --interactive $base; \
 	}; f"

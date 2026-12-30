@@ -27,4 +27,24 @@ function Swl {
     _ios_on_changed_swift swiftlint --quiet
 }
 
-alias NukePM="rm -rf ~/Library/Developer/Xcode/DerivedData/ ~/Library/Caches/org.swift.swiftpm ~/Library/org.swift.swiftpm Package.resolved"
+# NukePM [--fingerprints] — Delete DerivedData, SwiftPM's caches and ./Package.resolved
+# SwiftPM's record of package fingerprints is kept: it is what notices that a version you
+# already used has changed since. --fingerprints deletes it too, for when a package was
+# re-tagged on purpose and SwiftPM refuses it.
+unalias NukePM 2>/dev/null # was an alias: Reload in an older shell would keep it
+function NukePM {
+    local -a targets=(
+        "$HOME/Library/Developer/Xcode/DerivedData"
+        "$HOME/Library/Caches/org.swift.swiftpm"
+        Package.resolved
+    )
+    case ${1-} in
+        '') ;;
+        --fingerprints) targets+=("$HOME/Library/org.swift.swiftpm/security/fingerprints") ;;
+        *)
+            print -u2 "usage: NukePM [--fingerprints]"
+            return 1
+            ;;
+    esac
+    command rm -rf -- "${targets[@]}"
+}
