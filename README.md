@@ -201,3 +201,16 @@ Files use the `.zsh` extension so editors treat them as zsh. This also stops She
 - Obsidian loads the Double Shift plugin only in vaults where community plugins are on, which each vault asks once (Settings › Community plugins).
 - About 390 JetBrains shortcuts have no VS Code equivalent and are left out (Android deploy and emulator, Studio Bot, the database console, bookmarks, the tuist external tools…); `jetbrains/keymap-to-vscode.py --verbose` lists them. Back and Forward only have the mouse's side buttons, as in the JetBrains keymap.
 - Open VSX, where VSCodium gets extensions, does not have Live Share or `devneonix.open-gitlens`: `./setup.sh brew` warns about them.
+
+## Licence
+
+[MIT](LICENSE), except the icons in [`macos/icons`](macos/icons). They belong to their authors, who shared them on [macOSicons](https://macosicons.com) for [personal use](https://macosicons.com/terms):
+
+| File | Icon | Author |
+|---|---|---|
+| `firefox.icns` | [Firefox](https://macosicons.com/icon/tkGkjRC6oi) | [jumpmanfr](https://macosicons.com/u/jumpmanfr) |
+| `kitty.icns` | [Kitty](https://macosicons.com/icon/W5DzSU5Q5H) | [idfkwhyy](https://macosicons.com/u/idfkwhyy) |
+| `vscode.icns` | [VS Code 27](https://macosicons.com/icon/nqDABbHNFy) | [zamany!](https://macosicons.com/u/zamany!) |
+| `vscodium.icns` | [VSCodium (Liquid Glass)](https://macosicons.com/icon/aJKPBYkfPr) | [koi](https://macosicons.com/u/koi) |
+
+The names and logos of these apps are trademarks of their owners, who do not endorse this repository. If one of these icons is yours and you want it removed, open an issue.
