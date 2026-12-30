@@ -16,20 +16,20 @@ git clone https://github.com/louis-prudhomme/dotfiles.git ~/Documents/dotfiles
 - `./setup.sh --dry-run` shows what would change.
 - `./setup.sh mise links` runs only those steps.
 - `./setup.sh --help` lists the steps.
+- A step that fails does not stop the next ones; the failed steps are listed at the end.
 
 | Step | What it does |
 |---|---|
 | `prerequisites` | Installs the Xcode Command Line Tools and Homebrew. |
+| `claude` | Puts Claude Code's default account in `~/.claude-default`, for VS Code and the terminal. An existing `~/.claude` is moved there, with its history and settings: quit Claude Code, VS Code and VSCodium first (the step is skipped while they run), and sign in again afterwards. See [Claude Code accounts](#claude-code-accounts). |
+| `links` | Connects the configs below to your home folder, asks for your git name and email if they are not set (git refuses to commit without them), and turns on this repository's pre-commit hook (`bin/check`). |
 | `brew` | Installs the [`Brewfile`](Brewfile): git (plus the rebase editor your `~/.gitconfig` uses), zsh autosuggestions and syntax highlighting, ffmpeg, mise, mpv, terminal-notifier, kitty, VS Code with its extensions, and Fira Code. Apps installed by hand are taken over by Homebrew. |
 | `ohmyzsh` | Installs oh-my-zsh. |
 | `mise` | Installs the command-line tools in [`mise.toml`](mise.toml): bat, Claude Code, delta, dust, eza, fd, fzf, jq, macchina, ruff, shellcheck, shfmt and yt-dlp. |
-| `claude` | Puts Claude Code's default account in `~/.claude-default`, for VS Code and the terminal. An existing `~/.claude` is moved there, with its history and settings: quit Claude Code, VS Code and VSCodium first (the step is skipped while they run), and sign in again afterwards. See [Claude Code accounts](#claude-code-accounts). |
-| `links` | Connects the configs below to your home folder, and turns on this repository's pre-commit hook (`bin/check`). |
 | `firefox` | If Firefox (any edition) is installed, links [`chrome/userChrome.css`](chrome/userChrome.css) into every profile and turns on the preference that loads it (through each profile's `user.js`). Restart Firefox to apply. If macOS blocks access to Firefox's profiles, allow your terminal when asked (or give it Full Disk Access), then run `./setup.sh firefox`. |
 | `jetbrains` | Copies the keymap in [`jetbrains/keymaps`](jetbrains/keymaps) into every JetBrains IDE and Android Studio version that has been opened once. A keymap with changes that are not in the repository is left alone, with a warning. Restart the IDE, then choose the keymap in Settings › Keymap. |
 | `obsidian` | Adds the hotkeys in [`obsidian/hotkeys.json`](obsidian/hotkeys.json) and the Double Shift plugin to every vault Obsidian has opened. The vault's other hotkeys stay. Reopen the vaults to load the plugin. |
 | `ssh` | Creates `~/.ssh/id_ed25519` if the machine has no SSH key. It asks for a passphrase (remembered by the Keychain) and copies the public key to the clipboard, ready to add on GitHub. |
-| `shell` | Makes zsh the login shell. |
 | `claude-fin` *(optional)* | Creates a second Claude Code account in `~/.claude-fin` and installs [VSCodium](claude/Brewfile), which uses it, with VS Code's extensions, settings and shortcuts. Later runs of the core steps keep both up to date. |
 | `macos` *(optional)* | Sets system preferences: key repeat, Finder (extensions, hidden files, list view), Dock (auto-hide, no recent apps, icon size) and a `~/Pictures/Screenshots` folder. Installs [Maccy, Amethyst and AltTab](macos/Brewfile), applies the saved Amethyst and AltTab settings, and opens all three at login. Then runs the `icons` step. |
 | `icons` *(optional)* | Gives VS Code, VSCodium, Firefox Developer Edition and kitty the icons in [`macos/icons`](macos/icons), and keeps them: app updates restore the original icon, so a launch agent sets them again whenever `/Applications` changes, and every hour. The first time, it asks you to allow *Reapply Icons* under App Management (see [Known gaps](#known-gaps)). Log: `~/Library/Logs/reapply-icons.log`. |
@@ -42,7 +42,7 @@ The `links` step never overwrites a file. It saves the existing one as `<file>.b
 |---|---|
 | `~/.zshrc` | Keeps your machine-specific settings, and gets `source …/init.zsh` added |
 | `~/.zprofile` | Gets Homebrew (`eval "$(brew shellenv)"`) and mise shims added, so apps such as VS Code also find the tools |
-| `~/.gitconfig` | Keeps identity, signing and work hosts, and gets an `[include]` of [`git/config`](git/config) added at the top |
+| `~/.gitconfig` | Keeps identity (your name and email are added if missing), signing and work hosts, and gets an `[include]` of [`git/config`](git/config) added at the top |
 | `~/.config/git/ignore` | Symlink to [`git/ignore`](git/ignore) |
 | `~/.ssh/config` | Keeps your hosts and keys, and gets an `Include` of [`ssh/config`](ssh/config) added at the top. Keys are then added to the agent on first use, with passphrases from the Keychain. |
 | `~/.config/kitty/kitty.conf` | Symlink to [`kitty/kitty.conf`](kitty/kitty.conf) |
@@ -68,10 +68,11 @@ Host *
 | Path | Purpose |
 |---|---|
 | `setup.sh` | Installs and links everything (see above). |
-| `bin/upgrade` | `Dot upgrade`: writes the latest version of each tool into `mise.toml` (and `ios/`, `work/` when linked), installs it, and leaves the diff to commit. Tools that this Mac's own `~/.config/mise/config.toml` also sets are reported, since that file takes precedence. |
+| `bin/upgrade` | `Dot upgrade`: lists the tools with a newer version and asks before going on, then writes each version into `mise.toml` (and `ios/`, `work/` when linked), installs it, and leaves the diff to commit. Tools that this Mac's own `~/.config/mise/config.toml` also sets are reported, since that file takes precedence. |
 | `bin/check` | `Dot check`: shellcheck and shfmt on sh/bash files, `zsh -n`, ruff on Python files (rules in `ruff.toml`), Python and JSON syntax, and a check that `CHEATSHEET.md` covers every alias and function in `aliases/` (and names no command that is gone). `.githooks/pre-commit` runs it on the staged files; `git commit --no-verify` skips it. |
 | `bin/clip` | `Vidclip`: finds a passage of a YouTube video in its automatic captions, lets you adjust it in mpv, and saves it in `~/Movies/reactions`, with the quote, URL and times in `library.jsonl`. The videos stay in `~/Library/Caches/clip` until no clip has used them for 30 days, so the next clip of the same one downloads nothing; `Vidclip --clear-cache` deletes them. |
-| `.github/workflows/` | GitHub Actions. `check.yml` runs `bin/check` on Linux, on every push. `setup.yml` does a dry run of every `setup.sh` step on a clean Mac, then installs the core ones for real (except `ssh` and `shell`, which need answers), only when a file the script reads changes (macOS minutes are expensive); start it by hand from the Actions tab. |
+| `.github/workflows/` | GitHub Actions. `check.yml` runs `bin/check` and `tests/` on Linux, on every push. `setup.yml` does a dry run of every `setup.sh` step on a clean Mac, then installs the core ones for real (except `ssh`, which asks for a passphrase), only when a file that the script or a new shell reads changes (macOS minutes are expensive); start it by hand from the Actions tab. |
+| `tests/` | `zsh -f tests/commands.zsh` loads `init.zsh` in a bare shell and tests the commands that once lost or misreported work; `/bin/bash tests/setup.bash` tests the parts of `setup.sh` that once reported success wrongly. |
 | `CHEATSHEET.md` | tl;dr-style cheat sheet: every command of this setup and the shortcuts of its apps. The only place they are documented; `Help` and `Tip` read it. |
 | `Brewfile` | Homebrew formulae, apps and fonts. |
 | `mise.toml` | Command-line tools, at exact versions. `Dot upgrade` moves them to the latest; commit the diff. |
@@ -125,7 +126,7 @@ Everything is documented in the tl;dr-style [cheat sheet](CHEATSHEET.md): the co
 The commands check their arguments, print a usage line on misuse, and fail cleanly when a tool is missing.
 Commands that destroy work have their own cheat sheet entry, starting with ⚠️ (`Grs`, `Gnuk`, `Gshc`, `NukePM`).
 
-**git autofixup.** Stage a change, run `git autofixup` (or `Gix [path]` to stage and run it in one go), then pick the commit the change belongs to.
+**git autofixup.** Stage a change, run `git autofixup` (or `Gix [path]` to stage and run it in one go), then pick the commit the change belongs to. Merge commits are kept.
 The change is folded into that commit and history is rewritten up to it. Unstaged work is set aside and restored.
 It comes from [this article](https://www.theodo.com/blog/how-to-become-a-master-of-git-amends-on-any-past-commit), made safe to cancel and able to target the first commit.
 

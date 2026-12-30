@@ -15,14 +15,15 @@ Usage: ./setup.sh [--dry-run] [step...]
 
 Core steps:
   prerequisites  Xcode Command Line Tools and Homebrew
+  claude         Claude Code's default account in ~/.claude-default (moves ~/.claude
+                 there), used by VS Code and the terminal
+  links          ~/.zshrc, ~/.zprofile, git, ssh, kitty, VS Code, Claude Code and
+                 mise configuration, your git name and email if they are not set, and
+                 this repository's pre-commit hook
   brew           Brewfile: git, zsh plugins, ffmpeg, mise, mpv, terminal-notifier, kitty,
                  VS Code with its extensions, Fira Code
   ohmyzsh        oh-my-zsh
   mise           Command-line tools from mise.toml (delta, fd, fzf, eza, bat, jq…)
-  claude         Claude Code's default account in ~/.claude-default (moves ~/.claude
-                 there), used by VS Code and the terminal
-  links          ~/.zshrc, ~/.zprofile, git, ssh, kitty, VS Code, Claude Code and
-                 mise configuration, and this repository's pre-commit hook
   firefox        userChrome.css in every Firefox profile (skipped without Firefox)
   jetbrains      The keymap in every JetBrains IDE (skipped without one)
   obsidian       The same shortcuts, and ⇧⇧, in every Obsidian vault (skipped without one)
@@ -39,12 +40,17 @@ Optional steps (only when named, e.g. ./setup.sh macos ios):
   ios            xcodes, Xcode, swiftformat, swiftlint, xcbeautify
   work           Work Mac tools: smimesign (X.509 commit signing), glab
 
+A step that fails does not stop the next ones (except prerequisites, which they all
+need); the failed steps are listed at the end.
+
 Files that would be replaced are first saved as <file>.backup-<date>.
 EOF
 }
 
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
-ALL_STEPS="prerequisites brew ohmyzsh mise claude links firefox jetbrains obsidian ssh"
+# claude and links come before the downloads, so that one that fails cannot keep the
+# configuration from being installed.
+ALL_STEPS="prerequisites claude links brew ohmyzsh mise firefox jetbrains obsidian ssh"
 OPTIONAL_STEPS="claude-fin macos icons ios work"
 BACKUP_SUFFIX=".backup-$(date +%Y%m%d-%H%M%S)"
 DRY_RUN=0
@@ -134,16 +140,27 @@ link_file() {
     run ln -s "$src" "$dest"
 }
 
+# find_line <file> <text> [<comment prefix>]: print the first line of <file> that
+# contains <text> and is not a comment, or nothing.
+find_line() {
+    [[ -f $1 ]] || return 0
+    TEXT=$2 PREFIX=${3:-#} awk '
+        { code = $0; sub(/^[ \t]+/, "", code) }
+        index(code, ENVIRON["PREFIX"]) != 1 && index(code, ENVIRON["TEXT"]) { print; exit }
+    ' "$1"
+}
+
 # ensure_line <file> <text to look for> <line> <comment> [<comment prefix>]:
 # append <line> (or several lines), preceded by "# <comment>" (or another
-# prefix), unless <file> already contains <text to look for>.
+# prefix), unless a line of <file> that is not a comment contains <text to look for>.
 ensure_line() {
-    local file=$1 marker=$2 line=$3 comment=$4 prefix=${5:-#}
+    local file=$1 marker=$2 line=$3 comment=$4 prefix=${5:-#} present
     # Messages show only the first line of a multi-line block.
     local shown=${line%%$'\n'*}
     [[ $shown == "$line" ]] || shown+=" …"
-    if [[ -f $file ]] && grep -qF -- "$marker" "$file"; then
-        ok "$(pretty "$file") already has: $shown"
+    present=$(find_line "$file" "$marker" "$prefix")
+    if [[ -n $present ]]; then
+        ok "$(pretty "$file") already has: $present"
         return 0
     fi
     if is_dry_run; then
@@ -454,9 +471,18 @@ step_links() {
     # zsh: interactive shells load init.zsh; login shells (and the apps that read
     # their environment, like VS Code) get Homebrew and mise's tools on PATH.
     local home_dotfiles="${DOTFILES/#$HOME/\$HOME}"
-    ensure_line "$HOME/.zshrc" "init.zsh" \
-        "source \"$home_dotfiles/init.zsh\"" \
-        "Shared shell configuration: $home_dotfiles (machine-specific settings stay in this file)"
+    if zshrc_loads_dotfiles; then
+        ok "$(pretty "$HOME/.zshrc") loads $(pretty "$DOTFILES/init.zsh")"
+    else
+        local other
+        other=$(find_line "$HOME/.zshrc" "/init.zsh")
+        if [[ -n $other ]]; then
+            warn "$(pretty "$HOME/.zshrc") also loads another init.zsh; remove this line if it is an old copy of these dotfiles: $other"
+        fi
+        ensure_line "$HOME/.zshrc" "$home_dotfiles/init.zsh" \
+            "source \"$home_dotfiles/init.zsh\"" \
+            "Shared shell configuration: $home_dotfiles (machine-specific settings stay in this file)"
+    fi
     local brew_bin="/opt/homebrew/bin/brew"
     if [[ ! -x $brew_bin ]]; then
         brew_bin="/usr/local/bin/brew"
@@ -467,6 +493,7 @@ step_links() {
         "[[ -o interactive ]] || eval \"\$(mise activate zsh --shims)\"" "mise tools for non-interactive shells and apps (interactive shells get full activation from init.zsh)"
 
     link_git_config
+    set_git_identity
     enable_git_hooks
     link_file "$DOTFILES/git/ignore" "$HOME/.config/git/ignore"
     link_ssh_config
@@ -475,6 +502,27 @@ step_links() {
     local vscode="$HOME/Library/Application Support/Code/User"
     link_file "$DOTFILES/vscode/keybindings.json" "$vscode/keybindings.json"
     connect_claude
+}
+
+# zshrc_loads_dotfiles: whether ~/.zshrc sources this repository's init.zsh, however the
+# line writes its path: in full, or with ~, $HOME or a DOTFILES set earlier in the file.
+zshrc_loads_dotfiles() {
+    local line dotfiles=""
+    [[ -f $HOME/.zshrc ]] || return 1
+    while IFS= read -r line || [[ -n $line ]]; do
+        line=${line#"${line%%[![:space:]]*}"}
+        line=${line//\"/}
+        line=${line//\$\{HOME\}/$HOME}
+        line=${line//\$HOME/$HOME}
+        line=${line//\~\//$HOME/}
+        line=${line//\$\{DOTFILES\}/$dotfiles}
+        line=${line//\$DOTFILES/$dotfiles}
+        case $line in
+            DOTFILES=* | "export DOTFILES="*) dotfiles=${line#*DOTFILES=} ;;
+            "source $DOTFILES/init.zsh"* | ". $DOTFILES/init.zsh"*) return 0 ;;
+        esac
+    done <"$HOME/.zshrc"
+    return 1
 }
 
 # copy_claude_hook <src> <dest>: a copy, not a link. Claude Code runs hooks outside
@@ -657,6 +705,33 @@ link_git_config() {
             warn "$(pretty "$gitconfig") sets core.excludesFile = $excludes, so $(pretty "$HOME/.config/git/ignore") is not used"
         fi
     fi
+}
+
+# git/config makes git refuse to commit without a name and an email: ask for the
+# missing ones, and save them in ~/.gitconfig.
+set_git_identity() {
+    require git || return 0
+    local key label answer
+    for key in user.name user.email; do
+        if [[ -n $(git config --global --includes --get "$key" || true) ]]; then
+            ok "git $key is set"
+            continue
+        fi
+        label=${key#user.}
+        if is_dry_run; then
+            printf '  %s[dry-run] ask for your git %s%s\n' "$DIM" "$label" "$RESET"
+            continue
+        fi
+        answer=""
+        if [[ -t 0 ]]; then
+            read -r -p "  Your $label for git commits (Enter to skip): " answer || true
+        fi
+        if [[ -n $answer ]]; then
+            run git config --global "$key" "$answer"
+        else
+            warn "git has no $label and will refuse to commit; set it with: git config --global $key \"…\""
+        fi
+    done
 }
 
 # The repository's pre-commit hook (.githooks: bin/check on the staged files).
@@ -937,8 +1012,10 @@ step_icons() {
         ok "$(pretty "$applet") is built"
     fi
 
-    if install_launch_agent "$src/$label.plist" "$applet/Contents/MacOS/applet" \
-        "$HOME/Library/Logs/reapply-icons.log" && [[ $copied == 1 || $build == 1 ]]; then
+    local loaded=1
+    install_launch_agent "$src/$label.plist" "$applet/Contents/MacOS/applet" \
+        "$HOME/Library/Logs/reapply-icons.log" || loaded=0
+    if [[ $loaded == 1 ]] && [[ $copied == 1 || $build == 1 ]]; then
         # Apply changed icons now rather than at the next app update.
         run launchctl kickstart "gui/$(id -u)/$label"
     fi
@@ -951,12 +1028,14 @@ step_icons() {
             open "x-apple.systempreferences:com.apple.preference.security?Privacy_AppBundles" || true
         fi
     fi
+    [[ $loaded == 1 ]]
 }
 
 # install_launch_agent <template> <program> <log>: install the template as
 # ~/Library/LaunchAgents/<its name>, running <program> and writing to <log>, and
 # load it. The agent's file belongs to this step: it is replaced, not backed up
 # (a backup in LaunchAgents would load as a second agent with the same label).
+# Callers test the result, which turns `set -e` off in here: check each command.
 install_launch_agent() {
     local template=$1 program=$2 log=$3
     local name label dest content
@@ -976,11 +1055,21 @@ install_launch_agent() {
         printf '  %s[dry-run] install and load %s%s\n' "$DIM" "$(pretty "$dest")" "$RESET"
         return 0
     fi
-    run mkdir -p "$(dirname "$dest")"
-    printf '%s\n' "$content" >"$dest"
+    run mkdir -p "$(dirname "$dest")" || return 1
+    printf '%s\n' "$content" >"$dest" || return 1
     # Unload any earlier version first; bootstrap fails on a loaded label.
     launchctl bootout "gui/$(id -u)/$label" >/dev/null 2>&1 || true
-    run launchctl bootstrap "gui/$(id -u)" "$dest"
+    # The earlier version may take a moment to stop, and loading fails until it has.
+    local try
+    for try in 1 2 3; do
+        if run launchctl bootstrap "gui/$(id -u)" "$dest"; then
+            break
+        elif [[ $try == 3 ]]; then
+            warn "could not load the launch agent $label; try again with: ./setup.sh icons"
+            return 1
+        fi
+        sleep 1
+    done
     ok "launch agent $label is installed (log: $(pretty "$log"))"
 }
 
@@ -1114,13 +1203,36 @@ main() {
     # Homebrew may already be installed without being on this script's PATH.
     load_brew || true
 
-    local step
+    local step status failed=""
+    trap 'exit 130' INT # Ctrl-C stops everything, not just the current step
     for step in $steps; do
         title "$step"
-        "step_$step"
+        # In a subshell, so that a failure ends this step only. The status is read
+        # afterwards because bash ignores `set -e` in anything followed by || or &&.
+        set +e
+        (
+            set -e
+            "step_$step"
+        )
+        status=$?
+        set -e
+        if [[ $status -ne 0 ]]; then
+            [[ $step != prerequisites ]] || exit "$status"
+            warn "the $step step failed"
+            failed="$failed $step"
+        fi
+        # PATH changes stay in the subshell: find the Homebrew that prerequisites installed.
+        load_brew || true
     done
 
+    if [[ -n $failed ]]; then
+        printf '\n'
+        die "these steps failed (see above):$failed. Run them again with: ./setup.sh$failed"
+    fi
     printf '\n%sDone.%s Open a new terminal (or run: exec zsh) to use the changes.\n' "$BOLD" "$RESET"
 }
 
-main "$@"
+# Only when run, not when sourced (tests/setup.bash tests the functions).
+if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
+    main "$@"
+fi
