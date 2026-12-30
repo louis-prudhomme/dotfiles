@@ -52,7 +52,8 @@
     ],
     "ask": [
       "Bash(git reset --hard*)",
-      "Bash(git clean -f*)",
+      "Bash(git clean*)",
+      "Bash(git -C * clean *)",
       "Bash(git branch -D*)",
       "Bash(git checkout -- *)",
       "Bash(git restore *)",
