@@ -250,9 +250,13 @@
 
 `yt-dlp -F {{url}}`, `yt-dlp -f {{format_id}} {{url}}`
 
-- Cut a clip out of a YouTube video by what is said in it, from the first words to the last (one line without them), into `~/Movies/reactions` (create it first: `mkdir -p ~/Movies/reactions`). mpv loops it first: ←/→ move the start, ↓/↑ the end, `i`/`o` set them here, Enter saves, `q` cancels. The video is kept for 30 days, so its next clip starts at once:
+- Cut a clip out of a YouTube video by what is said in it, from the first words to the last (one line without them), into `~/Movies/vidclip`. mpv loops it first: ←/→ move the start, ↓/↑ the end (with Shift: half as far), `i`/`o` set them here, Enter saves, `q` cancels. The video is kept for 30 days, so its next clip starts at once:
 
 `Vidclip "{{url}}" "{{first words}}" "{{last words}}"`, `Vidclip --lang {{en}} "{{url}}" "{{words}}"`
+
+- The same without any question nor mpv, taking the best match / with a wider clip than 480 px:
+
+`Vidclip --yes "{{url}}" "{{words}}"`, `Vidclip --width {{720}} "{{url}}" "{{words}}"`
 
 - Delete the videos `Vidclip` keeps in its cache (not the clips):
 

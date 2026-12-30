@@ -80,7 +80,7 @@ function Vidconv {
 }
 
 # Vidclip <url> "<first words>" ["<last words>"] — Cut a clip out of a YouTube video by what is said in it
-# Saved in ~/Movies/reactions, which has to exist. Options (--lang, --name, --max, --dir, --clear-cache): Vidclip --help
+# Saved in ~/Movies/vidclip. Options (--lang, --name, --max, --width, --dir, --yes, --clear-cache): Vidclip --help
 function Vidclip {
     vidclip "$@"
 }
