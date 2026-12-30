@@ -25,7 +25,7 @@ git clone https://github.com/louis-prudhomme/dotfiles.git ~/Documents/dotfiles
 | `links` | Connects the configs below to your home folder, asks for your git name and email if they are not set (git refuses to commit without them), and turns on this repository's pre-commit hook (`bin/check`). |
 | `brew` | Installs the [`Brewfile`](Brewfile): git (plus the rebase editor your `~/.gitconfig` uses), zsh autosuggestions and syntax highlighting, ffmpeg, mise, mpv, terminal-notifier, kitty, VS Code with its extensions, and Fira Code. Apps installed by hand are taken over by Homebrew. |
 | `ohmyzsh` | Installs oh-my-zsh. |
-| `mise` | Installs the command-line tools in [`mise.toml`](mise.toml): bat, Claude Code, delta, dust, eza, fd, fzf, jq, macchina, ruff, shellcheck, shfmt and yt-dlp. |
+| `mise` | Installs the command-line tools in [`mise.toml`](mise.toml): bat, Claude Code, delta, dust, eza, fd, fzf, jq, macchina, ruff, shellcheck, shfmt, vidclip and yt-dlp. |
 | `firefox` | If Firefox (any edition) is installed, links [`chrome/userChrome.css`](chrome/userChrome.css) into every profile and turns on the preference that loads it (through each profile's `user.js`). Restart Firefox to apply. If macOS blocks access to Firefox's profiles, allow your terminal when asked (or give it Full Disk Access), then run `./setup.sh firefox`. |
 | `jetbrains` | Copies the keymap in [`jetbrains/keymaps`](jetbrains/keymaps) into every JetBrains IDE and Android Studio version that has been opened once. A keymap with changes that are not in the repository is left alone, with a warning. Restart the IDE, then choose the keymap in Settings › Keymap. |
 | `obsidian` | Adds the hotkeys in [`obsidian/hotkeys.json`](obsidian/hotkeys.json) and the Double Shift plugin to every vault Obsidian has opened. The vault's other hotkeys stay. Reopen the vaults to load the plugin. |
@@ -70,7 +70,6 @@ Host *
 | `setup.sh` | Installs and links everything (see above). |
 | `bin/upgrade` | `Dot upgrade`: lists the tools with a newer version and asks before going on, then writes each version into `mise.toml` (and `ios/`, `work/` when linked), installs it, and leaves the diff to commit. Tools that this Mac's own `~/.config/mise/config.toml` also sets are reported, since that file takes precedence. |
 | `bin/check` | `Dot check`: shellcheck and shfmt on sh/bash files, `zsh -n`, ruff on Python files (rules in `ruff.toml`), Python and JSON syntax, and a check that `CHEATSHEET.md` covers every alias and function in `aliases/` (and names no command that is gone). `.githooks/pre-commit` runs it on the staged files; `git commit --no-verify` skips it. |
-| `bin/clip` | `Vidclip`: finds a passage of a YouTube video in its automatic captions, lets you adjust it in mpv, and saves it in `~/Movies/reactions`, with the quote, URL and times in `library.jsonl`. The videos stay in `~/Library/Caches/clip` until no clip has used them for 30 days, so the next clip of the same one downloads nothing; `Vidclip --clear-cache` deletes them. |
 | `.github/workflows/` | GitHub Actions. `check.yml` runs `bin/check` and `tests/` on Linux, on every push. `setup.yml` does a dry run of every `setup.sh` step on a clean Mac, then installs the core ones for real (except `ssh`, which asks for a passphrase), only when a file that the script or a new shell reads changes (macOS minutes are expensive); start it by hand from the Actions tab. |
 | `tests/` | `zsh -f tests/commands.zsh` loads `init.zsh` in a bare shell and tests the commands that once lost or misreported work; `/bin/bash tests/setup.bash` tests the parts of `setup.sh` that once reported success wrongly. |
 | `CHEATSHEET.md` | tl;dr-style cheat sheet: every command of this setup and the shortcuts of its apps. The only place they are documented; `Help` and `Tip` read it. |
@@ -79,7 +78,7 @@ Host *
 | `init.zsh` | Shell entry point. In order, it activates mise, loads oh-my-zsh with the robbyrussell theme, sets up fzf key bindings (ctrl-r, ctrl-t, alt-c) and loads the alias files. New kitty shells open with the macchina banner (`Clean`). |
 | `aliases/git.zsh` | Git shortcuts, all starting with `G` (`Gbr`, `Gyeet`, `Gsr`, `Gix`…). |
 | `aliases/util.zsh` | Shell housekeeping (`Help`, `Tip`, `Clean`, `Reload`, `Dot`, `Dot upgrade`, `Dot check`, `Dot status`), shell-script tooling (`Shf`, `Shc`) and file utilities (`swap`, `Rseq`, `rand`). |
-| `aliases/video.zsh` | ffmpeg helpers (`Vidzip`, `Vidextr`, `Vidmute`, `Vidaudio`, `Vidconv`), and `Vidclip`, which runs `bin/clip`. |
+| `aliases/video.zsh` | ffmpeg helpers (`Vidzip`, `Vidextr`, `Vidmute`, `Vidaudio`, `Vidconv`), and `Vidclip`, which cuts clips out of YouTube videos with [vidclip](https://github.com/louis-prudhomme/vidclip). |
 | `aliases/nikon.zsh` | Copies the JPGs off the Nikon's SD card (`Nikcopy`), empties it (`Nikwipe`) and ejects it (`Nikeject`), or all three in a row (`Nikflow`). `Nikclear` empties the folder they were copied to. |
 | `aliases/search.zsh` | fd setup for fzf, and a `find` that also shows the fd equivalent. |
 | `aliases/rust.zsh` | Replaces `ls`, `cat` and `du` with `eza`, `bat` and `dust` when they are installed. |

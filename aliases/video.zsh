@@ -1,5 +1,5 @@
 # video.zsh: ffmpeg helpers. Each writes a new file next to the input and never overwrites.
-# Vidclip cuts clips out of YouTube videos instead (bin/clip).
+# Vidclip cuts clips out of YouTube videos instead (github.com/louis-prudhomme/vidclip).
 
 # _vid_run <input> <output> <ffmpeg args...>
 # Checks ffmpeg and the files, runs ffmpeg showing only errors, then reports the result.
@@ -80,7 +80,7 @@ function Vidconv {
 }
 
 # Vidclip <url> "<first words>" ["<last words>"] — Cut a clip out of a YouTube video by what is said in it
-# Saved in ~/Movies/reactions. Options (--lang, --name, --max, --dir, --clear-cache): Vidclip --help
+# Saved in ~/Movies/reactions, which has to exist. Options (--lang, --name, --max, --dir, --clear-cache): Vidclip --help
 function Vidclip {
-    "$DOTFILES/bin/clip" "$@"
+    vidclip "$@"
 }

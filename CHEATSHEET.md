@@ -250,7 +250,7 @@
 
 `yt-dlp -F {{url}}`, `yt-dlp -f {{format_id}} {{url}}`
 
-- Cut a clip out of a YouTube video by what is said in it, from the first words to the last (one line without them), into `~/Movies/reactions`. mpv loops it first: ←/→ move the start, ↓/↑ the end, `i`/`o` set them here, Enter saves, `q` cancels. The video is kept for 30 days, so its next clip starts at once:
+- Cut a clip out of a YouTube video by what is said in it, from the first words to the last (one line without them), into `~/Movies/reactions` (create it first: `mkdir -p ~/Movies/reactions`). mpv loops it first: ←/→ move the start, ↓/↑ the end, `i`/`o` set them here, Enter saves, `q` cancels. The video is kept for 30 days, so its next clip starts at once:
 
 `Vidclip "{{url}}" "{{first words}}" "{{last words}}"`, `Vidclip --lang {{en}} "{{url}}" "{{words}}"`
 

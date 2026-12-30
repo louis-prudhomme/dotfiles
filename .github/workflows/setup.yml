@@ -75,4 +75,4 @@ jobs:
         working-directory: / # away from the checkout's own mise.toml
         run: |
           zsh -lic 'Help git >/dev/null || exit 1
-            for tool in bat delta eza fd fzf jq yt-dlp; do $tool --version || exit 1; done'
+            for tool in bat delta eza fd fzf jq vidclip yt-dlp; do $tool --version || exit 1; done'
