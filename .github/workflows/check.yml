@@ -1,4 +1,4 @@
-# check.yml: what the pre-commit hook runs, which can be skipped. On Linux, whose
+# check.yml: what the pre-commit hook runs, which can be skipped, and tests/. On Linux, whose
 # minutes are far cheaper than a Mac's; setup.yml has the part that needs macOS.
 name: check
 
@@ -36,3 +36,9 @@ jobs:
           shellcheck --version
           shfmt --version
           bin/check
+
+      # A new shell loads, and the commands and setup.sh functions with past bugs work
+      - name: Tests
+        run: |
+          zsh -f tests/commands.zsh
+          bash tests/setup.bash

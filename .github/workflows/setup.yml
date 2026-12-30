@@ -1,12 +1,14 @@
 # setup.yml: on a Mac that has never seen these dotfiles, a dry run of every setup.sh
 # step, then a real run of the core ones. macOS minutes are expensive, so only when a
-# file the script reads changes.
+# file changes that the script or a new shell reads.
 name: setup
 
 on:
   push:
     paths:
       - setup.sh
+      - init.zsh
+      - "aliases/**"
       - "**/Brewfile"
       - "**/mise.toml"
       - "chrome/**"
@@ -52,8 +54,8 @@ jobs:
       run:
         shell: bash # with pipefail, unlike the default
     env:
-      # Every core step but ssh and shell, which ask for a passphrase and a password
-      STEPS: prerequisites brew ohmyzsh mise claude links firefox jetbrains obsidian
+      # Every core step but ssh, which asks for a passphrase
+      STEPS: prerequisites claude links brew ohmyzsh mise firefox jetbrains obsidian
       GITHUB_TOKEN: ${{ github.token }} # mise asks GitHub for releases: avoids its rate limit
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
