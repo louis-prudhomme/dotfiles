@@ -21,6 +21,8 @@ project_emoji() {
         dotfiles) echo "🧰" ;;
         le-risque) echo "🫑" ;;
         design-kit) echo "🎨" ;;
+        Ray) echo "🧾" ;;
+        SwiftFormat) echo "💎" ;;
         muse) echo "🎻" ;;
         Hringvegur) echo "🌋" ;;
         vidclip) echo "🎬" ;;
