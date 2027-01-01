@@ -26,6 +26,7 @@ project_emoji() {
         muse) echo "🎻" ;;
         Hringvegur) echo "🌋" ;;
         vidclip) echo "🎬" ;;
+        Enigma) echo "🔐" ;;
         aces) echo "♠️" ;;
         *) echo "🤖" ;;
     esac
