@@ -28,6 +28,7 @@ project_emoji() {
         vidclip) echo "🎬" ;;
         Enigma) echo "🔐" ;;
         aces) echo "♠️" ;;
+        basalt) echo "🗾" ;;
         *) echo "🤖" ;;
     esac
 }
