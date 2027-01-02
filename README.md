@@ -50,7 +50,7 @@ The `links` step never overwrites a file. It saves the existing one as `<file>.b
 | `~/Library/Application Support/VSCodium/User/keybindings.json` | With the fin account only: symlink to [`vscode/keybindings.json`](vscode/keybindings.json) |
 | `~/Library/Application Support/VSCodium/User/settings.json` | With the fin account only: a copy of [`vscode/settings.json`](vscode/settings.json) with [`vscode/vscodium-settings.json`](vscode/vscodium-settings.json) on top (VSCodium's own Claude account and colours, and mise by its full path) |
 | `~/.claude-shared/hooks/notify.sh` | A copy of [`claude/hooks/notify.sh`](claude/hooks/notify.sh) |
-| `~/.claude-default/settings.json`, `~/.claude-fin/settings.json` (`~/.claude/settings.json` before the `claude` step) | Keeps its other settings, and gets those of [`claude/settings.json`](claude/settings.json) merged in: the Notification and Stop hooks. Restart Claude Code to apply. |
+| `~/.claude-default/settings.json`, `~/.claude-fin/settings.json` (`~/.claude/settings.json` before the `claude` step) | Keeps its other settings, and gets those of [`claude/settings.json`](claude/settings.json) merged in: permissions, sandbox, no Claude attribution in commits and pull requests, and the Notification and Stop hooks. Restart Claude Code to apply. |
 | `~/.config/mise/conf.d/dotfiles.toml` | Symlink to [`mise.toml`](mise.toml). Machine-specific tools stay in `~/.config/mise/config.toml`. |
 
 Settings in `~/.gitconfig` that come after the include override the shared ones, and `setup.sh` warns about each duplicate.
