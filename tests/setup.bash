@@ -50,6 +50,20 @@ ensure_line "$HOME/.zprofile" "mise activate" "mise activate zsh" "mise" >/dev/n
 ensure_line "$HOME/.zprofile" "mise activate" "mise activate zsh" "mise" >/dev/null
 check "ensure_line ignores comments, and adds the line once" 1 "$(grep -c '^mise activate zsh$' "$HOME/.zprofile")"
 
+# --- Claude Code skills
+mkdir -p "$HOME/.claude-default" "$HOME/.claude-fin" "$HOME/.claude-shared/skills/ai-writing-tropes"
+share_claude_items >"$TMP/out" 2>&1
+check "a skill of the repository reaches an account" yes \
+    "$([[ -f $HOME/.claude-default/skills/other-sessions/SKILL.md ]] && echo yes)"
+check "and the other one" yes "$([[ -f $HOME/.claude-fin/skills/other-sessions/SKILL.md ]] && echo yes)"
+check "another skill with the same name is kept" no \
+    "$([[ -L $HOME/.claude-shared/skills/ai-writing-tropes ]] && echo yes || echo no)"
+check "with a warning" 1 "$(grep -c 'ai-writing-tropes is not the skill' "$TMP/out")"
+before=$(find "$HOME/.claude-shared" "$HOME/.claude-default" "$HOME/.claude-fin" | sort)
+share_claude_items >/dev/null 2>&1
+check "a second run changes nothing" "$before" \
+    "$(find "$HOME/.claude-shared" "$HOME/.claude-default" "$HOME/.claude-fin" | sort)"
+
 # --- launch agent
 sleep() { :; }
 launchctl() { [[ $1 != bootstrap ]]; }

@@ -90,7 +90,7 @@ Host *
 | `kitty/kitty.conf` | kitty settings that differ from the defaults. |
 | `vscode/` | VS Code and VSCodium settings and keybindings. Extensions are listed in the `Brewfile`. `keybindings.json` is generated from the JetBrains keymap (see `jetbrains/`). `vscodium-settings.json` holds the settings VSCodium does not share, and `merge-settings.py` combines both files for it and adapts the paths in them to the Mac. |
 | `.claude/settings.json` | For Claude Code sessions in this repository: their sandboxed commands cannot write the files that your shell, git, the editors or `setup.sh` run, since a planted line would later run outside the sandbox. Claude's Edit tool still can, under the usual permissions. `git switch`, `pull` or `stash` on these files need a terminal of yours. |
-| `claude/` | Claude Code: `settings.json` holds the shared settings (`merge-settings.py` merges them into each account's), and `hooks/notify.sh` shows a notification titled with the project's emoji and name when Claude needs you or has finished. Edit the emoji list at the top of `notify.sh`. |
+| `claude/` | Claude Code: `settings.json` holds the shared settings (`merge-settings.py` merges them into each account's), `skills/` has the skills both accounts get, and `hooks/notify.sh` shows a notification titled with the project's emoji and name when Claude needs you or has finished. Edit the emoji list at the top of `notify.sh`. |
 | `macos/` | The optional `macos` step: its Brewfile, saved app settings (`prefs/`) and `prefs.py`, which saves and applies them. |
 | `macos/icons/` | The optional `icons` step: the `.icns` files, `reapply-icons.bash` (the app list is at its top), the source of the *Reapply Icons* applet that runs it, and the launch agent's template. |
 | `ios/` | The optional `ios` step: its Brewfile and mise tools. |
@@ -113,6 +113,7 @@ Claude Code keeps everything (login, history, settings) in the folder `CLAUDE_CO
 `./setup.sh claude` sets up the first, `./setup.sh claude-fin` the second. Sign in once to each.
 
 - Skills, agents, commands, output styles, `CLAUDE.md` and `keybindings.json` are shared: they live in `~/.claude-shared` and are linked into each account. After adding one to an account, run `./setup.sh claude` to share it.
+- The skills in [`claude/skills`](claude/skills) are shared the same way, through links: add a folder with a `SKILL.md` there, then run `./setup.sh claude`.
 - Plugins, MCP servers and settings are per account. The settings of [`claude/settings.json`](claude/settings.json) are merged into both.
 - Scripts that call `claude` do not go through the shell function: they use `~/.claude` unless they set `CLAUDE_CONFIG_DIR`.
 
@@ -215,3 +216,5 @@ Files use the `.zsh` extension so editors treat them as zsh. This also stops She
 | `vscodium.icns` | [VSCodium (Liquid Glass)](https://macosicons.com/icon/aJKPBYkfPr) | [koi](https://macosicons.com/u/koi) |
 
 The names and logos of these apps are trademarks of their owners, who do not endorse this repository. If one of these icons is yours and you want it removed, open an issue.
+
+The skills in [`claude/skills`](claude/skills) come from [Julien Calixte's dotfiles](https://github.com/jcalixte/dotfiles), with his permission.

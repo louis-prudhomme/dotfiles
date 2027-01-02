@@ -405,8 +405,24 @@ rewrite_claude_paths() {
     done
 }
 
+# link_claude_skills: put this repository's skills in ~/.claude-shared, from where
+# share_claude_items links them into every account. No backup of another skill with the
+# same name: Claude Code would load the backup as a skill too.
+link_claude_skills() {
+    local src dest
+    for src in "$DOTFILES/claude/skills"/*; do
+        dest="$HOME/.claude-shared/skills/${src##*/}"
+        if exists "$dest" && [[ $(readlink "$dest") != "$src" ]]; then
+            warn "$(pretty "$dest") is not the skill of claude/skills: remove it, then run ./setup.sh claude"
+        else
+            link_file "$src" "$dest"
+        fi
+    done
+}
+
 share_claude_items() {
     local name account entry
+    link_claude_skills
     for name in $CLAUDE_SHARED_ITEMS; do
         share_claude_item "$name"
     done
