@@ -1,0 +1,14 @@
+# dependabot.yml: a monthly pull request that moves the actions of .github/workflows,
+# pinned by commit, to their latest versions. mise's tools have `Dot upgrade`.
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci
+    groups:
+      actions: # one pull request for all of them
+        patterns: ["*"]
