@@ -133,12 +133,12 @@ function Tip {
         END {
             if (!n) exit 1
             srand(seed); i = int(rand() * n) + 1
-            printf "\033[2m💡 %s · %s:\033[22m \033[1;36m%s\033[0m\n", tip_topic[i], tip_desc[i], placeholders(tip_keys[i])
+            printf "\033[2m💡 [%s] %s:\033[22m \033[1;36m%s\033[0m\n", tip_topic[i], tip_desc[i], placeholders(tip_keys[i])
         }
     ' "$sheet" || { print -u2 "Tip: nothing in '${topics:-aliases/}' (Help lists the topics)"; return 1; }
 }
 
-# Clean — Clear the screen and show system info (macchina, if installed)
+# Clean: clear the screen and show system info (macchina, if installed)
 function Clean {
     clear
     if (( $+commands[macchina] )); then
@@ -175,7 +175,7 @@ function _sh_files {
     done
 }
 
-# Shf [path...] — Format sh/bash files in place with shfmt (default: current directory; zsh files skipped)
+# Shf [path...]: format sh/bash files in place with shfmt (default: current directory; zsh files skipped)
 # Uses the project's .editorconfig when there is one; otherwise 4-space indent
 # and indented `case` branches (the style of this repository).
 function Shf {
@@ -199,7 +199,7 @@ function Shf {
     fi
 }
 
-# Shn <file>... — Create executable bash scripts: env shebang and strict mode (set -euo pipefail)
+# Shn <file>...: create executable bash scripts: env shebang and strict mode (set -euo pipefail)
 function Shn {
     if (( $# == 0 )); then
         print -u2 "usage: Shn <file>..."
@@ -225,7 +225,7 @@ set -euo pipefail
     done
 }
 
-# Shc [path...] — Lint sh/bash files with shellcheck (default: current directory; zsh files skipped)
+# Shc [path...]: lint sh/bash files with shellcheck (default: current directory; zsh files skipped)
 function Shc {
     local tool
     for tool in shellcheck shfmt; do
@@ -242,7 +242,7 @@ function Shc {
     shellcheck -- "${files[@]}"
 }
 
-# rand <choice>... — Print one of the arguments at random
+# rand <choice>...: print one of the arguments at random
 function rand {
     if (( $# == 0 )); then
         print -u2 "usage: rand <choice>..."
@@ -251,7 +251,7 @@ function rand {
     print -r -- "${@[RANDOM % $# + 1]}"
 }
 
-# swap <a> <b> — Swap the names of two files (folders are refused)
+# swap <a> <b>: swap the names of two files (folders are refused)
 function swap {
     if (( $# != 2 )); then
         print -u2 "usage: swap <a> <b>"
@@ -282,7 +282,7 @@ function swap {
     fi
 }
 
-# Rseq — Rename the files in the current directory to 1.ext, 2.ext… (zero-padded, alphabetical order)
+# Rseq: rename the files in the current directory to 1.ext, 2.ext… (zero-padded, alphabetical order)
 # Directories and hidden files are left alone. It never overwrites a file: it stops
 # if a new name is already used by something outside the batch.
 function Rseq {

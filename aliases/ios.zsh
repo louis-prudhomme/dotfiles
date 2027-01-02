@@ -17,17 +17,17 @@ function _ios_on_changed_swift {
     (cd "$top" && "$@" "${files[@]}")
 }
 
-# Swf — swiftformat the Swift files changed compared to $IOS_BASE_BRANCH (default develop)
+# Swf: swiftformat the Swift files changed compared to $IOS_BASE_BRANCH (default develop)
 function Swf {
     _ios_on_changed_swift swiftformat --quiet
 }
 
-# Swl — swiftlint the Swift files changed compared to $IOS_BASE_BRANCH (default develop)
+# Swl: swiftlint the Swift files changed compared to $IOS_BASE_BRANCH (default develop)
 function Swl {
     _ios_on_changed_swift swiftlint --quiet
 }
 
-# NukePM [--fingerprints] — Delete DerivedData, SwiftPM's caches and ./Package.resolved
+# NukePM [--fingerprints]: delete DerivedData, SwiftPM's caches and ./Package.resolved
 # SwiftPM's record of package fingerprints is kept: it is what notices that a version you
 # already used has changed since. --fingerprints deletes it too, for when a package was
 # re-tagged on purpose and SwiftPM refuses it.

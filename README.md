@@ -16,12 +16,12 @@ git clone https://github.com/louis-prudhomme/dotfiles.git ~/Documents/dotfiles
 - `./setup.sh --dry-run` shows what would change.
 - `./setup.sh mise links` runs only those steps.
 - `./setup.sh --help` lists the steps.
-- A step that fails does not stop the next ones; the failed steps are listed at the end.
+- A step that fails does not stop the next ones. The failed steps are listed at the end.
 
 | Step | What it does |
 |---|---|
 | `prerequisites` | Installs the Xcode Command Line Tools and Homebrew. |
-| `claude` | Puts Claude Code's default account in `~/.claude-default`, for VS Code and the terminal. An existing `~/.claude` is moved there, with its history and settings: quit Claude Code, VS Code and VSCodium first (the step is skipped while they run), and sign in again afterwards. See [Claude Code accounts](#claude-code-accounts). |
+| `claude` | Puts Claude Code's default account in `~/.claude-default`, for VS Code and the terminal. An existing `~/.claude` is moved there, with its history and settings, so quit Claude Code, VS Code and VSCodium first (the step is skipped while they run). Sign in again afterwards. See [Claude Code accounts](#claude-code-accounts). |
 | `links` | Connects the configs below to your home folder, asks for your git name and email if they are not set (git refuses to commit without them), and turns on this repository's pre-commit hook (`bin/check`). |
 | `brew` | Installs the [`Brewfile`](Brewfile): git (plus the rebase editor your `~/.gitconfig` uses), zsh autosuggestions and syntax highlighting, ffmpeg, mise, mpv, terminal-notifier, kitty, VS Code with its extensions, and Fira Code. Apps installed by hand are taken over by Homebrew. |
 | `ohmyzsh` | Installs oh-my-zsh. |
@@ -32,7 +32,7 @@ git clone https://github.com/louis-prudhomme/dotfiles.git ~/Documents/dotfiles
 | `ssh` | Creates `~/.ssh/id_ed25519` if the machine has no SSH key. It asks for a passphrase (remembered by the Keychain) and copies the public key to the clipboard, ready to add on GitHub. |
 | `claude-fin` *(optional)* | Creates a second Claude Code account in `~/.claude-fin` and installs [VSCodium](claude/Brewfile), which uses it, with VS Code's extensions, settings and shortcuts. Later runs of the core steps keep both up to date. |
 | `macos` *(optional)* | Sets system preferences: key repeat, Finder (extensions, hidden files, list view), Dock (auto-hide, no recent apps, icon size) and a `~/Pictures/Screenshots` folder. Installs [Maccy, Amethyst and AltTab](macos/Brewfile), applies the saved Amethyst and AltTab settings, and opens Maccy and Amethyst at login (AltTab does so by itself once it has been opened). Then runs the `icons` step. |
-| `icons` *(optional)* | Gives VS Code, VSCodium, Firefox Developer Edition and kitty the icons in [`macos/icons`](macos/icons), and keeps them: app updates restore the original icon, so a launch agent sets them again whenever `/Applications` changes, and every hour. The first time, it asks you to allow *Reapply Icons* under App Management (see [Known gaps](#known-gaps)). Log: `~/Library/Logs/reapply-icons.log`. |
+| `icons` *(optional)* | Gives VS Code, VSCodium, Firefox Developer Edition and kitty the icons in [`macos/icons`](macos/icons). App updates restore the original icon, so a launch agent sets these again whenever `/Applications` changes, and every hour. The first time, it asks you to allow *Reapply Icons* under App Management (see [Known gaps](#known-gaps)). Log: `~/Library/Logs/reapply-icons.log`. |
 | `ios` *(optional)* | Installs [xcodes and aria2](ios/Brewfile) and the [Swift tools](ios/mise.toml) (swiftformat, swiftlint, xcbeautify). Offers to install the latest Xcode if none is present, then points the command-line tools at it and accepts its license. |
 | `work` *(optional)* | Installs the work Mac's tools: [smimesign](work/Brewfile), which signs commits with an X.509 certificate, and [glab](work/mise.toml). Identity and signing settings stay in `~/.gitconfig`. |
 
@@ -53,7 +53,7 @@ The `links` step never overwrites a file. It saves the existing one as `<file>.b
 | `~/.claude-default/settings.json`, `~/.claude-fin/settings.json` (`~/.claude/settings.json` before the `claude` step) | Keeps its other settings, and gets those of [`claude/settings.json`](claude/settings.json) merged in: permissions, sandbox, no Claude attribution in commits and pull requests, and the Notification and Stop hooks. Restart Claude Code to apply. |
 | `~/.config/mise/conf.d/dotfiles.toml` | Symlink to [`mise.toml`](mise.toml). Machine-specific tools stay in `~/.config/mise/config.toml`. |
 
-Settings in `~/.gitconfig` that come after the include override the shared ones, and `setup.sh` warns about each duplicate.
+Settings in `~/.gitconfig` that come after the include override the shared ones. `setup.sh` warns about each duplicate.
 
 **SSH keys.** ssh only finds keys with non-default names (anything other than `id_rsa`, `id_ed25519`…) through `IdentityFile` lines. These stay in `~/.ssh/config`, since key names differ from one machine to another:
 
@@ -69,13 +69,13 @@ Host *
 |---|---|
 | `setup.sh` | Installs and links everything (see above). |
 | `bin/upgrade` | `Dot upgrade`: lists the tools with a newer version and asks before going on, then writes each version into `mise.toml` (and `ios/`, `work/` when linked), installs it, and leaves the diff to commit. Tools that this Mac's own `~/.config/mise/config.toml` also sets are reported, since that file takes precedence. |
-| `bin/check` | `Dot check`: shellcheck and shfmt on sh/bash files, `zsh -n`, ruff on Python files (rules in `ruff.toml`), Python and JSON syntax, and a check that `CHEATSHEET.md` covers every alias and function in `aliases/` (and names no command that is gone). `.githooks/pre-commit` runs it on the staged files; `git commit --no-verify` skips it. |
-| `.github/workflows/` | GitHub Actions. `check.yml` runs `bin/check` and `tests/` on Linux, on every push. `setup.yml` does a dry run of every `setup.sh` step on a clean Mac, then installs the core ones for real (except `ssh`, which asks for a passphrase), only when a file that the script or a new shell reads changes (macOS minutes are expensive); start it by hand from the Actions tab. |
+| `bin/check` | `Dot check`: shellcheck and shfmt on sh/bash files, `zsh -n`, ruff on Python files (rules in `ruff.toml`), Python and JSON syntax, and a check that `CHEATSHEET.md` covers every alias and function in `aliases/` (and names no command that is gone). `.githooks/pre-commit` runs it on the staged files, unless you commit with `git commit --no-verify`. |
+| `.github/workflows/` | GitHub Actions. `check.yml` runs `bin/check` and `tests/` on Linux, on every push. `setup.yml` does a dry run of every `setup.sh` step on a clean Mac, then installs the core ones for real (except `ssh`, which asks for a passphrase), only when a file that the script or a new shell reads changes, because macOS minutes are expensive. You can also start it by hand from the Actions tab. |
 | `.github/dependabot.yml` | Asks for a monthly pull request that updates the actions. |
-| `tests/` | `zsh -f tests/commands.zsh` loads `init.zsh` in a bare shell and tests the commands that once lost or misreported work; `/bin/bash tests/setup.bash` tests the parts of `setup.sh` that once reported success wrongly. |
-| `CHEATSHEET.md` | tl;dr-style cheat sheet: every command of this setup and the shortcuts of its apps. The only place they are documented; `Help` and `Tip` read it. |
+| `tests/` | `zsh -f tests/commands.zsh` loads `init.zsh` in a bare shell and tests the commands that once lost or misreported work. `/bin/bash tests/setup.bash` tests the parts of `setup.sh` that once reported success wrongly. |
+| `CHEATSHEET.md` | tl;dr-style cheat sheet: every command of this setup and the shortcuts of its apps. They are documented only here. `Help` and `Tip` read this file. |
 | `Brewfile` | Homebrew formulae, apps and fonts. |
-| `mise.toml` | Command-line tools, at exact versions. `Dot upgrade` moves them to the latest; commit the diff. |
+| `mise.toml` | Command-line tools, at exact versions. `Dot upgrade` moves them to the latest and leaves the diff to commit. |
 | `init.zsh` | Shell entry point. In order, it activates mise, loads oh-my-zsh with the robbyrussell theme, sets up fzf key bindings (ctrl-r, ctrl-t, alt-c) and loads the alias files. New kitty shells open with the macchina banner (`Clean`). |
 | `aliases/git.zsh` | Git shortcuts, all starting with `G` (`Gbr`, `Gyeet`, `Gsr`, `Gix`…). |
 | `aliases/util.zsh` | Shell housekeeping (`Help`, `Tip`, `Clean`, `Reload`, `Dot`, `Dot upgrade`, `Dot check`, `Dot status`), shell-script tooling (`Shf`, `Shc`) and file utilities (`swap`, `Rseq`, `rand`). |
@@ -115,15 +115,15 @@ Claude Code keeps everything (login, history, settings) in the folder `CLAUDE_CO
 - Skills, agents, commands, output styles, `CLAUDE.md` and `keybindings.json` are shared: they live in `~/.claude-shared` and are linked into each account. After adding one to an account, run `./setup.sh claude` to share it.
 - The skills in [`claude/skills`](claude/skills) are shared the same way, through links: add a folder with a `SKILL.md` there, then run `./setup.sh claude`.
 - Plugins, MCP servers and settings are per account. The settings of [`claude/settings.json`](claude/settings.json) are merged into both.
-- Scripts that call `claude` do not go through the shell function: they use `~/.claude` unless they set `CLAUDE_CONFIG_DIR`.
+- Scripts that call `claude` do not go through the shell function, so they use `~/.claude` unless they set `CLAUDE_CONFIG_DIR`.
 
 ## Using the commands
 
 Everything is documented in the tl;dr-style [cheat sheet](CHEATSHEET.md): the commands of this setup, and the shortcuts of the shell, kitty, VS Code and the macOS apps.
 
-- `Help` lists its topics, and `Help git` shows one (`Help all` shows everything).
+- `Help` lists its topics. `Help git` shows one (`Help all` shows everything).
 - `Help patch` searches every entry's description and command.
-- `Tip` shows one random entry about the aliases and functions of `aliases/`; `Tip vscode` picks from that topic instead. Every 5 minutes, kitty shows one before a prompt: `DOTFILES_TIP_PERIOD` sets the seconds, `DOTFILES_TIP_TOPICS` picks topics (`"git keys"`), `DOTFILES_TIP_IGNORE` lists the commands never to show when no topic is picked, and `DOTFILES_TIP=0` turns it off.
+- `Tip` shows one random entry about the aliases and functions of `aliases/`, while `Tip vscode` picks from that topic. Every 5 minutes, kitty shows one before a prompt: `DOTFILES_TIP_PERIOD` sets the seconds, `DOTFILES_TIP_TOPICS` picks topics (`"git keys"`), `DOTFILES_TIP_IGNORE` lists the commands never to show when no topic is picked, and `DOTFILES_TIP=0` turns it off.
 
 The commands check their arguments, print a usage line on misuse, and fail cleanly when a tool is missing.
 Commands that destroy work have their own cheat sheet entry, starting with ⚠️ (`Grs`, `Gnuk`, `Gshc`, `NukePM`).
@@ -134,11 +134,11 @@ It comes from [this article](https://www.theodo.com/blog/how-to-become-a-master-
 
 **Moving from find to fd.** `find` works as before. When you type a simple search at the prompt, it also shows the fd command that does the same, in grey. Set `FIND_TIPS=0` to hide the tips. `Help search` is an fd cheat sheet. Unlike find, fd skips hidden and git-ignored files unless given `-HI`.
 
-**zsh plugins.** As you type, a grey suggestion from your history appears; press → to accept it. Commands turn red when they don't exist.
+**zsh plugins.** As you type, a grey suggestion from your history appears. Press → to accept it. Commands turn red when they don't exist.
 
 **Shell scripts.** `Shf [path…]` formats sh/bash files with shfmt, and `Shc [path…]` lints them with shellcheck. Both default to the current folder.
 `Shf` follows the project's `.editorconfig`. Without one, it uses 4-space indent and indented `case` branches.
-Both skip zsh files: shellcheck cannot read zsh, and shfmt's zsh mode rewrites some zsh syntax incorrectly.
+Both skip zsh files, because shellcheck cannot read zsh and shfmt's zsh mode rewrites some zsh syntax incorrectly.
 
 ## Configuration
 
@@ -157,7 +157,7 @@ Set these variables in `~/.zshrc` **before** the line that sources `init.zsh`:
 
 ## Changing things
 
-**The cheat sheet.** `CHEATSHEET.md` follows the [tldr](https://tldr.sh) format: one `# topic` per section, a `> note`, then pairs of a `- description:` line and a `` `command` `` line, with `{{placeholders}}`. Topics follow tasks, not alias files. Related commands can share an entry; a command that destroys work gets its own, starting with ⚠️.
+**The cheat sheet.** `CHEATSHEET.md` follows the [tldr](https://tldr.sh) format: one `# topic` per section, a `> note`, then pairs of a `- description:` line and a `` `command` `` line, with `{{placeholders}}`. Topics follow tasks, not alias files. Related commands can share an entry, but a command that destroys work gets its own, starting with ⚠️.
 
 **A command.**
 1. Put it in the matching `aliases/<topic>.zsh`. A new topic needs a new file and a `Load <topic>` line in `init.zsh`.
@@ -171,9 +171,9 @@ Set these variables in `~/.zshrc` **before** the line that sources `init.zsh`:
 
 **A tool.** Command-line tools go in `mise.toml`, at an exact version (`mise registry <name>` finds the name, `mise latest <name>` the version). Apps, fonts and anything else tied to macOS go in `Brewfile`. Then run `./setup.sh brew mise`.
 
-**A VS Code extension.** Add a `vscode "<id>"` line to `Brewfile`; `./setup.sh brew` installs it in VS Code and, from Open VSX, in VSCodium if this Mac has the fin account. VS Code's settings are symlinked, so changes made in VS Code are already in the repository; commit them. VSCodium's settings are a copy: put its own differences in `vscode/vscodium-settings.json`, then run `./setup.sh links`.
+**A VS Code extension.** Add a `vscode "<id>"` line to `Brewfile`. `./setup.sh brew` then installs it in VS Code and, from Open VSX, in VSCodium if this Mac has the fin account. VS Code's settings are symlinked, so changes made in VS Code are already in the repository, ready to commit. VSCodium's settings are a copy, so put its own differences in `vscode/vscodium-settings.json`, then run `./setup.sh links`.
 
-**A shortcut.** Change it in the JetBrains IDE (Settings › Keymap), then run `jetbrains/import-keymap.py`: it saves the keymap in the repository and updates VS Code's. `./setup.sh jetbrains` then copies it to the other IDEs. If the IDE uses a built-in keymap, duplicate it there first. Shortcuts for keys the JetBrains keymap leaves free go in `PERSONAL` in that script. Editing `vscode/keybindings.json` directly works until the next run overwrites it.
+**A shortcut.** Change it in the JetBrains IDE (Settings › Keymap), then run `jetbrains/import-keymap.py`, which saves the keymap in the repository and updates VS Code's. `./setup.sh jetbrains` then copies it to the other IDEs. If the IDE uses a built-in keymap, duplicate it there first. Shortcuts for keys the JetBrains keymap leaves free go in `PERSONAL` in that script. Editing `vscode/keybindings.json` directly works until the next run overwrites it.
 
 **An Obsidian shortcut.** Edit `obsidian/hotkeys.json` by hand (it is not generated from the JetBrains keymap), then run `./setup.sh obsidian`. An empty list removes a default hotkey. For the format, set the hotkey in Obsidian and look at the vault's `.obsidian/hotkeys.json`.
 
@@ -196,12 +196,12 @@ Files use the `.zsh` extension so editors treat them as zsh. This also stops She
 
 ## Known gaps
 
-- Changing another app's icon needs macOS's App Management permission, which no script can grant. The `icons` step opens System Settings › Privacy & Security › App Management and a Finder window showing *Reapply Icons*: add it with + (or drag it in). The applet is rebuilt, and must be allowed again, only when `reapply-icons.applescript` changes. Launch agents also cannot read `~/Documents`, which is why the agent runs a copy in `~/Library/Application Support/dotfiles/icons`.
-- Maccy's settings are not saved. The app is sandboxed, and macOS does not let scripts read or write its settings.
+- Changing another app's icon needs macOS's App Management permission, which no script can grant. The `icons` step opens System Settings › Privacy & Security › App Management and a Finder window showing *Reapply Icons*. Add it to the list with + (or drag it in). The applet is rebuilt, and must be allowed again, only when `reapply-icons.applescript` changes. Launch agents also cannot read `~/Documents`, so the agent runs a copy in `~/Library/Application Support/dotfiles/icons`.
+- Maccy's settings are not saved. The app is sandboxed, so macOS does not let scripts read or write its settings.
 - Amethyst and AltTab cannot be granted Accessibility (or, for AltTab, Screen Recording) access by a script. Each app asks on first launch.
-- The `jetbrains` step installs the keymap but does not select it: choose it once in the IDE's Settings › Keymap.
+- The `jetbrains` step installs the keymap but does not select it, so choose it once in the IDE's Settings › Keymap.
 - Obsidian loads the Double Shift plugin only in vaults where community plugins are on, which each vault asks once (Settings › Community plugins).
-- About 390 JetBrains shortcuts have no VS Code equivalent and are left out (Android deploy and emulator, Studio Bot, the database console, bookmarks, the tuist external tools…); `jetbrains/keymap-to-vscode.py --verbose` lists them. Back and Forward only have the mouse's side buttons, as in the JetBrains keymap.
+- About 390 JetBrains shortcuts have no VS Code equivalent and are left out (Android deploy and emulator, Studio Bot, the database console, bookmarks, the tuist external tools…). `jetbrains/keymap-to-vscode.py --verbose` lists them. Back and Forward only have the mouse's side buttons, as in the JetBrains keymap.
 - Open VSX, where VSCodium gets extensions, does not have Live Share or `devneonix.open-gitlens`: `./setup.sh brew` warns about them.
 
 ## Licence

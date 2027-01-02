@@ -3,8 +3,8 @@
 # Add to ~/.zshrc (setup.sh does it):
 #     source "$HOME/Documents/dotfiles/init.zsh"
 #
-# Order inside: mise (puts tools on PATH) → oh-my-zsh (robbyrussell theme) →
-# autosuggestions → fzf key bindings → alias files → syntax highlighting (last,
+# Order inside: mise (puts tools on PATH), oh-my-zsh (robbyrussell theme),
+# autosuggestions, fzf key bindings, alias files, then syntax highlighting (last,
 # so it sees every widget). Override ZSH_THEME or plugins by setting them before
 # sourcing this file. Safe to source repeatedly (that is what `Reload` does).
 

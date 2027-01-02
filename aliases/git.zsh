@@ -14,7 +14,7 @@ alias Gsw="git show"
 alias Gst="git status"
 alias Gmr="git merge"
 
-# Gac [message] — Stage everything and commit (opens the editor without a message)
+# Gac [message]: stage everything and commit (opens the editor without a message)
 function Gac {
     git add --all || return
     if (( $# )); then
@@ -24,7 +24,7 @@ function Gac {
     fi
 }
 
-# Gyeet [message] — Stage everything, commit (default "yeet: <timestamp>") and push
+# Gyeet [message]: stage everything, commit (default "yeet: <timestamp>") and push
 function Gyeet {
     local message="${*:-yeet: $(date +%Y%m%d_%H%M%S)}"
     git add --all && git commit -m "$message" && git push origin HEAD
@@ -46,7 +46,7 @@ alias Grba="git rebase --abort"
 alias Gck="git checkout"
 alias Gbrl="git branch --list"
 
-# Gbr [branch] — Switch to <branch> (local or remote), creating it if needed; no argument: previous branch
+# Gbr [branch]: switch to <branch> (local or remote), creating it if needed; no argument: previous branch
 function Gbr {
     if (( $# == 0 )); then
         git switch -
@@ -60,7 +60,7 @@ function Gbr {
     fi
 }
 
-# Gbrf <type> <ticket> <name words...> — Create branch "<type>/#<ticket>-<name-words>"
+# Gbrf <type> <ticket> <name words...>: create branch "<type>/#<ticket>-<name-words>"
 function Gbrf {
     if (( $# < 3 )); then
         print -u2 "usage: Gbrf <type> <ticket number> <branch name...>"
@@ -70,7 +70,7 @@ function Gbrf {
     git switch -c "$1/#$2-$name"
 }
 
-# Gckd <YYYY-MM-DD> — Check out (detached) the last commit of the current branch before that date
+# Gckd <YYYY-MM-DD>: check out (detached) the last commit of the current branch before that date
 function Gckd {
     if (( $# != 1 )); then
         print -u2 "usage: Gckd <YYYY-MM-DD>"
@@ -86,7 +86,7 @@ function Gckd {
 }
 
 # --- patches
-# Gptd [name] — Save unstaged changes as a patch in $GIT_PATCHES_DIR (default name: timestamp)
+# Gptd [name]: save unstaged changes as a patch in $GIT_PATCHES_DIR (default name: timestamp)
 function Gptd {
     git rev-parse --git-dir >/dev/null || return
     local file="$GIT_PATCHES_DIR/${1:-patch_$(date +%Y%m%d_%H%M%S)}.patch"
@@ -101,12 +101,12 @@ function Gptd {
     mkdir -p "$GIT_PATCHES_DIR" && git diff --binary > "$file" && print "Patch saved to $file"
 }
 
-# Gptl — List saved patches
+# Gptl: list saved patches
 function Gptl {
     mkdir -p "$GIT_PATCHES_DIR" && command ls -lh "$GIT_PATCHES_DIR"
 }
 
-# Gpta <name|path> — Apply a patch by name from $GIT_PATCHES_DIR (".patch" optional) or by path
+# Gpta <name|path>: apply a patch by name from $GIT_PATCHES_DIR (".patch" optional) or by path
 function Gpta {
     if (( $# != 1 )); then
         print -u2 "usage: Gpta <name|path>"
@@ -135,7 +135,7 @@ alias Gcpa="git cherry-pick --abort"
 alias Gcpc="git cherry-pick --continue"
 
 # --- search
-# Gsr <string> [git log args] — Commits that added or removed <string> (git log -S)
+# Gsr <string> [git log args]: commits that added or removed <string> (git log -S)
 function Gsr {
     if (( $# == 0 )); then
         print -u2 "usage: Gsr <string> [git log args]"
@@ -146,7 +146,7 @@ function Gsr {
     git log -S"$needle" --color=always "$@"
 }
 
-# Gsrz <string> [git log args] — Like Gsr, browsed in fzf (enter shows the commit; needs fzf)
+# Gsrz <string> [git log args]: like Gsr, browsed in fzf (enter shows the commit; needs fzf)
 function Gsrz {
     if (( $# == 0 )); then
         print -u2 "usage: Gsrz <string> [git log args]"
@@ -170,7 +170,7 @@ function Gsrz {
 alias Grs="git reset --hard && git clean -df"
 alias Guns="git restore --staged"
 
-# Ghea [n] — Undo the last n commits (default 1), keeping their changes in the working tree
+# Ghea [n]: undo the last n commits (default 1), keeping their changes in the working tree
 function Ghea {
     local n=${1:-1}
     if [[ $n != <1-> ]]; then
@@ -180,7 +180,7 @@ function Ghea {
     git reset "HEAD~$n"
 }
 
-# Gnuk [n] — Delete the last n commits (default 1) AND all uncommitted work
+# Gnuk [n]: delete the last n commits (default 1) AND all uncommitted work
 function Gnuk {
     local n=${1:-1}
     if [[ $n != <1-> ]]; then
@@ -195,14 +195,14 @@ alias Glol="git log --graph --abbrev-commit --decorate --format=format:'%C(bold 
 alias Glo="git log --graph --abbrev-commit --decorate --format=format:'%C(bold blue)%h%C(reset) - %C(bold green)(%ar)%C(reset) %C(white)%s%C(reset) %C(dim white)- %an%C(reset)%C(bold yellow)%d%C(reset)' --all"
 alias Glos="git shortlog -s -n"
 
-# Gsl — Number of current lines per author (git blame on every tracked file; slow on big repos)
+# Gsl: number of current lines per author (git blame on every tracked file; slow on big repos)
 function Gsl {
     git ls-files -z |
         xargs -0 -n1 git blame --line-porcelain -- 2>/dev/null |
         sed -n 's/^author //p' | sort -f | uniq -ic | sort -nr
 }
 
-# Gix [path] — Stage <path> (default .) and fold it into a past commit picked with fzf (git autofixup)
+# Gix [path]: stage <path> (default .) and fold it into a past commit picked with fzf (git autofixup)
 function Gix {
     if ! git config --get alias.autofixup >/dev/null && (( ! $+commands[git-autofixup] )); then
         print -u2 "Gix: no 'git autofixup' (git alias or git-autofixup program) is configured"

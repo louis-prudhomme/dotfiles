@@ -105,7 +105,7 @@ def main():
                 print(f"  ! {pretty(config)}: {error}; left as is", file=sys.stderr)
     if changed:
         print("  • reopen the vaults to load the plugin. If a vault is in Restricted mode, turn on")
-        print("    community plugins in its Settings → Community plugins")
+        print("    community plugins in its Settings > Community plugins")
     return 0
 
 

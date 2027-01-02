@@ -782,7 +782,7 @@ step_firefox() {
     local ini
     if ! ini=$(cat "$root/profiles.ini" 2>/dev/null); then
         warn "macOS blocks access to Firefox's profiles: allow your terminal when asked, or in"
-        warn "System Settings → Privacy & Security → Full Disk Access, then run ./setup.sh firefox"
+        warn "System Settings > Privacy & Security > Full Disk Access, then run ./setup.sh firefox"
         return 0
     fi
 
@@ -842,7 +842,7 @@ step_jetbrains() {
     if [[ $found == 0 ]]; then
         info "skipped: no JetBrains IDE settings (open the IDE once, then run ./setup.sh jetbrains)"
     elif [[ $copied == 1 ]]; then
-        info "restart the IDE, then choose the keymap in Settings → Keymap if it is not already"
+        info "restart the IDE, then choose the keymap in Settings > Keymap if it is not already"
     fi
 }
 
@@ -967,7 +967,7 @@ step_macos() {
         info "open AltTab once: from then on it starts at login by itself"
     fi
     info "Amethyst and AltTab need Accessibility access, and AltTab Screen Recording for previews:"
-    info "System Settings → Privacy & Security (each app asks on first launch)"
+    info "System Settings > Privacy & Security (each app asks on first launch)"
 
     step_icons
 }
@@ -1042,7 +1042,7 @@ step_icons() {
     fi
 
     if [[ $build == 1 ]]; then
-        warn "allow Reapply Icons in System Settings → Privacy & Security → App Management"
+        warn "allow Reapply Icons in System Settings > Privacy & Security > App Management"
         info "(+ button, or drag it in from the Finder window this opens); icons apply within the hour"
         if ! is_dry_run; then
             open -R "$applet"
@@ -1127,7 +1127,7 @@ add_login_item() {
         return 0
     fi
     if ! items=$(osascript -e 'tell application "System Events" to get the name of every login item' 2>/dev/null); then
-        warn "could not read login items; add $app in System Settings → General → Login Items"
+        warn "could not read login items; add $app in System Settings > General > Login Items"
         return 0
     fi
     if [[ ", $items, " == *", $app, "* ]]; then

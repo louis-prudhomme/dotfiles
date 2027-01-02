@@ -254,7 +254,7 @@
 
 `Vidclip "{{url}}" "{{first words}}" "{{last words}}"`, `Vidclip --lang {{en}} "{{url}}" "{{words}}"`
 
-- The same without any question nor mpv, taking the best match / with a wider clip than 480 px:
+- The same without questions or mpv, taking the best match / with a wider clip than 480 px:
 
 `Vidclip --yes "{{url}}" "{{words}}"`, `Vidclip --width {{720}} "{{url}}" "{{words}}"`
 

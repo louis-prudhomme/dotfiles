@@ -58,7 +58,7 @@ done
 
 if [[ $denied == 1 ]]; then
     echo "reapply-icons: if fileicon lacks write permission, allow Reapply Icons in" \
-        "System Settings → Privacy & Security → App Management" >&2
+        "System Settings > Privacy & Security > App Management" >&2
 fi
 # The Dock caches icons.
 if [[ $changed == 1 ]]; then

@@ -63,7 +63,7 @@ for file in "${files[@]}"; do
             printf '  ✓ %s %s\n' "$tool" "$current"
             continue
         fi
-        printf '  ↑ %s %s → %s\n' "$tool" "$current" "$latest"
+        printf '  ↑ %s %s -> %s\n' "$tool" "$current" "$latest"
         changed+=("$tool")
         installs+=("$tool@$latest")
         in_file+=("$file")

@@ -3,7 +3,7 @@
 # `find` keeps working as before. Typed at the prompt, a simple search also shows
 # its fd equivalent (set FIND_TIPS=0 to hide the tips). `Help search` is a cheat sheet.
 
-# fzf finds files with fd: faster, and it skips .git and ignored files.
+# fzf finds files with fd, which is faster and skips .git and ignored files.
 if (( $+commands[fd] )); then
     export FZF_DEFAULT_COMMAND='fd --type f --hidden --exclude .git'
     export FZF_CTRL_T_COMMAND=$FZF_DEFAULT_COMMAND
@@ -61,7 +61,7 @@ function _find_to_fd {
     print -r -- "${(j: :)${(q-)cmd[@]}}"
 }
 
-# find … — The real find; typed at the prompt, simple searches also show the fd equivalent
+# find …: the real find; typed at the prompt, simple searches also show the fd equivalent
 function find {
     if [[ ${FIND_TIPS:-1} != 0 && -t 2 ]] && (( ${#funcstack} == 1 && $+commands[fd] )); then
         local tip

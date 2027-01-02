@@ -5,14 +5,14 @@ typeset -g NIKON_VOLUME="/Volumes/NIKON D3100"
 typeset -ga NIKON_DIRS=("$NIKON_VOLUME/DCIM/"{100D3100,100D3500})
 typeset -g NIKON_DEST="$HOME/Downloads/à upload"
 
-# _nikon_present <dir> — Whether the folder exists; prints a yellow warning when it does not
+# _nikon_present <dir>: whether the folder exists; prints a yellow warning when it does not
 function _nikon_present {
     [[ -d $1 ]] && return
     print -P "%F{yellow}⚠ Not found, skipped: $1%f"
     return 1
 }
 
-# Nikcopy — Copy the .JPG files of the card to "~/Downloads/à upload" (never overwrites)
+# Nikcopy: copy the .JPG files of the card to "~/Downloads/à upload" (never overwrites)
 function Nikcopy {
     local dir
     local -a files
@@ -28,7 +28,7 @@ function Nikcopy {
     done
 }
 
-# Nikwipe — Permanently delete every file of the card's folders (not just JPGs, locked ones too), keeping the folders
+# Nikwipe: permanently delete every file of the card's folders (not just JPGs, locked ones too), keeping the folders
 # Lists the files that are not in $NIKON_DEST, then rings the bell and asks. Fails when declined.
 function Nikwipe {
     local dir file answer
@@ -70,13 +70,13 @@ function Nikwipe {
     return 0
 }
 
-# Nikeject — Eject the card, so it can be pulled out safely
+# Nikeject: eject the card, so it can be pulled out safely
 function Nikeject {
     _nikon_present "$NIKON_VOLUME" || return 0
     diskutil eject "$NIKON_VOLUME"
 }
 
-# Nikclear — Permanently delete everything in "~/Downloads/à upload" once confirmed, keeping the folder
+# Nikclear: permanently delete everything in "~/Downloads/à upload" once confirmed, keeping the folder
 function Nikclear {
     local answer
     local -a entries files
@@ -96,7 +96,7 @@ function Nikclear {
     command rm -rf -- "${entries[@]}" && print "Emptied: $NIKON_DEST"
 }
 
-# Nikflow — Nikcopy, then Nikwipe (which asks first), then Nikeject. Declining leaves the card as is
+# Nikflow: Nikcopy, then Nikwipe (which asks first), then Nikeject. Declining leaves the card as is
 function Nikflow {
     _nikon_present "$NIKON_VOLUME" || return 0
     Nikcopy
